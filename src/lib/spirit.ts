@@ -44,7 +44,7 @@ export interface Cue extends SpokenCue {
 export type MoveKind = 'countdown-end' | 'next-song' | 'time-up' | 'start' | 'end' | 'clear-after-reading' | 'logo-between';
 export const MOVES: { id: MoveKind; title: string; desc: string; group: string; works: boolean; handsFree: boolean }[] = [
   { id: 'start', title: 'Get the service ready', desc: 'Load today’s service, start its countdown and start listening, before it begins', group: 'Before and after the service', works: false, handsFree: false },
-  { id: 'countdown-end', title: 'The countdown into the next part', desc: 'When a part’s countdown reaches zero, the part after it', group: 'Before and after the service', works: true, handsFree: true },
+  { id: 'countdown-end', title: 'The countdown into the next part', desc: 'When a part’s countdown reaches zero, the part after it (at Hands-free: the logo, then it asks whether the part has started)', group: 'Before and after the service', works: true, handsFree: true },
   { id: 'end', title: 'The end of the service', desc: 'After the benediction: the logo on every screen', group: 'Before and after the service', works: false, handsFree: false },
   { id: 'next-song', title: 'The next song', desc: 'When the last slide of a song goes up, the next song in the plan waits in Next', group: 'Songs', works: true, handsFree: false },
   { id: 'time-up', title: 'Move on when a part’s time is up', desc: 'Only between sentences, never during a verse or a song', group: 'The order of service', works: false, handsFree: false },

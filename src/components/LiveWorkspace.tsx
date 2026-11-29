@@ -673,6 +673,15 @@ export const LiveWorkspace = () => {
     timer?: number;
   } | null>(null);
   const handsFreeTimer = useRef<number>();
+
+  // ---- Moving on safely (1.19.22, approved mock-up docs/design/moving-on-safely.html) ----
+  // When the app moves on by itself without being sure the next part has begun (its time is up, a
+  // countdown ended), the screens go to the logo, the next part waits in Next, and the operator is
+  // asked. spirit hearing the part begin asks again, or, at Hands-free, shows it (with Undo).
+  type Waiting = { svcId: string; partId: string; name: string; first: Slide; restore: Live; move?: MoveKind };
+  const [asking, setAsking] = useState<(Waiting & { why: string }) | null>(null);
+  /** The part waited for, also after Not yet (spirit hearing it begin asks again) */
+  const waitingFor = useRef<Waiting | null>(null);
   /** Pause (P): spirit hands everything back for now; its saved level is unchanged */
   const [spiritPaused, setSpiritPaused] = useState(false);
   const pausedRef = useRef(spiritPaused);
@@ -771,6 +780,8 @@ export const LiveWorkspace = () => {
     const at = m.part ? partByName(m.part, parts, current) : m.kind ? partForMoment(m.kind, parts, current) : null;
     const target = at === null ? null : parts[at];
     if (!target || !target.item.slides.length) return;
+    const w = waitingFor.current;
+    if (w && w.partId === target.item.id && spiritMode(m.cueId) !== 'off' && heardWaitedPart(m, w)) return;
     spiritPart(svc, target.item, { cueId: m.cueId, why: `spirit heard “${m.heard}”`, heard: m.heard });
   };
 
@@ -778,7 +789,74 @@ export const LiveWorkspace = () => {
   const countdownEnded = (svc: Service, itemId: string) => {
     const all = svc.sections.flatMap((sec) => sec.subsections);
     const next = all.slice(all.findIndex((it) => it.id === itemId) + 1).find((it) => it.slides.length);
-    if (next) spiritPart(svc, next, { move: 'countdown-end', why: 'the countdown ended', heard: 'the countdown ended' });
+    if (!next) return;
+    // A clock is not proof the next part has begun: at Hands-free it no longer goes live by itself,
+    // it shows the logo and asks (moving on safely, 1.19.22)
+    if (moveMode('countdown-end') === 'handsfree') askToMoveOn(svc, next, 'The countdown ended', 'countdown-end');
+    else spiritPart(svc, next, { move: 'countdown-end', why: 'the countdown ended', heard: 'the countdown ended' });
+  };
+
+  /** The app moved on by itself, not sure the part has begun: the logo, the part in Next, and a question. */
+  const askToMoveOn = (svc: Service, item: ServiceSubsection, why: string, move?: MoveKind) => {
+    const first = item.slides[0];
+    if (!first) return;
+    const restore = logo !== null ? null : live;
+    loadServiceItem(svc, item, false);
+    void showLogo(svc.id);
+    const waiting = { svcId: svc.id, partId: item.id, name: item.name, first, restore, move };
+    waitingFor.current = waiting;
+    setAsking({ ...waiting, why });
+  };
+
+  // The part waited for went on the screens (Show it, Take), or the operator moved on another way: the question ends
+  useEffect(() => {
+    const w = waitingFor.current;
+    if (!w || logo !== null || !live) return;
+    const key = (x: Live) => (!x ? '' : 'slide' in x ? x.slide.id : `${x.verse.book} ${x.verse.chapter}:${x.verse.verse}`);
+    if (w.restore && key(live) === key(w.restore)) return; // Not yet put it back
+    // spirit's move got the right part ready: the operator showing it counts as right
+    if (w.move && 'slide' in live && partOf(live.slide.id)?.item.id === w.partId) learn((st) => recordMove(st, w.move!, 'right', spiritCtx(w.name)));
+    waitingFor.current = null;
+    setAsking(null);
+  }, [live, logo]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Not yet: what was on the screens goes back; the part still waits in Next. */
+  const notYet = async () => {
+    const a = asking;
+    setAsking(null);
+    if (!a) return;
+    if (a.restore) await goLive(a.restore);
+    setPreview({ slide: a.first });
+    const back = a.restore ? `${describeLive(a.restore)} is back on the screens` : 'The logo stays on the screens';
+    toast(`${back}. ${a.name} waits in Next until you press Take.`, { duration: 6000 });
+  };
+
+  /**
+   * spirit heard the part waited for begin. Sure (the cue is at Hands-free): it goes on the screens,
+   * with Undo. Otherwise it asks again, with what it heard.
+   */
+  const heardWaitedPart = (m: Moment, w: Waiting): boolean => {
+    if (spiritMode(m.cueId) === 'handsfree') {
+      setAsking(null);
+      waitingFor.current = null;
+      void goLive({ slide: w.first });
+      toast(`Heard “${m.heard}”. ${w.name} is on the screens.`, {
+        duration: 8000,
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            void showLogo(w.svcId);
+            setPreview({ slide: w.first });
+            waitingFor.current = w;
+            setAsking({ ...w, why: `Heard “${m.heard}”` });
+          },
+        },
+      });
+    } else {
+      setPreview({ slide: w.first });
+      setAsking({ ...w, why: `Heard “${m.heard}”` });
+    }
+    return true;
   };
 
   /** The last slide of a song is up: the next song in the plan waits in Next (1.18.0, move "next-song"). */
@@ -1595,14 +1673,12 @@ export const LiveWorkspace = () => {
     const next = parts[parts.indexOf(timedPart) + 1];
     if (!next) return;
     movedOn.current = timedPart.item.id;
-    loadServiceItem(service, next.item);
-    toast.info(`Moved on to ${next.item.name}`, {
-      description: `${timedPart.item.name} had ${timedPart.minutes} minutes. ${clickMode === 'live' ? 'It is on the screens.' : 'Its first slide is in Next: press Take to show it.'}`,
-      duration: 8000,
-    });
+    // A schedule is not proof the next part has begun: the logo, the part in Next, and a question
+    const length = timedPart.minutes >= 1 ? `${Math.round(timedPart.minutes)} minute${Math.round(timedPart.minutes) === 1 ? '' : 's'}` : `${Math.round(timedPart.minutes * 60)} seconds`;
+    askToMoveOn(service, next.item, `Moving on · ${timedPart.item.name} had ${length}`);
   }, [partDue, holdPart]); // eslint-disable-line react-hooks/exhaustive-deps
   const partLeftLabel =
-    partLeft === null ? undefined : partLeft > 0 ? `${Math.floor(partLeft / 60000)}:${String(Math.floor((partLeft % 60000) / 1000)).padStart(2, '0')} left` : holdPart ? 'time up' : 'moving on';
+    partLeft === null ? undefined : partLeft > 0 ? `${Math.floor(partLeft / 60000)}:${String(Math.floor((partLeft % 60000) / 1000)).padStart(2, '0')} left` : holdPart ? 'time up' : asking ? 'waiting for you' : 'moving on';
 
   // The countdown a part in Next will start, shown in the Next picture (what the room will see)
   const nextPart = preview && 'slide' in preview ? partOf(preview.slide.id)?.item : undefined;
@@ -1946,6 +2022,17 @@ export const LiveWorkspace = () => {
           nextCountdown={nextCountdown}
           view={liveView}
           onView={setLiveView}
+          ask={
+            asking
+              ? {
+                  why: asking.why,
+                  question: `Has ${asking.name} started?`,
+                  detail: `The screens ${logo ? 'show the logo' : 'stay clear (no logo is set)'} until you say. Show it does what Take does. If spirit hears ${asking.name} begin, it asks again.`,
+                  onNotYet: () => void notYet(),
+                  onShow: sendPreview,
+                }
+              : null
+          }
           onChooseScreens={() => {
             setSettingsPane('screens');
             setShowSettings(true);
