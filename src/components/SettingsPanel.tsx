@@ -44,7 +44,7 @@ const GROUPS: { label: string; panes: { id: Pane; label: string; hint: string; i
     label: 'This service',
     panes: [
       { id: 'features', label: 'Features', hint: 'Choose what Voice Verses does by itself.', icon: SlidersHorizontal, tint: 'gold' },
-      { id: 'bible', label: 'Bible', hint: 'The translation on the screens, and more translations online.', icon: BookOpen, tint: 'blue' },
+      { id: 'bible', label: 'Bible', hint: 'The translation on the screens, and more you can add.', icon: BookOpen, tint: 'blue' },
       { id: 'songs', label: 'Songs and CCLI', hint: 'Your CCLI licence on song slides.', icon: Music2, tint: 'violet' },
       { id: 'logo', label: 'Logo', hint: 'The church logo for the screens.', icon: ImageIcon, tint: 'pink' },
     ],

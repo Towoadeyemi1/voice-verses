@@ -3,6 +3,7 @@ import { Check, ChevronDown } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { BibleParser, customBibleInfo } from '@/lib/bibleParser';
 import { chosenApiBibles } from '@/lib/onlineBibles';
+import { addedBibles, addedVersion } from '@/lib/addedBibles';
 import { BIBLE_VERSIONS, BibleVersionType } from '@/types/bibleVersion';
 
 interface Choice {
@@ -24,8 +25,10 @@ function versionChoices(): Choice[] {
     // The church's own Bible goes by its own name ("WEB", "World English Bible Classic")
     v.id === 'custom' ? { id: v.id, short: customBibleInfo()?.abbreviation ?? v.name, name: customBibleInfo()?.name ?? v.fullName, online: false } : { id: v.id, short: v.name, name: v.fullName.replace(' (Online)', ''), online: !v.isOffline },
   );
+  // The Bibles the church added (1.19.24), on this computer
+  const added = addedBibles().map((b) => ({ id: addedVersion(b.id) as BibleVersionType, short: b.abbreviation, name: b.name, online: false }));
   const api = chosenApiBibles().map((b) => ({ id: `api:${b.id}` as BibleVersionType, short: b.abbreviation, name: b.name, online: true }));
-  return [...built, ...api];
+  return [...built, ...added, ...api];
 }
 
 /**

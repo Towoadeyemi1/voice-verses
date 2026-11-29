@@ -12,6 +12,7 @@ import { readFileSync } from 'fs';
 import * as screens from './screens.js';
 import * as decklink from './decklink.js';
 import * as ndi from './ndi.js';
+import * as freeBibles from './freeBibles.js';
 import * as speech from './speech/index.js';
 import { checkForUpdates, downloadInstaller, initUpdates, installUpdate, updateState } from './updates.js';
 
@@ -127,6 +128,13 @@ handle('secrets:has', (name) => secrets.hasSecret(name));
 handle('secrets:set', (name, value) => secrets.setSecret(name, value));
 handle('secrets:clear', (name) => secrets.clearSecret(name));
 handle('secrets:fetch', (name, request) => secrets.fetchWithSecret(name, request));
+
+// Free translations from eBible.org, added in one click (1.19.24): only the listed ones, with progress
+handle('bibles:download', (id, event) =>
+  freeBibles.download(String(id), (pct) => {
+    if (!event.sender.isDestroyed()) event.sender.send('bibles:progress', { id: String(id), pct });
+  }),
+);
 
 handle('library:get-folder', () => library.getFolder());
 handle('library:choose-folder', () => library.chooseFolder());

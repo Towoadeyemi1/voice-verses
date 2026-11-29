@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BIBLE_VERSIONS, BibleVersionType } from '@/types/bibleVersion';
-import { BibleParser, customBibleInfo } from '@/lib/bibleParser';
+import { BibleParser } from '@/lib/bibleParser';
 import { readBibleFile } from '@/lib/bibleFiles';
 import { toast } from 'sonner';
 import { ApiBibleSettings } from './ApiBibleSettings';
 import { chosenApiBibles } from '@/lib/onlineBibles';
-import { Upload } from 'lucide-react';
-import { List, Row, Section } from './settings/kit';
+import { Check, Download, Upload } from 'lucide-react';
+import { Hint, List, Row, Section } from './settings/kit';
+import { addBible, addedBibles, addedVersion, ADDED_BIBLES_CHANGED, isAddedVersion, newAddedId, removeBible } from '@/lib/addedBibles';
+import { FREE_BIBLES, FreeBible } from '@/lib/freeBibles';
+import { desktop } from '@/lib/desktop';
 
 interface BibleVersionSettingsProps {
   currentVersion: BibleVersionType;
@@ -18,8 +21,17 @@ export const BibleVersionSettings = ({ currentVersion, onVersionChange }: BibleV
   const [esvApiKey, setEsvApiKey] = useState('');
   const [nltApiKey, setNltApiKey] = useState('');
   const [isUploading, setIsUploading] = useState(false);
-  /** The church's own Bible, if one was added: its name and short name */
-  const [customInfo, setCustomInfo] = useState(customBibleInfo);
+  /** The Bibles the church added (1.19.24): free translations and files, each on this computer */
+  const [added, setAdded] = useState(addedBibles);
+  /** A free translation being added: how far it has got (0–100), or its problem */
+  const [adding, setAdding] = useState<Record<string, number | string>>({});
+  /** A Bible about to be removed (Remove asks once) */
+  const [removing, setRemoving] = useState<string | null>(null);
+  useEffect(() => {
+    const refresh = () => setAdded(addedBibles());
+    window.addEventListener(ADDED_BIBLES_CHANGED, refresh);
+    return () => window.removeEventListener(ADDED_BIBLES_CHANGED, refresh);
+  }, []);
   const [isTestingEsv, setIsTestingEsv] = useState(false);
   const [isTestingNlt, setIsTestingNlt] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -30,9 +42,9 @@ export const BibleVersionSettings = ({ currentVersion, onVersionChange }: BibleV
     onVersionChange(version);
     BibleParser.setVersion(version);
     if (quiet) return;
-    // The church's own Bible goes by its own name; until one is added, choosing it just shows where to add it
-    if (version === 'custom') {
-      const own = customBibleInfo();
+    // An added Bible goes by its own name
+    if (isAddedVersion(version)) {
+      const own = addedBibles().find((b) => `added:${b.id}` === version);
       if (own) toast.success('Bible version changed', { description: `Now using ${own.name}` });
       return;
     }
@@ -51,9 +63,11 @@ export const BibleVersionSettings = ({ currentVersion, onVersionChange }: BibleV
     try {
       // OSIS, USFX, Zefania, USFM (or a .zip of them) and JSON, read on this computer (1.19.15)
       const bible = readBibleFile(file.name, new Uint8Array(await file.arrayBuffer()));
-      await BibleParser.setCustomBible(bible.books, { name: bible.name, abbreviation: bible.abbreviation });
-      setCustomInfo(customBibleInfo());
-      handleVersionChange('custom', true);
+      // The same Bible again (by its name) replaces it; otherwise it is added beside the others
+      const same = addedBibles().find((b) => b.source === 'file' && b.name === bible.name);
+      const id = same?.id ?? newAddedId(bible.abbreviation);
+      await addBible(bible.books, { id, abbreviation: bible.abbreviation, name: bible.name, verses: bible.verses, source: 'file' });
+      handleVersionChange(addedVersion(id) as BibleVersionType, true);
       const left = bible.leftOut.length ? ` ${bible.leftOut.length} book${bible.leftOut.length === 1 ? '' : 's'} outside the 66 (such as the Apocrypha) were left out.` : '';
       const missing = bible.missing.length ? ` It doesn’t have ${bible.missing.length === 66 - 27 ? 'the Old Testament' : bible.missing.length === 27 ? 'the New Testament' : `${bible.missing.length} of the 66 books`}; verses from those come from the KJV.` : '';
       toast.success(`${bible.name} added`, {
@@ -201,10 +215,40 @@ export const BibleVersionSettings = ({ currentVersion, onVersionChange }: BibleV
     }
   };
 
+  /** One click: the desktop app downloads it from eBible.org; it is read here and every book checked */
+  const addFree = async (b: FreeBible) => {
+    if (!desktop?.bibles) return;
+    setAdding((a) => ({ ...a, [b.id]: 0 }));
+    const stop = desktop.bibles.onProgress((p) => p.id === b.ebible && setAdding((a) => (typeof a[b.id] === 'number' ? { ...a, [b.id]: p.pct } : a)));
+    try {
+      const bytes = await desktop.bibles.download(b.ebible);
+      const bible = readBibleFile(`${b.ebible}.zip`, bytes);
+      if (bible.missing.length) throw new Error(`It is missing ${bible.missing.length} book${bible.missing.length === 1 ? '' : 's'} (${bible.missing.slice(0, 3).join(', ')}), so it wasn’t added.`);
+      await addBible(bible.books, { id: b.id, abbreviation: b.abbreviation, name: b.name, verses: bible.verses, source: 'ebible', licence: 'Public domain' });
+      setAdding(({ [b.id]: _done, ...rest }) => rest);
+      toast.success(`${b.name} added`, { description: `${bible.verses.toLocaleString()} verses, on this computer. Choose ${b.abbreviation} above, or from the live screen’s translation switch.` });
+    } catch (error) {
+      setAdding((a) => ({ ...a, [b.id]: error instanceof Error ? error.message : 'It couldn’t be added.' }));
+    } finally {
+      stop();
+    }
+  };
+
+  const remove = async (id: string) => {
+    const was = addedBibles().find((b) => b.id === id);
+    await removeBible(id);
+    setRemoving(null);
+    if (selectedVersion === addedVersion(id)) handleVersionChange('kjv', true);
+    toast(`${was?.name ?? 'The Bible'} removed from this computer`, { description: was?.source === 'ebible' ? 'Add it again any time, below.' : undefined });
+  };
+
   const offline = BIBLE_VERSIONS.filter((v) => v.isOffline && v.id !== 'custom');
-  const card = (id: BibleVersionType, name: string, detail: string) => (
+  const card = (id: BibleVersionType, name: string, detail: string, isAdded = false) => (
     <button key={id} type="button" role="radio" aria-checked={selectedVersion === id} className="st-choice" onClick={() => handleVersionChange(id)} data-version={id}>
-      <b>{name}</b>
+      <b>
+        {name}
+        {isAdded && <span className="st-pill">Added</span>}
+      </b>
       <span>{detail}</span>
     </button>
   );
@@ -212,30 +256,98 @@ export const BibleVersionSettings = ({ currentVersion, onVersionChange }: BibleV
   return (
     <>
       <Section title="On this computer" aside="Always works, no internet needed">
-        <div className="st-choices" role="radiogroup" aria-label="Bible translation">
+        <div className="st-choices" role="radiogroup" aria-label="Bible translation" data-bibles-here>
           {offline.map((v) => card(v.id, v.name, v.fullName))}
-          {card('custom', customInfo?.abbreviation && customInfo.abbreviation !== 'Custom' ? customInfo.abbreviation : 'Your own', customInfo?.name && customInfo.name !== 'Your own Bible' ? customInfo.name : 'A Bible file you add')}
+          {added.map((b) => card(addedVersion(b.id) as BibleVersionType, b.abbreviation, b.name, true))}
         </div>
-        {selectedVersion === 'custom' && (
-          <List plain>
-            <Row
-              title={customInfo ? 'Add a different Bible file' : 'Add a Bible file'}
-              desc="OSIS, USFX, Zefania or USFM (a file, or a .zip from eBible.org), or JSON. Only add a Bible your church may use: public domain, or licensed to you."
-            >
-              <label className="st-btn">
-                <Upload />
-                {isUploading ? 'Adding…' : 'Choose file'}
-                <input id="custom-bible" type="file" accept=".json,.xml,.osis,.usfx,.usfm,.sfm,.zip,.txt" onChange={handleFileUpload} disabled={isUploading} className="hidden" data-bible-file />
-              </label>
-            </Row>
-          </List>
-        )}
-        {(selectedVersion === 'kjv' || selectedVersion === 'asv' || selectedVersion === 'web' || selectedVersion === 'custom') && (
+        <Hint>The live screen’s translation switch lists every one of these, so you can change in the middle of a reading.</Hint>
+        {(['kjv', 'asv', 'web'].includes(selectedVersion) || isAddedVersion(selectedVersion)) && (
           <button type="button" className="st-btn ghost self-start" onClick={handleExportVersion} disabled={isExporting}>
             <Upload />
-            {isExporting ? 'Saving…' : `Save ${selectedVersion === 'custom' ? 'this Bible' : selectedVersion.toUpperCase()} as a file`}
+            {isExporting ? 'Saving…' : `Save ${BibleParser.getVersionLabel(selectedVersion)} as a file`}
           </button>
         )}
+      </Section>
+
+      <Section title="Free translations to add" aside="Public domain. Added once, then they work without the internet">
+        <List label="Free translations">
+          {FREE_BIBLES.map((b) => {
+            const have = added.some((a) => a.id === b.id);
+            const state = adding[b.id];
+            return (
+              <Row
+                key={b.id}
+                title={
+                  <>
+                    {b.name} <span className="st-pill">{b.abbreviation}</span>
+                  </>
+                }
+                desc={typeof state === 'string' ? <span className="st-field-problem" role="alert">{state}</span> : `${b.about} ${b.megabytes} MB.`}
+                data-free-bible={b.id}
+              >
+                {have ? (
+                  <span className="st-state on" data-added>
+                    <Check className="inline w-3.5 h-3.5 -mt-0.5 mr-1" aria-hidden="true" />
+                    Added
+                  </span>
+                ) : typeof state === 'number' ? (
+                  <span className="st-state" aria-live="polite" data-adding>
+                    Adding… {state}%
+                  </span>
+                ) : (
+                  <button type="button" className="st-btn" onClick={() => void addFree(b)} disabled={!desktop?.bibles} data-add-free>
+                    <Download />
+                    {typeof state === 'string' ? 'Try again' : 'Add'}
+                  </button>
+                )}
+              </Row>
+            );
+          })}
+        </List>
+        <Hint>
+          {desktop?.bibles
+            ? 'From eBible.org. Adding needs the internet once; the desktop app downloads it and checks every book is there.'
+            : 'From eBible.org. Adding them needs the desktop app, which downloads each one and checks every book is there.'}
+        </Hint>
+      </Section>
+
+      <Section title="Your Bibles" aside="Added to this computer">
+        <List label="Your Bibles">
+          {added.map((b) => (
+            <Row
+              key={b.id}
+              title={
+                <>
+                  {b.name} <span className="st-pill">{b.abbreviation}</span>
+                </>
+              }
+              desc={`${b.verses.toLocaleString()} verses · ${b.source === 'ebible' ? 'from eBible.org · public domain' : 'from a file'}`}
+              data-your-bible={b.id}
+            >
+              {removing === b.id ? (
+                <>
+                  <button type="button" className="st-btn" onClick={() => setRemoving(null)}>
+                    Keep it
+                  </button>
+                  <button type="button" className="st-btn danger" onClick={() => void remove(b.id)} data-remove-confirm>
+                    Remove {b.abbreviation}
+                  </button>
+                </>
+              ) : (
+                <button type="button" className="st-btn ghost" onClick={() => setRemoving(b.id)} data-remove>
+                  Remove
+                </button>
+              )}
+            </Row>
+          ))}
+          <Row title="Add a Bible file" desc="OSIS, USFX, Zefania or USFM (a file, or a .zip), or JSON. Only a Bible your church may use: public domain, or licensed to you.">
+            <label className="st-btn">
+              <Upload />
+              {isUploading ? 'Adding…' : 'Choose file'}
+              <input id="custom-bible" type="file" accept=".json,.xml,.osis,.usfx,.usfm,.sfm,.zip,.txt" onChange={handleFileUpload} disabled={isUploading} className="hidden" data-bible-file />
+            </label>
+          </Row>
+        </List>
       </Section>
 
       <Section title="Over the internet" aside="Licensed translations, read when shown and never stored">

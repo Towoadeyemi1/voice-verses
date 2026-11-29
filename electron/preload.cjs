@@ -24,6 +24,15 @@ contextBridge.exposeInMainWorld('voiceVerses', {
       return () => ipcRenderer.removeListener('app:update-state', listener);
     },
   },
+  // Free translations from eBible.org (1.19.24): the file's bytes, with progress while it downloads
+  bibles: {
+    download: (id) => invoke('bibles:download', id),
+    onProgress: (callback) => {
+      const listener = (_event, progress) => callback(progress);
+      ipcRenderer.on('bibles:progress', listener);
+      return () => ipcRenderer.removeListener('bibles:progress', listener);
+    },
+  },
   secrets: {
     has: (name) => invoke('secrets:has', name),
     set: (name, value) => invoke('secrets:set', name, value),

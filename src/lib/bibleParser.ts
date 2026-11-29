@@ -1,4 +1,5 @@
 import { BibleVerse, BibleContext } from '@/types/bible';
+import { addBible, addedBible, addedIdOf, isAddedVersion, loadAddedBible, newAddedId } from '@/lib/addedBibles';
 import { BibleVersionType } from '@/types/bibleVersion';
 import { convertBibleSuperSearchToStandard } from './bibleConverter';
 import { apiBibleFor, isApiBibleVersion, onlineChapter, reportScriptureShown } from './onlineBibles';
@@ -79,6 +80,11 @@ const loadCustom = (): Promise<BibleBook[] | null> => {
 };
 
 const getBibleData = async (version: BibleVersionType = currentVersion): Promise<BibleBook[]> => {
+  // A Bible the church added (1.19.24): kept whole on this computer; the KJV if it isn't here any more
+  if (isAddedVersion(version)) {
+    const added = await loadAddedBible(addedIdOf(version));
+    if (added) return added;
+  }
   if (version === 'custom') {
     const own = await loadCustom();
     if (own) return own;
@@ -232,6 +238,7 @@ export class BibleParser {
   static getVersionLabel(version: string = this.getVersion()): string {
     if (isApiBibleVersion(version)) return apiBibleFor(version)?.abbreviation ?? 'Bible';
     if (version === 'custom') return customBibleInfo()?.abbreviation || 'Custom';
+    if (isAddedVersion(version)) return addedBible(addedIdOf(version))?.abbreviation ?? 'Bible';
     return version.toUpperCase();
   }
 
@@ -489,12 +496,36 @@ export class BibleParser {
     }
   }
 
+  /**
+   * The one Bible file a church could add before 1.19.24 joins the list of added Bibles (so a second
+   * can be added beside it); a screen set to it follows it there.
+   */
+  static async moveOwnBibleToList(): Promise<void> {
+    const info = customBibleInfo();
+    if (!info) return;
+    const own = await loadCustom();
+    if (!own) return;
+    const id = newAddedId(info.abbreviation || 'own');
+    const verses = own.reduce((n, b) => n + b.chapters.reduce((m, c) => m + c.filter(Boolean).length, 0), 0);
+    await addBible(own, { id, abbreviation: info.abbreviation || 'Own', name: info.name, verses, source: 'file' });
+    try {
+      localStorage.removeItem(CUSTOM_INFO);
+      localStorage.removeItem(LEGACY_CUSTOM);
+    } catch {
+      // Moved; the old name is only a label
+    }
+    await indexedDBService.deleteFile(CUSTOM_FILE).catch(() => {});
+    customBibleData = null;
+    if (this.getVersion() === 'custom') this.setVersion(`added:${id}`);
+  }
+
   static loadCustomBible(): void {
     void loadCustom();
   }
 
   static initializeVersion(): void {
     this.getVersion();
+    void this.moveOwnBibleToList();
     this.loadCustomBible();
     this.loadApiKeys();
     this.preload();
@@ -589,6 +620,10 @@ export class BibleParser {
     if (currentVersion === 'custom') {
       const own = await loadCustom();
       if (own) return { version: 'custom', data: own };
+    }
+    if (isAddedVersion(currentVersion)) {
+      const added = await loadAddedBible(addedIdOf(currentVersion));
+      if (added) return { version: currentVersion, data: added };
     }
 
     return {

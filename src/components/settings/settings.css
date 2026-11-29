@@ -442,3 +442,7 @@
 /* A field that's wrong (1.19.23): the problem in words under it, and a red edge on the field */
 .vvs .st-input.bad { box-shadow: inset 0 0 0 1.5px #ff6961; }
 .vvs .st-field-problem { margin: 6px 0 0; font-size: 13.5px; color: #ff8a84; }
+
+/* The Bible page (1.19.24): Remove, and the Added pill inside a choice card */
+.vvs .st-btn.danger { background: rgba(255,105,97,.16); color: #ff8a84; }
+.vvs .st-choice b .st-pill { display: inline-block; margin-top: 0; vertical-align: 1px; }
