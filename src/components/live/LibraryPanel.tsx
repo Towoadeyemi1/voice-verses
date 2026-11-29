@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { Empty, Loading, Problem } from '@/components/states';
 import { BookOpen, ChevronLeft, ChevronRight, ListMusic, Music, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -33,11 +34,18 @@ function groupServices(services: Service[]): { label: string; list: Service[] }[
  * The library, like ProPresenter's left side: the Bible (search, chapter,
  * history), the song library, and the services planned in Service.
  */
+/** Whether a list has arrived, is on its way, or couldn't be read */
+export type LoadState = 'loading' | 'ready' | 'problem';
+
 export const LibraryPanel = ({
   chapter,
   recent,
   songs,
   services,
+  state = { songs: 'ready', services: 'ready' },
+  onRetry,
+  onAddSong,
+  onPlanService,
   onSearch,
   onChapter,
   onVerse,
@@ -51,6 +59,12 @@ export const LibraryPanel = ({
   recent: BibleVerse[];
   songs: MediaItem[];
   services: Service[];
+  /** Every state in words (1.19.23): loading, empty, a problem */
+  state?: { songs: LoadState; services: LoadState };
+  onRetry?: () => void;
+  /** Media, to add a song (or with the SongSelect steps) */
+  onAddSong?: (from?: 'songselect') => void;
+  onPlanService?: () => void;
   /** A reference typed in ("john 3:16", "psalm 23"); resolves to false when not found */
   onSearch: (text: string) => Promise<boolean>;
   onChapter: (book: string, chapter: number) => void;
@@ -144,7 +158,22 @@ export const LibraryPanel = ({
       <TabsContent value="songs" className="flex-1 min-h-0 flex flex-col mt-0 px-2 pb-2 gap-2 data-[state=inactive]:hidden">
         <Input value={songFilter} onChange={(e) => setSongFilter(e.target.value)} placeholder="Find a song (title or words)" className="h-9" />
         <div className="flex-1 overflow-y-auto space-y-1 min-h-0">
-          {filteredSongs.length === 0 && <p className="text-xs text-muted-foreground px-1">No songs. Add songs in Media → Songs.</p>}
+          {state.songs === 'loading' ? (
+            <Loading label="Loading your songs" rows={4} />
+          ) : state.songs === 'problem' ? (
+            <Problem title="Your songs didn't load" text="This computer's storage didn't answer. Your songs are still there." action={onRetry && { label: 'Try again', onClick: onRetry }} />
+          ) : songs.length === 0 ? (
+            <Empty
+              icon={Music}
+              title="No songs yet"
+              text="Songs you add are listed here, and the church's singing finds them."
+              actions={[
+                ...(onAddSong ? [{ label: 'Add a song', onClick: () => onAddSong(), primary: true }, { label: 'From SongSelect', onClick: () => onAddSong('songselect') }] : []),
+              ]}
+            />
+          ) : (
+            filteredSongs.length === 0 && <p className="text-[13px] text-muted-foreground px-1 py-2">No song has “{songFilter}” in its title or words.</p>
+          )}
           {filteredSongs.map((s) => (
             <button key={s.id} onClick={() => onSong(s)} className="w-full text-left rounded px-2 py-1.5 hover:bg-muted/60" data-library-song>
               <p className="text-sm font-medium truncate">{s.name}</p>
@@ -168,7 +197,20 @@ export const LibraryPanel = ({
           </button>
         ) : null}
         <div className="flex-1 overflow-y-auto min-h-0" data-service-list>
-          {!services.length && <p className="text-[13px] text-muted-foreground px-1">No services yet. Plan one on the Services page.</p>}
+          {state.services === 'loading' ? (
+            <Loading label="Loading your services" rows={3} />
+          ) : state.services === 'problem' ? (
+            <Problem title="Your services didn't load" text="This computer's storage didn't answer. Nothing has been lost." action={onRetry && { label: 'Try again', onClick: onRetry }} />
+          ) : (
+            !services.length && (
+              <Empty
+                icon={ListMusic}
+                title="No services yet"
+                text="Plan a service, and its order shows here and on the timeline."
+                actions={onPlanService ? [{ label: 'Plan a service', onClick: onPlanService, primary: true }] : []}
+              />
+            )
+          )}
           {!service &&
             groups.map((g) => (
               <div key={g.label} className="mb-3">

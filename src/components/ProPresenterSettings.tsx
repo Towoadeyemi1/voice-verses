@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { addressProblem, portProblem } from '@/lib/addressCheck';
 import { AlertCircle, Check, FileText, FolderOpen, Laptop, MessageSquare, Monitor, MonitorPlay, Radio, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -43,6 +44,10 @@ export function ProPresenterSettings() {
   const [themes, setThemes] = useState<ProPresenterThemeSlide[]>([]);
   const [theme, setTheme] = useState('');
   const [manual, setManual] = useState({ host: settings.host, port: String(settings.port || '') });
+  /** A field that's wrong says so under it, once it has been left (or on Connect) */
+  const [checked, setChecked] = useState({ host: false, port: false });
+  const hostProblem = checked.host ? addressProblem(manual.host) : null;
+  const portIssue = checked.port ? portProblem(manual.port) : null;
   /** Linked text: the folder the files are written to */
   const [folder, setFolder] = useState<string | null>(null);
   const [wrote, setWrote] = useState<string | null>(null);
@@ -496,16 +501,20 @@ export function ProPresenterSettings() {
               className="grid gap-2 grid-cols-[minmax(0,1fr)_110px_auto]"
               onSubmit={(e) => {
                 e.preventDefault();
+                setChecked({ host: true, port: true });
+                if (addressProblem(manual.host) || portProblem(manual.port)) return;
                 const port = Number(manual.port.replace(/\D/g, ''));
                 connect({ host: manual.host.trim() || '127.0.0.1', port }, manual.host.trim() || 'this computer');
               }}
             >
-              <input id="pp-host" className="st-input" aria-label="Computer address" placeholder="192.168.1.24" value={manual.host} onChange={(e) => setManual({ ...manual, host: e.target.value })} />
-              <input id="pp-port" className="st-input" aria-label="Port" inputMode="numeric" placeholder="Port" value={manual.port} onChange={(e) => setManual({ ...manual, port: e.target.value })} />
+              <input id="pp-host" className={`st-input ${hostProblem ? 'bad' : ''}`} aria-label="Computer address" placeholder="192.168.1.24" value={manual.host} aria-invalid={!!hostProblem} aria-describedby={hostProblem ? 'pp-host-problem' : undefined} onBlur={() => setChecked((c) => ({ ...c, host: true }))} onChange={(e) => setManual({ ...manual, host: e.target.value })} />
+              <input id="pp-port" className={`st-input ${portIssue ? 'bad' : ''}`} aria-label="Port" inputMode="numeric" placeholder="Port" value={manual.port} aria-invalid={!!portIssue} aria-describedby={portIssue ? 'pp-port-problem' : undefined} onBlur={() => setChecked((c) => ({ ...c, port: true }))} onChange={(e) => setManual({ ...manual, port: e.target.value })} />
               <button type="submit" className="st-btn primary" disabled={!!busy}>
                 Connect
               </button>
             </form>
+            {hostProblem && <p className="st-field-problem" id="pp-host-problem" role="alert" data-field-problem>{hostProblem}</p>}
+            {portIssue && <p className="st-field-problem" id="pp-port-problem" role="alert" data-field-problem>{portIssue}</p>}
             <p className="st-hint">The address and port are in ProPresenter → Settings → Network. On the same computer, use 127.0.0.1.</p>
           </div>
         </details>

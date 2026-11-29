@@ -1,4 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Loading, Problem, ProblemBanner } from '@/components/states';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -28,6 +30,14 @@ import { isSongFile, parseSongSelectFile } from '@/lib/songSelectImport';
 
 const MediaLibrary = () => {
   const [media, setMedia] = useState<MediaItem[]>([]);
+  /** Every state in words (1.19.23): the library on its way, read, or not readable */
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'problem'>('loading');
+  /** Files that weren't added: each stays on the page, with what to do, until closed */
+  const [problems, setProblems] = useState<{ id: string; title: string; text: string }[]>([]);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [params] = useSearchParams();
+  const fromSongSelect = params.get('from') === 'songselect';
+  const problem = (title: string, text: string) => setProblems((list) => [...list, { id: `${Date.now()}-${list.length}`, title, text }]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filter, setFilter] = useState<'all' | 'image' | 'video' | 'song' | 'presentation'>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
@@ -44,7 +54,12 @@ const MediaLibrary = () => {
   useLibraryUpdated(() => loadMedia());
 
   const loadMedia = async () => {
-    setMedia(await ServiceStorage.getMedia());
+    try {
+      setMedia(await ServiceStorage.getMedia());
+      setLoadState('ready');
+    } catch {
+      setLoadState('problem');
+    }
   };
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -62,7 +77,7 @@ const MediaLibrary = () => {
         if (isSongFile(file.name)) {
           const song = parseSongSelectFile(file.name, await file.text());
           if (!song) {
-            toast.error(`${file.name} is not a SongSelect song file`);
+            problem(`“${file.name}” isn't a SongSelect song file`, 'On songselect.ccli.com, open the song and choose Download, then Lyrics (a .txt file) or the import file (.usr). Then add that file here.');
             continue;
           }
           // The same song again (by CCLI number or title) is updated, not added twice
@@ -81,15 +96,19 @@ const MediaLibrary = () => {
           added++;
           continue;
         }
+        if (file.type.startsWith('video/') && !/mp4|quicktime|webm/.test(file.type)) {
+          problem(`“${file.name}” wasn't added`, 'Voice Verses plays MP4, MOV and WEBM videos. Save it as MP4 on the computer it came from, then add it again.');
+          continue;
+        }
         if (file.type.startsWith('video/')) await addVideoToLibrary(file);
         else if (file.type.startsWith('image/')) await addPictureToLibrary(file);
         else {
-          toast.error(`${file.name} is not a picture, video or SongSelect song`);
+          problem(`“${file.name}” wasn't added`, 'Add pictures (JPG, PNG, WEBP), videos (MP4, MOV, WEBM) or songs from SongSelect (.txt, .usr).');
           continue;
         }
         added++;
       } catch {
-        toast.error(`Could not add ${file.name}`);
+        problem(`“${file.name}” wasn't added`, "This computer's storage didn't take it. It may be full: remove pictures or videos you no longer use, then add it again.");
       }
     }
     await loadMedia();
@@ -173,7 +192,7 @@ const MediaLibrary = () => {
       <label className="cursor-pointer" data-add-files>
         <Plus className="w-4 h-4" />
         Add files
-        <input type="file" accept="image/*,video/*,.usr,.txt" multiple onChange={handleUpload} className="hidden" aria-label="Add pictures, videos or SongSelect songs" />
+        <input ref={fileInput} type="file" accept="image/*,video/*,.usr,.txt" multiple onChange={handleUpload} className="hidden" aria-label="Add pictures, videos or SongSelect songs" />
       </label>
     </Button>
   );
@@ -193,6 +212,28 @@ const MediaLibrary = () => {
         {dragging && (
           <div className="absolute inset-0 z-20 rounded-2xl border-2 border-dashed border-foreground/40 bg-background/80 backdrop-blur grid place-items-center text-lg font-semibold pointer-events-none">
             Drop pictures, videos or SongSelect songs to add them
+          </div>
+        )}
+
+        {(problems.length > 0 || fromSongSelect) && (
+          <div className="grid gap-2.5 mb-6">
+            {fromSongSelect && (
+              <Section padded>
+                <p className="m-0 text-[15px] font-semibold">Add a song from SongSelect</p>
+                <p className="m-0 mt-1 text-sm text-muted-foreground max-w-[70ch]">
+                  On songselect.ccli.com, open the song and choose Download, then Lyrics (or the import file). Then press Add files, or drop the file on this page: its sections, writers, copyright and CCLI number come with it.
+                </p>
+              </Section>
+            )}
+            {problems.map((p) => (
+              <ProblemBanner
+                key={p.id}
+                title={p.title}
+                text={p.text}
+                action={{ label: 'Add another file', onClick: () => fileInput.current?.click() }}
+                onClose={() => setProblems((list) => list.filter((x) => x.id !== p.id))}
+              />
+            ))}
           </div>
         )}
 
@@ -236,7 +277,15 @@ const MediaLibrary = () => {
           </div>
         </div>
 
-        {filteredMedia.length === 0 ? (
+        {loadState === 'loading' ? (
+          <Section>
+            <Loading label="Loading your pictures, videos and songs" rows={5} />
+          </Section>
+        ) : loadState === 'problem' ? (
+          <Section>
+            <Problem title="Your media didn't load" text="This computer's storage didn't answer. Your pictures, videos and songs are still there." action={{ label: 'Try again', onClick: () => { setLoadState('loading'); void loadMedia(); } }} />
+          </Section>
+        ) : filteredMedia.length === 0 ? (
           <Section>
             <div className="py-12 text-center">
               <div className="mx-auto w-14 h-14 rounded-2xl bg-muted grid place-items-center mb-4">

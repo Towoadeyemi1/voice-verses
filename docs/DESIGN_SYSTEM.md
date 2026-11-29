@@ -123,6 +123,14 @@ Monitors take the projector's shape (`usePreviewStage('projection')`). The outpu
     - Words on a picture of a screen (the monitors, the screen tiles) are at least 70% white.
     - Disabled controls are exempt; past or secondary information is not.
 13. **The stage monitor is read from the platform (1.19.21, D39, `docs/design/stage-monitor.html`).** What is on is named once, at the top (red NOW, what it is, its part); the words fill the rest; Next runs along the bottom on a faint band (never a bright panel), named by its part (Verse 2, the next reading) in 46–56 px with its first two lines, and carries on into the next part of the service. Red NOW and green NEXT keep their words, as on the live screen. It is designed at 1920 × 1080 and scaled to the TV; sizes follow about 1 cm of letter height per 1.5 m of distance.
+14. **Cards never blend into the page (1.19.23, approved mock-up `docs/design/cards-and-states.html`).** In the dark theme cards already stand apart (their own surface and a hairline), so they stay as they are. In the light theme (warm paper, when it is built), every card or grouped list that holds content gets a 1.5 px edge of the accent at about 30% and a soft layered shadow; inside a card there are still no borders and no boxes in boxes.
+15. **Every state in words (1.19.23, same mock-up; parts in `src/components/states.tsx`).** Whatever loads, can be empty or can go wrong shows it, in plain words:
+    - **Loading** (`Loading`): the shape of what is coming, announced as busy, still under reduced motion. Never "empty" or "Nothing planned" while it loads.
+    - **Empty** (`Empty`): one line on what will be here, and the one action that fills it ("No songs yet", Add a song).
+    - **A problem** (`Problem` in place of what didn't load; `ProblemBanner` above what did): what went wrong, what to do, and the button that does it (Try again, Add another file). A problem stays on the page until it is dealt with or closed; a message in the corner is only for things that went right.
+    - **A field that's wrong**: the problem in words right under it, once the field is left or the form is sent, not while typing (`lib/addressCheck.ts` for addresses and ports).
+    - **Long names**: two lines before they are shortened, the whole name when pointed at.
+    - A storage read that fails says so: it is never shown, or saved over, as an empty list.
 
 ## Settings and other settings-like pages (1.14.0)
 
