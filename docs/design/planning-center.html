@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning Center</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+ * Foundation design kit (from Voice Verses, 26 Nov 2026). Drop this file into any web app
+ * (plain HTML, React, Vue, Svelte, Electron, a Tailwind or shadcn project) and use the f-
+ * classes, or read the values and rebuild them in your own system. FOUNDATION.md §3 says
+ * why each choice was made; reference.html shows every part in both themes.
+ *
+ * The look: like an app Apple designed. Warm graphite in the dark, warm paper in the light,
+ * never stark white or cold grey. Colour carries meaning and always has words with it.
+ * Structure comes from space and light, not borders. One obvious main action.
+ *
+ * Theme: dark by default (set data-theme="light" on <html> for light, or remove the dark
+ * default below to follow the system). Brand colour: set --f-accent (and --f-accent-ink).
+ */
+
+/* ---------------------------------------------------------------- Tokens: dark (default) */
+:root {
+  /* Surfaces, darkest to lightest: warm graphite (a slight violet bias, never blue-grey) */
+  --f-page: #0e0d10;        /* behind everything */
+  --f-sunken: #121114;      /* sidebars, wells, "the room" */
+  --f-win: #161518;         /* the window */
+  --f-surface: #1f1d22;     /* grouped lists, cards */
+  --f-raised: #26232a;      /* hover, the chosen segment, floating cards */
+  /* Ink: three levels only */
+  --f-ink: #f4f1f6;
+  --f-ink-2: #b2abb7;       /* secondary text, descriptions */
+  --f-ink-3: #78727e;       /* captions, small labels, disabled */
+  /* Lines and fills (translucent, so they work on any surface) */
+  --f-line: rgba(255, 245, 255, .07);
+  --f-fill: rgba(255, 245, 255, .05);
+  --f-fill-2: rgba(255, 245, 255, .09);
+  --f-glass: rgba(30, 28, 34, .72);
+  /* Brand (the "team colour"): selection and the app's own actions; small areas only */
+  --f-accent: #f0b44a;
+  --f-accent-ink: #2a1d04;  /* text on a solid accent */
+  --f-accent-soft: rgba(240, 180, 74, .16);
+  /* Meaning colours: reserved, always with their words */
+  --f-live: #ff453a;        /* ON AIR / live / destructive-now */
+  --f-next: #30d158;        /* NEXT / ready to go */
+  --f-warn: #f5a524;        /* needs a look (never red or green) */
+  --f-warn-soft: rgba(245, 165, 36, .14);
+  /* Depth: only what floats gets a shadow */
+  --f-lift: 0 1px 1px rgba(0, 0, 0, .25), 0 8px 24px rgba(0, 0, 0, .28);
+  --f-float: 0 24px 64px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 245, 255, .07);
+  --f-glow: .28;            /* ambient light strength */
+  color-scheme: dark;
+
+  /* Icon squares and category colours: two-colour gradients at 135° */
+  --f-i-gold: linear-gradient(135deg, #fbbf24, #d97706);
+  --f-i-blue: linear-gradient(135deg, #60a5fa, #2563eb);
+  --f-i-violet: linear-gradient(135deg, #a78bfa, #7c3aed);
+  --f-i-teal: linear-gradient(135deg, #2dd4bf, #0d9488);
+  --f-i-indigo: linear-gradient(135deg, #818cf8, #4f46e5);
+  --f-i-orange: linear-gradient(135deg, #fb923c, #ea580c);
+  --f-i-rose: linear-gradient(135deg, #fb7185, #e11d48);
+  --f-i-green: linear-gradient(135deg, #4ade80, #16a34a);
+  --f-i-slate: linear-gradient(135deg, #94a3b8, #475569);
+  --f-i-pink: linear-gradient(135deg, #f472b6, #db2777);
+  --f-i-auto: linear-gradient(135deg, #f0b44a, #f472b6 55%, #8b5cf6); /* the automation's sign */
+
+  /* Type */
+  --f-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", Figtree, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --f-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", Figtree, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --f-read: Newsreader, "New York", "Iowan Old Style", Georgia, serif;   /* long reading text */
+  --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* Type scale (px): label 11 · caption 12.5 · small 13 · ui 13.5 · body 14 · row title 14.5 ·
+     section 15 · card title 16-17 · page title 22-24 · hero 30 · display reading 34-60 */
+
+  /* Radius: a small set */
+  --f-r-window: 16px; --f-r-card: 14px; --f-r-monitor: 12px; --f-r-control: 10px; --f-r-small: 8px; --f-r-pill: 999px;
+  /* Spacing (px): 2 4 6 8 10 12 14 16 18 20 24 28 30 40 */
+  /* Motion: short and meaningful */
+  --f-fast: 150ms; --f-base: 200ms; --f-slow: 300ms; --f-ease: cubic-bezier(.4, 0, .2, 1);
+}
+
+/* ---------------------------------------------------------------- Tokens: light ("warm paper") */
+:root[data-theme="light"] {
+  --f-page: #efebe5; --f-sunken: #ebe6de; --f-win: #f7f4ef; --f-surface: #ffffff; --f-raised: #ffffff;
+  --f-ink: #1d1b20; --f-ink-2: #5d5862; --f-ink-3: #96909b;
+  --f-line: rgba(40, 30, 50, .08); --f-fill: rgba(40, 30, 50, .05); --f-fill-2: rgba(40, 30, 50, .08);
+  --f-glass: rgba(250, 247, 242, .72);
+  --f-accent: #d9961f; --f-accent-ink: #2a1d04; --f-accent-soft: rgba(217, 150, 31, .15);
+  --f-live: #ff3b30; --f-next: #1fa84b; --f-warn: #c9780a; --f-warn-soft: rgba(217, 140, 20, .13);
+  --f-lift: 0 1px 2px rgba(20, 15, 30, .05), 0 8px 28px rgba(20, 15, 30, .08);
+  --f-float: 0 24px 64px rgba(20, 15, 30, .18), 0 0 0 1px rgba(40, 30, 50, .08);
+  --f-glow: .12;
+  color-scheme: light;
+}
+/* To follow the system instead of defaulting to dark, use this in place of the dark default:
+   @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { ...the light values... } } */
+
+/* ---------------------------------------------------------------- Base */
+.f-app, .f-root {
+  background: var(--f-win); color: var(--f-ink);
+  font: 14px/1.45 var(--f-ui); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+.f-root * { box-sizing: border-box; }
+.f-root :where(h1, h2, h3, h4) { font-family: var(--f-display); font-weight: 700; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+.f-root :where(button) { font: inherit; color: inherit; }
+.f-root :where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--f-accent); outline-offset: 2px; border-radius: var(--f-r-control); }
+.f-num { font-variant-numeric: tabular-nums; }
+.f-read { font-family: var(--f-read); }
+.f-root ::selection { background: var(--f-accent-soft); }
+.f-root * { scrollbar-color: color-mix(in srgb, var(--f-ink-3) 55%, transparent) transparent; }
+@media (prefers-reduced-motion: reduce) {
+  .f-root *, .f-root *::before, .f-root *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------------------------------------------------------------- The app fills the window */
+/* A full-window grid; columns never grow past their content (minmax(0,1fr)), so a long item can't widen the page */
+.f-app { position: relative; height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+/* Ambient light: the app's colour comes from what it shows (set --f-c1 / --f-c2 from the content) */
+.f-ambient { position: absolute; inset: 0; pointer-events: none; opacity: var(--f-glow); transition: background 1.2s ease;
+  background: radial-gradient(45% 60% at 82% 40%, var(--f-c1, #ff8a3d), transparent 70%), radial-gradient(35% 45% at 72% 95%, var(--f-c2, #ffb020), transparent 70%); }
+.f-app > :not(.f-ambient) { position: relative; }
+/* Glass only where content scrolls under it: the toolbar and the command palette */
+.f-toolbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; min-height: 64px; padding: 0 24px;
+  background: var(--f-glass); backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5); }
+.f-capsule { display: inline-flex; align-items: center; gap: 12px; height: 42px; padding: 0 6px 0 14px; border-radius: 21px; background: var(--f-glass); box-shadow: 0 0 0 1px var(--f-line); font-size: 14px; font-weight: 500; }
+
+/* ---------------------------------------------------------------- Sidebar and navigation */
+.f-sidebar { background: var(--f-sunken); padding: 18px 12px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; }
+.f-group { display: flex; flex-direction: column; gap: 2px; }
+.f-label { margin: 0 10px 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--f-ink-3); }
+.f-nav { display: flex; align-items: center; gap: 11px; min-height: 40px; padding: 6px 10px; border: 0; border-radius: var(--f-r-control); background: none; cursor: pointer; text-align: left; font-size: 14px; font-weight: 500; color: var(--f-ink); }
+.f-nav:hover { background: var(--f-fill); }
+.f-nav[aria-current="page"] { background: var(--f-accent-soft); font-weight: 650; }
+.f-nav .f-count { margin-left: auto; }
+/* Icon squares: white glyph on a two-colour gradient */
+.f-sq { width: 28px; height: 28px; flex: none; border-radius: 8px; display: grid; place-items: center; color: #fff; box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .18); background: var(--f-i-slate); }
+.f-sq svg { width: 16px; height: 16px; }
+.f-sq.lg { width: 40px; height: 40px; border-radius: 11px; } .f-sq.lg svg { width: 22px; height: 22px; }
+.f-sq.sm { width: 22px; height: 22px; border-radius: 6px; } .f-sq.sm svg { width: 13px; height: 13px; }
+
+/* ---------------------------------------------------------------- Pages, sections, grouped rows */
+.f-page { padding: 4px 28px 40px; display: flex; flex-direction: column; gap: 30px; max-width: 980px; }
+.f-pagehead { position: sticky; top: 0; z-index: 5; padding: 18px 28px 14px; background: color-mix(in srgb, var(--f-win) 85%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.f-pagehead h2 { font-size: 24px; line-height: 1.15; }
+.f-pagehead p { margin: 2px 0 0; color: var(--f-ink-2); font-size: 14px; }
+.f-section { display: flex; flex-direction: column; gap: 10px; }
+.f-section > header { display: flex; align-items: center; gap: 12px; min-height: 36px; }
+.f-section > header h3 { font-size: 15px; line-height: 1.3; font-weight: 650; letter-spacing: 0; flex: 1; }
+.f-hint { margin: 0; font-size: 13px; color: var(--f-ink-2); max-width: 66ch; }
+/* One soft surface holds a group of rows; hairlines start after the icon; no borders, no boxes inside boxes */
+.f-list { background: var(--f-surface); border-radius: var(--f-r-card); overflow: hidden; }
+.f-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; min-height: 60px; position: relative; }
+.f-row + .f-row::before { content: ""; position: absolute; top: 0; right: 0; left: 58px; border-top: 1px solid var(--f-line); }
+.f-list.plain .f-row + .f-row::before { left: 16px; }
+.f-row .text { flex: 1; min-width: 0; }
+.f-row .t { display: block; font-size: 14.5px; font-weight: 600; }
+.f-row .d { display: block; font-size: 13px; color: var(--f-ink-2); margin-top: 1px; }
+.f-row.attention { background: linear-gradient(90deg, var(--f-warn-soft), transparent 55%); }
+.f-row.clickable { cursor: pointer; } .f-row.clickable:hover { background: var(--f-fill); }
+/* A picture of the real thing opens a page: a hero card with a soft accent light */
+.f-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 20px; border-radius: 16px;
+  background: radial-gradient(70% 140% at 0% 0%, var(--f-accent-soft), transparent 60%), var(--f-surface); }
+.f-hero h4 { font-size: 20px; line-height: 1.2; }
+.f-hero .sub { margin: 3px 0 0; color: var(--f-ink-2); font-size: 13.5px; }
+.f-glyph { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; color: #fff; background: var(--f-i-orange); box-shadow: var(--f-lift); }
+.f-glyph svg { width: 32px; height: 32px; }
+.f-note { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: var(--f-r-card); background: var(--f-fill); font-size: 13.5px; color: var(--f-ink-2); }
+.f-note b { color: var(--f-ink); } .f-note svg { width: 20px; height: 20px; flex: none; color: var(--f-accent); } .f-note.warn svg { color: var(--f-warn); }
+.f-well { border-radius: var(--f-r-card); background: var(--f-sunken); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------------------------------------------------------------- Controls (all ≥ 36px to hit) */
+.f-btn { min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--f-r-control); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: 13.5px; font-weight: 600; white-space: nowrap; background: var(--f-fill-2); color: var(--f-ink); transition: filter var(--f-fast) var(--f-ease), background var(--f-fast) var(--f-ease); }
+.f-btn:hover:not(:disabled) { filter: brightness(1.12); }
+.f-btn:active:not(:disabled) { transform: scale(.985); }
+.f-btn:disabled { opacity: .5; cursor: default; }
+.f-btn svg { width: 16px; height: 16px; }
+.f-btn.primary { background: var(--f-accent); color: var(--f-accent-ink); }  /* only the one confirming action in a small form */
+.f-btn.soft { background: var(--f-accent-soft); color: var(--f-accent); }   /* a row's fix or main action */
+.f-btn.ghost { background: none; color: var(--f-ink-2); } .f-btn.ghost:hover:not(:disabled) { background: var(--f-fill); color: var(--f-ink); filter: none; }
+.f-btn.link { background: none; padding: 0; min-height: 32px; color: var(--f-accent); }
+.f-iconbtn { width: 36px; height: 36px; flex: none; border: 0; border-radius: var(--f-r-control); background: var(--f-fill); color: var(--f-ink-2); display: grid; place-items: center; cursor: pointer; }
+.f-iconbtn:hover { background: var(--f-fill-2); color: var(--f-ink); } .f-iconbtn svg { width: 18px; height: 18px; }
+.f-kbd { font: 600 11.5px var(--f-ui); padding: 2px 6px; border-radius: 6px; background: var(--f-fill-2); color: var(--f-ink-3); }
+
+/* The one main action: a quiet raised graphite button, its icon in the meaning colour when ready.
+   Never a large slab of the brand colour next to the live and next colours. */
+.f-main { width: 100%; height: 56px; border: 0; border-radius: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+  font: 600 17px var(--f-display); letter-spacing: -.01em; color: var(--f-ink);
+  background: linear-gradient(#35333b, #29272e);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 0 0 1px rgba(255, 255, 255, .06), 0 12px 28px -14px rgba(0, 0, 0, .9);
+  transition: transform .12s var(--f-ease), background var(--f-fast); }
+.f-main:hover { background: linear-gradient(#3b3941, #2e2c33); }
+.f-main:active { transform: scale(.985); }
+.f-main svg { width: 18px; height: 18px; color: var(--f-next); }
+.f-main .f-kbd { background: rgba(255, 255, 255, .07); }
+/* On a pale tint in the light theme, amber text needs to be darker to read well */
+:root[data-theme="light"] :is(.f-btn.soft, .f-btn.link, .f-pill.accent, .f-card .kicker, .f-palette li span) { color: color-mix(in srgb, var(--f-accent) 62%, var(--f-ink)); }
+:root[data-theme="light"] :is(.f-pill.warn, .f-ready.todo) { color: color-mix(in srgb, var(--f-warn) 75%, var(--f-ink)); }
+:root[data-theme="light"] .f-main { background: linear-gradient(#fbfaf7, #ece8e1); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px var(--f-line), 0 12px 28px -16px rgba(20, 15, 30, .35); }
+
+/* Switch: the brand colour when on */
+.f-switch { position: relative; width: 46px; height: 28px; flex: none; border: 0; padding: 0; border-radius: 999px; cursor: pointer; background: var(--f-fill-2); transition: background var(--f-base); }
+.f-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform var(--f-base) var(--f-ease); }
+.f-switch[aria-checked="true"] { background: var(--f-accent); }
+.f-switch[aria-checked="true"]::after { transform: translateX(18px); }
+/* Segmented control: 2 to 4 short choices */
+.f-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 11px; background: var(--f-fill); }
+.f-seg button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: none; cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--f-ink-2); display: inline-flex; align-items: center; gap: 6px; }
+.f-seg button:hover { color: var(--f-ink); }
+.f-seg button[aria-pressed="true"], .f-seg button[aria-checked="true"] { background: var(--f-raised); color: var(--f-ink); box-shadow: var(--f-lift); }
+.f-seg .dot { width: 7px; height: 7px; border-radius: 50%; }
+/* Inputs */
+.f-input { min-height: 36px; border: 0; border-radius: 9px; background: var(--f-fill-2); padding: 0 12px; font: 500 14px var(--f-ui); color: var(--f-ink); outline: none; min-width: 0; }
+.f-input:focus-visible { box-shadow: 0 0 0 2px var(--f-accent); }
+.f-input::placeholder { color: var(--f-ink-3); }
+/* Choice cards: a choice that needs a sentence; chosen = a 2px brand ring, a soft light and a tick */
+.f-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.f-choice { position: relative; border: 0; text-align: left; cursor: pointer; padding: 16px; border-radius: 16px; background: var(--f-surface); color: var(--f-ink); display: flex; flex-direction: column; gap: 6px; }
+.f-choice:hover { background: var(--f-raised); }
+.f-choice[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--f-accent); background: radial-gradient(90% 120% at 100% 0%, var(--f-accent-soft), transparent 70%), var(--f-surface); }
+.f-choice b { font-size: 16px; letter-spacing: -.01em; } .f-choice .p { font-size: 13px; color: var(--f-ink-2); }
+.f-choice .f-tick { position: absolute; top: 14px; right: 14px; width: 22px; height: 22px; border-radius: 50%; display: none; place-items: center; background: var(--f-accent); color: var(--f-accent-ink); font-size: 13px; font-weight: 800; }
+.f-choice[aria-checked="true"] .f-tick { display: grid; }
+.f-bars { margin-top: auto; padding-top: 6px; display: flex; gap: 3px; }
+.f-bars i { flex: 1; height: 4px; border-radius: 2px; background: var(--f-fill-2); } .f-bars i.on { background: var(--f-accent); }
+
+/* ---------------------------------------------------------------- Status (words + shape, never colour alone) */
+.f-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--f-fill-2); color: var(--f-ink-2); white-space: nowrap; }
+.f-pill.accent { background: var(--f-accent-soft); color: var(--f-accent); }
+.f-pill.warn { background: var(--f-warn-soft); color: var(--f-warn); }
+.f-pill.live { background: color-mix(in srgb, var(--f-live) 18%, transparent); color: var(--f-live); }
+.f-pill.next { background: color-mix(in srgb, var(--f-next) 18%, transparent); color: var(--f-next); }
+.f-mark { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--f-fill-2); color: var(--f-ink-2); }   /* fine: a grey tick */
+.f-mark.warn { background: var(--f-warn-soft); color: var(--f-warn); }                                                                                       /* needs a look */
+.f-mark svg { width: 16px; height: 16px; }
+.f-ready { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 700; background: var(--f-fill-2); color: var(--f-ink-2); }
+.f-ready.todo { background: var(--f-warn-soft); color: var(--f-warn); }
+.f-ring { --p: .6; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; position: relative; flex: none;
+  background: conic-gradient(var(--f-accent) calc(var(--p) * 360deg), var(--f-fill-2) 0); }
+.f-ring::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--f-surface); }
+.f-ring b { position: relative; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- Live and next (program and preview) */
+.f-label-row { display: flex; align-items: center; gap: 8px; min-height: 30px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.f-label-row .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.f-label-row .detail { color: var(--f-ink-3); font-weight: 500; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.f-label-row .end { margin-left: auto; display: flex; gap: 2px; flex: none; }
+.f-monitor { position: relative; aspect-ratio: var(--f-shape, 16 / 9); border-radius: var(--f-r-card); overflow: hidden; background: #000; color: #fff; }   /* monitors stay dark in both themes */
+.f-monitor.live { box-shadow: 0 0 0 2px var(--f-live), 0 18px 50px -22px var(--f-live); }   /* the full frame, and the word "Live" beside it */
+.f-monitor.next { box-shadow: 0 0 0 2px var(--f-next); }
+.f-monitor .progress { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--f-live); transition: width var(--f-slow); }
+
+/* ---------------------------------------------------------------- Timeline of parts (sideways, tinted, current solid) */
+.f-timeline { display: flex; gap: 3px; overflow-x: auto; scrollbar-width: none; }
+.f-timeline::-webkit-scrollbar { display: none; }
+.f-part { --c: #7c8ab8; flex-shrink: 0; height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; font-weight: 600;
+  background: color-mix(in oklab, var(--c) 18%, transparent); color: var(--f-ink); }
+.f-part::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.f-part small { font-size: 12px; font-weight: 500; color: var(--f-ink-3); }
+.f-part.past { opacity: .45; }
+.f-part.current { background: var(--c); color: #fff; } .f-part.current::before { background: #fff; } .f-part.current small { color: rgba(255, 255, 255, .78); }
+.f-part.ready { box-shadow: inset 0 0 0 2px var(--f-next); }
+
+/* ---------------------------------------------------------------- Floating layers */
+.f-palette { width: min(620px, calc(100vw - 32px)); border-radius: 18px; overflow: hidden; background: var(--f-glass); backdrop-filter: blur(30px) saturate(1.6); -webkit-backdrop-filter: blur(30px) saturate(1.6); box-shadow: var(--f-float); }
+.f-palette input { width: 100%; height: 58px; border: 0; background: transparent; padding: 0 22px; font: 500 18px var(--f-ui); color: var(--f-ink); outline: none; border-bottom: 1px solid var(--f-line); }
+.f-palette ul { list-style: none; margin: 0; padding: 8px; }
+.f-palette li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; font-size: 15px; cursor: pointer; }
+.f-palette li[aria-selected="true"] { background: var(--f-accent-soft); }
+.f-palette li span { margin-left: auto; color: var(--f-ink-3); font-size: 13px; }
+.f-card { border-radius: 18px; padding: 18px 20px; background: var(--f-raised); box-shadow: var(--f-float); display: flex; flex-direction: column; gap: 10px; }   /* a dialog or guide card */
+.f-card .kicker { display: inline-flex; align-self: flex-start; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--f-accent-soft); color: var(--f-accent); }
+.f-card .say { font-size: 19px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; }
+.f-card .note { font-size: 13.5px; color: var(--f-ink-2); }
+.f-card .acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+/* ---------------------------------------------------------------- Practice and automation */
+/* Practice: a striped violet band along the bottom, with its words and a way out */
+.f-practice { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px 16px; font-size: 14px; font-weight: 600; color: #fff;
+  background: repeating-linear-gradient(135deg, rgba(124, 58, 237, .92) 0 18px, rgba(109, 40, 217, .92) 18px 36px); }
+.f-practice.real { background: repeating-linear-gradient(135deg, rgba(220, 38, 38, .92) 0 18px, rgba(185, 28, 28, .92) 18px 36px); }   /* a lesson that does touch the real world */
+/* The automation's one sign: a small warm orb that breathes (still with reduced motion) */
+.f-orb { width: 18px; height: 18px; border-radius: 50%; flex: none; background: radial-gradient(circle at 35% 30%, #fff6 0, transparent 40%), var(--f-i-auto); box-shadow: 0 0 12px rgba(244, 114, 182, .35); animation: f-breathe 4s ease-in-out infinite; }
+.f-orb.still { animation: none; }
+@keyframes f-breathe { 50% { transform: scale(1.08); box-shadow: 0 0 18px rgba(244, 114, 182, .5); } }
+
+html, body { margin: 0; }
+body { background: var(--f-page); }
+.bp-root { background: var(--f-page); color: var(--f-ink); font: 14px/1.45 var(--f-ui); -webkit-font-smoothing: antialiased; min-height: 100vh; padding: 20px max(16px, env(safe-area-inset-right, 0px)) 90px max(16px, env(safe-area-inset-left, 0px)); box-sizing: border-box; }
+.bp-window { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 250px minmax(0, 1fr); border-radius: var(--f-r-window); overflow: hidden; background: var(--f-win); box-shadow: var(--f-float); }
+.bp-main { min-width: 0; }
+.bp-cards { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.bp-cards .f-choice { padding: 14px 14px 12px; gap: 2px; }
+.bp-cards .f-choice b { font-size: 15px; }
+.bp-yours { position: absolute; right: 12px; top: 12px; }
+.f-choice[aria-checked="true"] .bp-yours { display: none; }
+.bp-short { font-size: 12.5px; font-weight: 700; color: var(--f-ink-3); margin-left: 4px; letter-spacing: .02em; }
+.bp-progress { display: block; height: 4px; border-radius: 2px; background: var(--f-fill-2); margin-top: 8px; overflow: hidden; max-width: 320px; }
+.bp-progress span { display: block; height: 100%; background: var(--f-accent); }
+[data-in]:not(.shown) { display: none !important; }
+.bp-demo { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 10; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 16px; background: rgba(28,27,32,.92); color: #f4f2f6; box-shadow: 0 12px 34px rgba(0,0,0,.4); font-size: 12.5px; max-width: calc(100vw - 24px); overflow-x: auto; }
+.bp-demo .tag { color: rgba(255,255,255,.55); white-space: nowrap; }
+.bp-demo .grp { display: flex; gap: 2px; padding: 2px; border-radius: 11px; background: rgba(255,255,255,.08); }
+.bp-demo button { height: 30px; padding: 0 11px; border: 0; border-radius: 9px; background: none; white-space: nowrap; color: rgba(255,255,255,.72); font: 600 12.5px var(--f-ui); cursor: pointer; }
+.bp-demo button[aria-pressed="true"] { background: rgba(255,255,255,.16); color: #fff; }
+@media (max-width: 820px) { .bp-window { grid-template-columns: 1fr; } .bp-window .f-sidebar { display: none; } .f-page { padding: 4px 16px 32px; } .f-pagehead { padding: 16px; } }
+/* Planning Center mock-up (29 Nov 2026) */
+/* Readable at 4.5:1 in both themes (1.19.19): labels in the second ink, accent words darker on light */
+.f-label { color: var(--f-ink-2); }
+:root[data-theme="light"] .f-btn.soft, :root[data-theme="light"] .f-pill.accent { color: #8a5a06; }
+:root[data-theme="light"] .pc-num { color: #8a5a06; }
+.pc-part { color: var(--f-ink-2) !important; }
+:root[data-theme="light"] .pc-ok { color: #0f6b2c; }
+:root[data-theme="light"] .pc-banner.warn .pc-num { color: #7a4f00 !important; }
+:root[data-theme="light"] .pc-banner.warn .f-btn.soft { color: #6e4700; }
+:root[data-theme="light"] .pc-change .k.add { color: #0f6b2c; }
+:root[data-theme="light"] .pc-change .k.chg { color: #7a4f00; }
+.pc-steps { counter-reset: step; }
+.pc-steps .f-row { align-items: flex-start; }
+.pc-num { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--f-accent-soft); color: var(--f-accent); font-weight: 800; font-size: 14px; }
+.pc-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+.pc-fields label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--f-ink-2); }
+.pc-fields .f-input { width: 100%; }
+.pc-ok { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--f-next) 20%, transparent); color: var(--f-next); font-weight: 800; }
+.pc-map { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr); gap: 0; background: var(--f-surface); border-radius: var(--f-r-card); overflow: hidden; }
+.pc-map > div { padding: 12px 16px; border-top: 1px solid var(--f-line); font-size: 13.5px; }
+.pc-map > div:nth-child(-n+2) { border-top: 0; }
+.pc-map .from { font-weight: 650; }
+.pc-map .to { color: var(--f-ink-2); }
+.pc-map .to b { color: var(--f-ink); font-weight: 600; }
+.pc-select { min-height: 36px; border: 0; border-radius: 9px; background: var(--f-fill-2); padding: 0 12px; font: 600 13.5px var(--f-ui); color: var(--f-ink); }
+.pc-day { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.pc-svc { background: var(--f-surface); border-radius: var(--f-r-card); padding: 14px 16px; display: grid; gap: 4px; }
+.pc-svc[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--f-accent); }
+.pc-svc .t { font-size: 15px; font-weight: 700; }
+.pc-svc .d { font-size: 13px; color: var(--f-ink-2); }
+.pc-part { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--f-ink-3); padding: 14px 16px 4px; }
+.pc-banner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 16px; border-radius: var(--f-r-card); background: var(--f-surface); }
+.pc-banner.warn { background: var(--f-warn-soft); }
+.pc-banner .t { font-weight: 700; font-size: 14.5px; }
+.pc-banner .d { font-size: 13px; color: var(--f-ink-2); }
+.pc-banner .acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.pc-change { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; padding: 10px 16px; font-size: 13.5px; border-top: 1px solid var(--f-line); }
+.pc-change .k { font-weight: 700; font-size: 12px; }
+.pc-change .k.add { color: var(--f-next); } .pc-change .k.chg { color: var(--f-accent); } .pc-change .k.keep { color: var(--f-ink-2); }
+@media (max-width: 820px) { .pc-map { grid-template-columns: 1fr; } .pc-map > div:nth-child(2n) { border-top: 0; padding-top: 0; } .pc-banner { grid-template-columns: auto minmax(0, 1fr); } .pc-banner .acts { grid-column: 1 / -1; justify-content: flex-start; } }
+</style>
+</head>
+<body>
+<div class="f-root bp-root" id="root">
+<div class="bp-window">
+  <aside class="f-sidebar">
+    <div class="f-group"><span class="f-label">This service</span>
+      <button class="f-nav"><span class="f-sq" style="background:var(--f-i-gold)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span>Features</button>
+      <button class="f-nav"><span class="f-sq" style="background:var(--f-i-blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6"/></svg></span>Bible</button>
+      <button class="f-nav"><span class="f-sq" style="background:var(--f-i-violet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Songs and CCLI</button>
+    </div>
+    <div class="f-group"><span class="f-label">Other apps</span>
+      <button class="f-nav" aria-current="page" data-nav="settings"><span class="f-sq" style="background:var(--f-i-teal)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span>Planning Center</button>
+      <button class="f-nav"><span class="f-sq" style="background:var(--f-i-indigo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/></svg></span>Other apps and devices</button>
+    </div>
+    <div class="f-group"><span class="f-label">Pages</span>
+      <button class="f-nav" data-nav="services"><span class="f-sq" style="background:var(--f-i-orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>Services</button>
+    </div>
+  </aside>
+
+  <div class="bp-main">
+    <!-- 1. Connect -->
+    <div data-in="a">
+      <div class="f-pagehead"><h2>Planning Center</h2><p>Your plans come in by themselves: the order, songs with their words, readings, notes and pictures.</p></div>
+      <div class="f-page">
+        <section class="f-section">
+          <header><h3>Connect to Planning Center</h3><span class="f-hint">About 2 minutes, once.</span></header>
+          <div class="f-list pc-steps">
+            <div class="f-row"><span class="pc-num">1</span><span class="text"><span class="t">Open Planning Center’s page for apps</span><span class="d">Sign in with your Planning Center account. You need to be able to see your church’s plans in Services.</span></span><button class="f-btn soft">Open the page</button></div>
+            <div class="f-row"><span class="pc-num">2</span><span class="text"><span class="t">Under Personal Access Tokens, choose New</span><span class="d">Call it “Voice Verses”.</span></span></div>
+            <div class="f-row"><span class="pc-num">3</span><span class="text"><span class="t">Copy the Application ID and the Secret here</span>
+              <div class="pc-fields">
+                <label>Application ID<input class="f-input" placeholder="Paste the Application ID"></label>
+                <label>Secret<input class="f-input" type="password" placeholder="Paste the Secret"></label>
+              </div></span></div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="f-btn primary" data-go="b">Connect</button><span class="f-hint">Voice Verses only reads from Planning Center. It never changes your plans.</span></div>
+          <p class="f-hint">The secret is kept locked on this computer and sent only to Planning Center. Disconnect here at any time, or remove the token in Planning Center.</p>
+        </section>
+      </div>
+    </div>
+
+    <!-- 2. Connected: which services, when, what -->
+    <div data-in="b">
+      <div class="f-pagehead"><h2>Planning Center</h2><p>Your plans come in by themselves: the order, songs with their words, readings, notes and pictures.</p></div>
+      <div class="f-page">
+        <section class="f-section">
+          <div class="f-list">
+            <div class="f-row"><span class="pc-ok">✓</span><span class="text"><span class="t">Connected to Grace Community Church</span><span class="d">As Sam Taylor · last checked 2 minutes ago</span></span><button class="f-btn soft">Check now</button><button class="f-btn ghost">Disconnect</button></div>
+          </div>
+        </section>
+
+        <section class="f-section">
+          <header><h3>Which services come in</h3><span class="f-hint">Each as one of your types of service.</span></header>
+          <div class="f-list">
+            <div class="f-row"><span class="text"><span class="t">Sunday Celebration</span><span class="d">Next: Sunday 6 December, 9:00 and 11:00</span></span><select class="pc-select" aria-label="Comes in as"><option>As a Sunday service</option></select><button class="f-switch" role="switch" aria-checked="true" aria-label="Sunday Celebration comes in"></button></div>
+            <div class="f-row"><span class="text"><span class="t">Wednesday Bible Study</span><span class="d">Next: Wednesday 9 December, 19:00</span></span><select class="pc-select" aria-label="Comes in as"><option>As a Bible study</option></select><button class="f-switch" role="switch" aria-checked="true" aria-label="Wednesday Bible Study comes in"></button></div>
+            <div class="f-row"><span class="text"><span class="t">Youth Night</span><span class="d">Next: Friday 11 December, 18:30</span></span><select class="pc-select" aria-label="Comes in as"><option>As a youth service</option></select><button class="f-switch" role="switch" aria-checked="false" aria-label="Youth Night comes in"></button></div>
+          </div>
+        </section>
+
+        <section class="f-section">
+          <header><h3>When they come in</h3></header>
+          <div class="f-choices" role="radiogroup" aria-label="When plans come in">
+            <button class="f-choice" role="radio" aria-checked="true"><b>By themselves</b><span class="p">The next 2 weeks come in, and are checked every 30 minutes while Voice Verses is open. Recommended.</span><span class="f-tick">✓</span></button>
+            <button class="f-choice" role="radio" aria-checked="false"><b>When I choose</b><span class="p">Plans are listed on the Services page, each with Bring in.</span><span class="f-tick">✓</span></button>
+          </div>
+        </section>
+
+        <section class="f-section">
+          <header><h3>What comes in</h3></header>
+          <div class="pc-map">
+            <div class="from">Headers</div><div class="to">The <b>parts</b> of the order: Worship, The Word, Response.</div>
+            <div class="from">Songs</div><div class="to">Their <b>words</b>, in the order the band sings them, with the <b>credits</b> (writers, copyright, CCLI number and your licence number). Each is also kept in your song library.</div>
+            <div class="from">Items</div><div class="to">Parts with <b>how long</b> each lasts, for the timeline and Move on by time.</div>
+            <div class="from">Readings</div><div class="to">A reference written in an item, such as “Scripture Reading: John 3:16-21”, becomes <b>scripture slides</b>, and listening expects it.</div>
+            <div class="from">Pictures and videos</div><div class="to"><b>Downloaded</b> and kept on this computer, so they show without the internet. (Planning Center removes a plan’s files 15 days after it.)</div>
+            <div class="from">Notes</div><div class="to">The part’s notes, shown on the <b>stage monitor</b> with it.</div>
+            <div class="from">Service times</div><div class="to">Each time (9:00, 11:00) becomes <b>its own service</b> that day.</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 3. The Services page: a plan that came in -->
+    <div data-in="c">
+      <div class="f-pagehead"><h2>Services</h2><p>Sunday 6 December</p></div>
+      <div class="f-page">
+        <div class="pc-day">
+          <div class="pc-svc" aria-current="true"><span class="t">Sunday Celebration · 9:00</span><span class="d">From Planning Center · came in 5 minutes ago</span></div>
+          <div class="pc-svc"><span class="t">Sunday Celebration · 11:00</span><span class="d">From Planning Center · came in 5 minutes ago</span></div>
+        </div>
+        <div class="pc-banner warn" role="status">
+          <span class="pc-num" style="background:var(--f-warn-soft);color:var(--f-warn)">!</span>
+          <span><span class="t">Came in from Planning Center: 14 items, 4 songs, 1 reading, 3 pictures</span><span class="d" style="display:block">One needs a look: “Morning Has Broken” has no words in Planning Center.</span></span>
+          <span class="acts"><button class="f-btn soft">Add its words</button></span>
+        </div>
+        <section class="f-section">
+          <header><h3>The order</h3><span class="f-hint">Total 85 minutes</span></header>
+          <div class="f-list">
+            <div class="pc-part">Before the service</div>
+            <div class="f-row"><span class="text"><span class="t">Countdown</span><span class="d">5 min · starts by itself with its slide</span></span></div>
+            <div class="pc-part">Worship</div>
+            <div class="f-row"><span class="text"><span class="t">Holy, Holy, Holy</span><span class="d">6 slides · Verse 1, Verse 2, Verse 3, Verse 4 · credits on the first slide</span></span><span class="f-pill">Words ✓</span></div>
+            <div class="f-row"><span class="text"><span class="t">Be Thou My Vision</span><span class="d">5 slides · Verse 1–4</span></span><span class="f-pill">Words ✓</span></div>
+            <div class="f-row attention"><span class="text"><span class="t">Morning Has Broken</span><span class="d">No words in Planning Center</span></span><button class="f-btn soft">Add its words</button></div>
+            <div class="pc-part">The Word</div>
+            <div class="f-row"><span class="text"><span class="t">Scripture Reading: John 3:16-21</span><span class="d">6 verse slides · listening expects these verses</span></span><span class="f-pill accent">Reading</span></div>
+            <div class="f-row"><span class="text"><span class="t">Hope that holds</span><span class="d">35 min · the preacher’s notes on the stage monitor</span></span></div>
+            <div class="pc-part">Notices</div>
+            <div class="f-row"><span class="text"><span class="t">Announcements</span><span class="d">3 pictures, downloaded to this computer</span></span></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 4. A change in Planning Center -->
+    <div data-in="d">
+      <div class="f-pagehead"><h2>Services</h2><p>Sunday 6 December</p></div>
+      <div class="f-page">
+        <div class="pc-banner" role="status">
+          <span class="pc-num">2</span>
+          <span><span class="t">Planning Center changed Sunday Celebration · 9:00</span><span class="d" style="display:block">It is 45 minutes before the service, so the changes wait for you.</span></span>
+          <span class="acts"><button class="f-btn primary">Bring them in</button><button class="f-btn ghost">Not now</button></span>
+        </div>
+        <section class="f-section">
+          <header><h3>What changed</h3></header>
+          <div class="f-list">
+            <div class="pc-change" style="border-top:0"><span class="k add">ADDED</span><span>“It Is Well with My Soul”, after “Be Thou My Vision” (words ✓)</span></div>
+            <div class="pc-change"><span class="k chg">CHANGED</span><span>Hope that holds: 35 → 40 minutes</span></div>
+            <div class="pc-change"><span class="k keep">KEPT</span><span>The welcome slide you added in Voice Verses stays where you put it.</span></div>
+          </div>
+        </section>
+        <section class="f-section">
+          <header><h3>How changes come in</h3></header>
+          <div class="f-list plain">
+            <div class="f-row"><span class="text"><span class="t">Until an hour before the service</span><span class="d">Changes come in by themselves, with a note of what changed.</span></span></div>
+            <div class="f-row"><span class="text"><span class="t">In the last hour, and during the service</span><span class="d">They wait for you, so nothing moves under the operator.</span></span></div>
+            <div class="f-row"><span class="text"><span class="t">What you change in Voice Verses</span><span class="d">Stays. If Planning Center changed the same item, you choose which to keep.</span></span></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bp-demo" role="toolbar" aria-label="Mock-up controls">
+  <span class="grp"><button data-state="a" aria-pressed="true">1 Connect</button><button data-state="b">2 Connected</button><button data-state="c">3 It came in</button><button data-state="d">4 A change</button></span>
+  <span class="grp"><button data-theme-set="dark" aria-pressed="true">Dark</button><button data-theme-set="light">Light</button></span>
+</div>
+</div>
+
+<script>
+const set = (st) => {
+  document.querySelectorAll('[data-in]').forEach((el) => el.classList.toggle('shown', el.dataset.in.includes(st)));
+  document.querySelectorAll('[data-state]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.state === st)));
+  const page = st === 'c' || st === 'd' ? 'services' : 'settings';
+  document.querySelectorAll('[data-nav]').forEach((n) => (n.dataset.nav === page ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current')));
+  scrollTo(0, 0);
+};
+document.querySelectorAll('[data-state]').forEach((b) => b.addEventListener('click', () => set(b.dataset.state)));
+document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => set(b.dataset.go)));
+document.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => { document.documentElement.dataset.theme = b.dataset.themeSet; document.querySelectorAll('[data-theme-set]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
+document.querySelectorAll('.f-choices').forEach((g) => g.querySelectorAll('.f-choice').forEach((c) => c.addEventListener('click', () => g.querySelectorAll('.f-choice').forEach((x) => x.setAttribute('aria-checked', String(x === c))))));
+document.querySelectorAll('.f-switch').forEach((s) => s.addEventListener('click', () => s.setAttribute('aria-checked', String(s.getAttribute('aria-checked') !== 'true'))));
+set(new URLSearchParams(location.search).get('s') || 'a');
+</script>
+</body>
+</html>
