@@ -72,7 +72,7 @@ import { BoothCheckLight, Guardian, type BoothFix } from './live/BoothCheck';
 import { ApiKeyDialog } from './ApiKeyDialog';
 import { CountdownControl } from './CountdownControl';
 import { AlertControl } from './AlertControl';
-import { LibraryPanel } from './live/LibraryPanel';
+import { LibraryPanel, type LoadState } from './live/LibraryPanel';
 import { StatusCapsule } from './live/StatusCapsule';
 import { ServiceTimeline, serviceEnd, timelineParts } from './live/ServiceTimeline';
 import { SlideStrip, StripItem } from './live/SlideStrip';
@@ -174,6 +174,8 @@ export const LiveWorkspace = () => {
   const [recent, setRecent] = useState<BibleVerse[]>([]);
   const [songs, setSongs] = useState<MediaItem[]>([]);
   const [services, setServices] = useState<Service[]>([]);
+  /** Whether the songs and the services have arrived (loading, ready) or couldn't (problem) */
+  const [libraryState, setLibraryState] = useState<{ songs: LoadState; services: LoadState }>({ songs: 'loading', services: 'loading' });
   const [suggestions, setSuggestions] = useState<(LiveSuggestion & { at: number })[]>([]);
   const [reading, setReading] = useState<{ verse: BibleVerse; word: number } | null>(null);
   const [passage, setPassage] = useState<Passage | null>(null);
@@ -213,12 +215,20 @@ export const LiveWorkspace = () => {
         const own = new Set(all.filter((m) => !m.tags?.includes('sample')).map((m) => m.name.toLowerCase()));
         const list = all.filter((m) => !m.tags?.includes('sample') || !own.has(m.name.toLowerCase())).sort((a, b) => a.name.localeCompare(b.name));
         setSongs(list);
+        setLibraryState((st) => ({ ...st, songs: 'ready' }));
         controller.current?.setSongLibrary(list.map((m) => ({ id: m.id, title: m.name, lyrics: m.lyrics ?? '' })));
       })
-      .catch(() => {});
+      .catch(() => setLibraryState((st) => ({ ...st, songs: 'problem' })));
     ServiceStorage.getServices()
-      .then((all) => setServices(all.filter((s) => !s.isTemplate)))
-      .catch(() => {});
+      .then((all) => {
+        setServices(all.filter((s) => !s.isTemplate));
+        setLibraryState((st) => ({ ...st, services: 'ready' }));
+      })
+      .catch(() => setLibraryState((st) => ({ ...st, services: 'problem' })));
+  };
+  const retryLibrary = () => {
+    setLibraryState({ songs: 'loading', services: 'loading' });
+    loadLibrary();
   };
   useEffect(loadLibrary, []);
   useEffect(() => {
@@ -1704,6 +1714,10 @@ export const LiveWorkspace = () => {
       recent={recent}
       songs={songs}
       services={services}
+      state={libraryState}
+      onRetry={retryLibrary}
+      onAddSong={(from) => navigate(from === 'songselect' ? '/media-library?from=songselect' : '/media-library')}
+      onPlanService={() => navigate('/service-planner')}
       onSearch={search}
       onChapter={(book, chapter) => loadChapter(book, chapter)}
       onVerse={(verse) => void choose({ verse })}

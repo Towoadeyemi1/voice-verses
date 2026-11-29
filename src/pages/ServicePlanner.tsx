@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Loading, Problem } from '@/components/states';
 import { churchTypesFirst } from '@/lib/boothSetup';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -53,6 +54,8 @@ const summaryOf = (service: Service) => {
 
 const ServicePlanner = () => {
   const [services, setServices] = useState<Service[]>([]);
+  /** Every state in words (1.19.23): never "Nothing planned" while the services are still on their way */
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'problem'>('loading');
   const [selectedDate, setSelectedDate] = useState(new Date());
   const navigate = useNavigate();
 
@@ -61,8 +64,16 @@ const ServicePlanner = () => {
   }, [selectedDate]);
 
   const loadServices = async () => {
-    const allServices = await ServiceStorage.getServices();
-    setServices(allServices);
+    try {
+      setServices(await ServiceStorage.getServices());
+      setLoadState('ready');
+    } catch {
+      setLoadState('problem');
+    }
+  };
+  const retry = () => {
+    setLoadState('loading');
+    void loadServices();
   };
 
   useLibraryUpdated(() => loadServices());
@@ -278,7 +289,11 @@ const ServicePlanner = () => {
           </Section>
 
           <Section title="Coming up">
-            {upcoming.length === 0 ? (
+            {loadState === 'loading' ? (
+              <Loading label="Loading the services coming up" rows={3} />
+            ) : loadState === 'problem' ? (
+              <p className="m-0 text-sm text-muted-foreground">The services didn't load.</p>
+            ) : upcoming.length === 0 ? (
               <p className="m-0 text-sm text-muted-foreground">Nothing planned yet.</p>
             ) : (
               <div className="space-y-1 -mx-2">
@@ -296,7 +311,8 @@ const ServicePlanner = () => {
                       </span>
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-sm font-semibold truncate">{s.name}</span>
+                      {/* Long names get two lines, and the whole name when pointed at */}
+                      <span className="block text-sm font-semibold line-clamp-2 break-words" title={s.name}>{s.name}</span>
                       <span className="block text-xs text-muted-foreground">{new Date(s.date).toLocaleDateString(undefined, { weekday: 'long' })} · {s.startTime}</span>
                     </span>
                   </button>
@@ -308,7 +324,13 @@ const ServicePlanner = () => {
 
         <div className="space-y-6 min-w-0">
           <Section title={isToday ? `Today · ${dayLabel(selectedDate)}` : dayLabel(selectedDate)}>
-            {todayServices.length === 0 ? (
+            {loadState === 'loading' ? (
+              <div className="rounded-xl bg-muted/40 px-5 py-5">
+                <Loading label="Loading this day's services" rows={1} icon={false} />
+              </div>
+            ) : loadState === 'problem' ? (
+              <Problem title="This day's services didn't load" text="This computer's storage didn't answer. Nothing has been lost." action={{ label: 'Try again', onClick: retry }} />
+            ) : todayServices.length === 0 ? (
               <div className="rounded-xl bg-muted/40 px-6 py-10 text-center">
                 <p className="m-0 text-[15px] font-semibold">Nothing planned for this day</p>
                 <p className="m-0 mt-1 text-sm text-muted-foreground">Start a blank service, or pick an order of service below.</p>
