@@ -555,8 +555,9 @@ Open Settings with the gear. Everything saves as you change it; there is no Save
 ![Bible translations](img/settings-6-bible.jpg)
 
 1. **Bible** in the sidebar.
-2. **On this computer**: KJV, ASV, WEB, or your own. Always works, no internet needed. **Your own** → **Add a Bible file** takes a Bible in OSIS, USFX, Zefania or USFM (a file, or the .zip eBible.org gives you) or JSON, and shows it by its own short name. Only add a Bible your church may use: public domain, or licensed to you.
-3. **Over the internet**: ESV, NLT and API.Bible translations (NKJV, NIV, CSB…), each with a free key from its publisher.
+2. **On this computer**: KJV, ASV, WEB and every Bible you added, marked Added. Always works, no internet needed.
+3. **Free translations to add**: Berean Standard Bible, Young’s Literal, Geneva 1599, WEB British, Douay-Rheims and the Revised Version, public domain, added in one click (the desktop app downloads it once from eBible.org and checks every book is there). **Your Bibles** lists what you added, with **Remove**, and **Add a Bible file** takes a Bible in OSIS, USFX, Zefania or USFM (a file, or a .zip) or JSON. Only add a Bible your church may use: public domain, or licensed to you.
+4. **Over the internet**: ESV, NLT and API.Bible translations (NKJV, NIV, CSB…), each with a free key from its publisher.
 
 ### Songs and CCLI
 

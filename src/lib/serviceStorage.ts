@@ -88,8 +88,10 @@ export class ServiceStorage {
       
       return migratedServices;
     } catch (error) {
+      // Never an empty list in place of a read that failed: saving after it would write over everything
+      // that is stored (saves replace the whole list). The page says so and offers Try again (1.19.23).
       console.error('Error getting services:', error);
-      return [];
+      throw error;
     }
   }
 
@@ -168,8 +170,10 @@ export class ServiceStorage {
       
       return migratedItems;
     } catch (error) {
+      // Never an empty list in place of a read that failed: saving after it would write over everything
+      // that is stored (saves replace the whole list). The page says so and offers Try again (1.19.23).
       console.error('Error getting media:', error);
-      return [];
+      throw error;
     }
   }
 

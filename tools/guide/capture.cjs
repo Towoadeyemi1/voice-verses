@@ -20,15 +20,27 @@ async function shot(win, name, marks = []) {
   if (only && !only.has(name)) return;
   const boxes = [];
   for (const k of marks) {
-    const b = await k.loc
-      .first()
-      .boundingBox({ timeout: 2500 })
-      .catch(() => null);
+    // 'after': just past the element's own words (a heading takes the full width), clear of its last letter
+    const b =
+      k.pos === 'after'
+        ? await k.loc
+            .first()
+            .evaluate((e) => {
+              const r = document.createRange();
+              r.selectNodeContents(e);
+              const x = r.getBoundingClientRect();
+              return x.width ? { x: x.x, y: x.y, width: x.width + 20, height: x.height } : null;
+            }, { timeout: 2500 })
+            .catch(() => null)
+        : await k.loc
+            .first()
+            .boundingBox({ timeout: 2500 })
+            .catch(() => null);
     if (!b) {
       missing.push(`${name} #${k.n}`);
       continue;
     }
-    boxes.push({ ...b, n: k.n, pos: k.pos, outline: k.outline });
+    boxes.push({ ...b, n: k.n, pos: k.pos === 'after' ? 'r' : k.pos, outline: k.outline });
   }
   await win.evaluate((boxes) => {
     const root = document.createElement('div');
@@ -318,7 +330,7 @@ const esc = async (win) => {
     const auto = [];
     for (let i = 0; i < Math.min(3, outline.sections.length); i++) {
       const b = await h3.nth(i).boundingBox().catch(() => null);
-      if (b && b.y > 80 && b.y < 820) auto.push(m(h3.nth(i), auto.length + 2, 'l', false));
+      if (b && b.y > 80 && b.y < 820) auto.push(m(h3.nth(i), auto.length + 2, 'after', false)); // just after the heading's words, never over them
     }
     await shot(win, name, [m(win.locator(`[data-pane="${id}"]`), 1, 'l'), ...(marks ?? auto)]);
   };
