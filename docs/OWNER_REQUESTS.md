@@ -580,4 +580,4 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 
 (29 Nov 2026.) After 1.19.22–1.19.24 were merged, the owner asked whether everything was done, and chose to start with item 3 of what remained: the three spoken tests that fail (listening-load, moments, worship).
 - ✅ 1.19.25 Found first, while looking into them: the 1.19.24 change had committed a link to one computer's speech-model folder (`resources/models`), which would have stopped every installer build at the model download. Removed; `.gitignore` covers it; CHECK 15 refuses links and downloaded models.
-- ⏳ The three spoken tests: find why each fails and make each pass.
+- ✅ 1.19.26 The three spoken tests pass, and every other spoken test with them (spirit, sermon auto and preview, chapter, spirit-moves, booth-setup). The recordings are made with the test's own voice (Piper), the worship test switches on the two features it checks, and a real weakness the right recording showed is fixed: a cue the speech engine heard right while the preacher was speaking ("as the ushers make their way") but misheard in the finished sentence ("users") is no longer missed.

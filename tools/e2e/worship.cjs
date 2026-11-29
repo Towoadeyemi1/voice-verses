@@ -1,7 +1,7 @@
 // Spoken worship through the built-in engine: Predictive Next after a hint, the leader's
 // cues in a hymn ("go to the bridge", "back to the chorus"), then new singing captured
 // as slides and saved as a draft song. Needs `npm run models` and the audio from
-// make-worship-audio.py. ~2 min.
+// make-worship-audio.py (Piper, en_US-lessac-medium: another voice is misheard). ~2 min.
 //   node tools/e2e/worship.cjs [path/to/worship.wav]
 const path = require('path');
 const { OUT, launch, seedMedia, check, done } = require('./lib.cjs');
@@ -13,7 +13,11 @@ const HYMN = 'Verse 1\nAmazing grace how sweet the sound\nThat saved a wretch li
 (async () => {
   const { app, win, errors } = await launch('worship', { audio });
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setBounds({ x: 0, y: 0, width: 1900, height: 1150 }));
-  await win.evaluate(() => localStorage.setItem('voice-verses-send-mode', 'auto'));
+  // Predictive Next and Singing something new are switched off unless a church turns them on (1.13.0)
+  await win.evaluate(() => {
+    localStorage.setItem('voice-verses-send-mode', 'auto');
+    localStorage.setItem('voice-verses-features', JSON.stringify({ predictiveNext: true, newSongs: true }));
+  });
   await seedMedia(win, [{ id: 'song-grace', type: 'song', name: 'Amazing Grace', lyrics: HYMN }]);
   await win.reload(); await win.waitForTimeout(2500);
   await win.getByRole('button', { name: 'Start listening' }).first().click();
