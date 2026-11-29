@@ -67,6 +67,7 @@ export const ScreensColumn = ({
   view = 'one',
   onView,
   onChooseScreens,
+  ask,
 }: {
   live: Live;
   logo: string | null;
@@ -97,6 +98,11 @@ export const ScreensColumn = ({
   onView?: (view: LiveView) => void;
   /** Settings → Screens, for an output that isn't on any screen yet */
   onChooseScreens?: () => void;
+  /**
+   * Moving on safely (1.19.22, approved mock-up docs/design/moving-on-safely.html): the app moved on by
+   * itself without being sure the next part has begun, so the screens show the logo and this asks.
+   */
+  ask?: { why: string; question: string; detail: string; onNotYet: () => void; onShow: () => void } | null;
 }) => {
   const projector = usePreviewStage('projection');
   const stream = usePreviewStage('stream');
@@ -346,6 +352,23 @@ export const ScreensColumn = ({
       ) : (
         <div data-guide="live" className="monitor-fit relative rounded-[14px] overflow-hidden shadow-[0_0_0_2px_hsl(var(--live)),0_18px_50px_-22px_hsl(var(--live))] flex-shrink-0" style={ratio}>
           {picture('projection')}
+        </div>
+      )}
+
+      {ask && (
+        <div role="alertdialog" aria-labelledby="ask-q" aria-describedby="ask-d" data-move-ask style={ratio} className={`${fit} flex-shrink-0 rounded-2xl px-5 py-4 grid gap-1.5 bg-[hsl(38_92%_50%/0.13)] shadow-[0_0_0_1.5px_hsl(38_92%_50%/0.55)]`}>
+          <p className="m-0 text-[13px] font-semibold text-[hsl(38_92%_62%)]">{ask.why}</p>
+          <p id="ask-q" className="m-0 text-[19px] font-bold tracking-[-0.01em]">{ask.question}</p>
+          <p id="ask-d" className="m-0 text-[13.5px] text-muted-foreground leading-snug">{ask.detail}</p>
+          <div className="flex flex-wrap gap-2 mt-1.5">
+            <button type="button" onClick={ask.onNotYet} className="min-h-[40px] px-4 rounded-xl bg-white/[0.08] hover:bg-white/[0.12] font-semibold text-[15px]" data-move-not-yet>
+              Not yet
+            </button>
+            <button type="button" onClick={ask.onShow} className="min-h-[40px] px-4 rounded-xl bg-foreground text-background hover:brightness-95 font-semibold text-[15px] flex items-center gap-2" data-move-show>
+              Show it
+              <kbd className="font-sans text-xs font-semibold px-1.5 py-0.5 rounded-md bg-black/10">Space</kbd>
+            </button>
+          </div>
         </div>
       )}
 
