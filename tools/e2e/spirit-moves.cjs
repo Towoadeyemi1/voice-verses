@@ -3,7 +3,7 @@
 //  - the Countdown part's countdown reaching zero gets Welcome ready in Next; Take counts it right;
 //  - the last slide of a song gets the next song ready; "Not this" → "Wrong part" is remembered;
 //  - Pause (P): nothing is got ready; Resume;
-//  - a move that has earned Hands-free goes live by itself after its 3-second countdown;
+//  - a countdown move that has earned Hands-free shows the logo and asks (moving on safely, 1.19.22); Show it counts right;
 //  - Settings → What spirit does shows each move's record; How it went when listening stops.
 // Uses any short recording for the microphone (default: /tmp/vv-e2e/moments.wav).
 const path = require('path');
@@ -111,8 +111,12 @@ const until = async (win, test, ms = 15000) => {
   });
   await win.waitForTimeout(500);
   await part(win, 'Countdown').click();
-  const wentLive = await until(win, async () => (await liveTitle(win)) === 'Welcome home', 16000);
-  check('a move that has earned Hands-free goes live by itself', wentLive, `live: ${await liveTitle(win)}`);
+  const asked = await until(win, async () => /Has Welcome started\?/.test((await win.locator('[data-move-ask]').innerText().catch(() => '')) || ''), 16000);
+  check('a countdown move at Hands-free shows the logo and asks (a clock is not proof the part began)', asked && JSON.parse((await win.evaluate(() => localStorage.getItem('voice-verses-live'))) || '{}').type === 'LOGO', `live: ${await liveTitle(win)}`);
+  await win.locator('[data-move-show]').click();
+  const wentLive = await until(win, async () => (await liveTitle(win)) === 'Welcome home', 6000);
+  check('…Show it puts it on the screens', wentLive, `live: ${await liveTitle(win)}`);
+  await win.waitForTimeout(600);
   st = await spirit(win);
   check('…and counts as right', st.moves['countdown-end'].streak === 11, JSON.stringify(st.moves['countdown-end']));
 
