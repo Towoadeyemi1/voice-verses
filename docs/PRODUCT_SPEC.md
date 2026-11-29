@@ -248,6 +248,13 @@ Ready-made choices for everything that takes a design or a set-up. Each is added
   - Desktop watches the `services/` and `media/` subfolders; the browser uses the File System Access API.
 - **AI slides** (`src/ai/slideGenerator.ts`, `AiSlidesDialog`): from a bulletin or sermon notes, makes announcement or sermon slides through a JSON schema, with scripture references resolved to real verses.
 
+- **Every state in words** (1.19.23, approved mock-up `docs/design/cards-and-states.html`, `components/states.tsx`):
+  - The live screen's library (Songs, Service), Media and Services each know whether their list is loading, read, or couldn't be read. Loading shows the shape of the list (`aria-busy`), never "empty". A failed read shows "Your songs didn't load" / "Your media didn't load" / "This day's services didn't load" with Try again (`ServiceStorage.getServices`/`getMedia` throw instead of returning an empty list, so nothing is saved over a list that couldn't be read).
+  - Empty: the library's Songs says "No songs yet" with Add a song and From SongSelect (Media, with the SongSelect steps, `#/media-library?from=songselect`); Service says "No services yet" with Plan a service; a search with no match says so.
+  - Media: a file that can't be added stays on the page as a banner (not a SongSelect song file; a video that isn't MP4, MOV or WEBM; not a picture, video or song; storage full), with Add another file and Close.
+  - Settings → ProPresenter → Type the address yourself: an address or port that's wrong says what is wrong under it once the field is left or Connect is pressed (`lib/addressCheck.ts`), and Connect waits until it is right.
+  - Services → Coming up: long names get two lines and the whole name when pointed at.
+
 ### Service templates (1.18.3, `lib/serviceTemplates.ts`, `components/service-templates/TemplateDialog.tsx`)
 
 - A template is a service with `isTemplate`, `templateName` and `type`. It is never listed as a service on a day (Plan services, Coming up, the calendar, the live screen).

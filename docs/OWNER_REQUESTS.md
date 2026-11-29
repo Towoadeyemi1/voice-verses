@@ -557,6 +557,13 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 - "Are all of the decisions and steps being added and created as skills, rules, etc. that can be used to recreate this app… without repeating mistakes?" ✅ 1.3.8
 - Apple Developer account: recommended (organisation) before signing and notarising. 💬 waiting on the owner
 
+## Part 3 of the foundation's instructions: "a better look" (cards and states)
+
+(26–29 Nov 2026.) The owner said "Yes, add part 3", then "Yes to all three, build them" to the mock-up (`docs/design/cards-and-states.html`).
+- ✅ 1.19.23 Cards: the dark theme stays as it is (its cards already stand apart); the gold-tinted edge is the rule for light mode when it is built.
+- ✅ 1.19.23 Every state in words: the library's songs and services, Media and Services show the shape of what is loading (never "empty" while it loads), say what went wrong with Try again, and say what will be there with the one button that fills it (No songs yet: Add a song, From SongSelect). A file that can't be added stays on the page with what to do. ProPresenter's address says what is wrong under it. Long service names get two lines. Checked by `tools/e2e/states.cjs`.
+- Found while building it: a failed read of the services or media came back as an empty list, and the next save would have replaced every service (or every song) with the one being saved. A failed read now says so and nothing is saved over it.
+
 ## "I want the best for the stage monitor. Anyone on stage should see clearly… they should be able to see the current displayed item, and what is next if there is a next item on queue like scriptures, announcements, songs etc. … How does it manage these different media and show them the way it should and very quality?"
 
 (27 Nov 2026.) How it works today (screenshots taken 27 Nov): a verse shows its reference and the verse, fitted large; a song or announcement shows its words large and plain, white on black (not the projector's background), under its title; a picture or video shows the picture; Coming up next (gold, right) shows the next slide of the part loaded, or the next verse in the Bible; plus the clock, stage countdowns, stage messages and notes.
