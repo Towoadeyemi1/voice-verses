@@ -35,17 +35,15 @@ const MARK = ' (from the test file)';
   await win.waitForTimeout(1500);
   await win.locator('[data-pane="bible"]').click();
   await win.waitForTimeout(800);
-  await win.locator('[data-version="custom"]').click();
-  await win.waitForTimeout(600);
   await win.locator('[data-bible-file]').setInputFiles(zipFile);
   const toast = win.getByText('Test Bible from KJV text added');
   check('the Bible file is read and added, by its own name', await toast.waitFor({ timeout: 30000 }).then(() => true).catch(() => false));
   const toastText = await win.locator('[data-sonner-toast]').filter({ hasText: 'added' }).innerText().catch(() => '');
   check('…with its verses counted and its short name', /31,1\d\d verses, shown as TKJV/.test(toastText), toastText);
-  check('…and its card says so', /TKJV/.test(await win.locator('[data-version="custom"]').innerText()));
+  check('…and its card says so', /TKJV/.test(await win.locator('[data-version="added:tkjv"]').innerText().catch(() => '')));
   await win.screenshot({ path: `${OUT}/bible-file-1-settings.png` });
-  const stored = await win.evaluate(() => ({ legacy: localStorage.getItem('cornerstone-custom-bible'), info: localStorage.getItem('cornerstone-custom-bible-info') }));
-  check('…kept in the database, not in localStorage', !stored.legacy && /TKJV/.test(stored.info ?? ''), JSON.stringify(stored).slice(0, 120));
+  const stored = await win.evaluate(() => ({ legacy: localStorage.getItem('cornerstone-custom-bible'), list: localStorage.getItem('voice-verses-added-bibles') }));
+  check('…kept in the database, not in localStorage (only its name is)', !stored.legacy && /TKJV/.test(stored.list ?? '') && (stored.list ?? '').length < 2000, JSON.stringify(stored).slice(0, 120));
 
   const showJohn316 = async () => {
     await win.evaluate(() => (location.hash = '#/'));

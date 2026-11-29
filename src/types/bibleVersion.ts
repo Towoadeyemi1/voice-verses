@@ -1,5 +1,5 @@
 /** Built in, or `api:<id>` for a translation from API.Bible (NKJV, NIV, CSB…) */
-export type BibleVersionType = 'kjv' | 'asv' | 'web' | 'esv' | 'nlt' | 'custom' | `api:${string}`;
+export type BibleVersionType = 'kjv' | 'asv' | 'web' | 'esv' | 'nlt' | 'custom' | `api:${string}` | `added:${string}`;
 
 export interface BibleVersionInfo {
   id: BibleVersionType;

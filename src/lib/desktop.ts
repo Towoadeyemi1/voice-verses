@@ -172,6 +172,11 @@ export interface DesktopBridge {
     install(): Promise<boolean>;
     onState(callback: (state: UpdateState) => void): () => void;
   };
+  /** Free translations from eBible.org (1.19.24): only the listed ones */
+  bibles?: {
+    download(id: string): Promise<Uint8Array>;
+    onProgress(callback: (progress: { id: string; pct: number }) => void): () => void;
+  };
   secrets: {
     has(name: SecretName): Promise<boolean>;
     set(name: SecretName, value: string): Promise<void>;
