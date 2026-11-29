@@ -25,7 +25,7 @@ import { predictNext } from '@/lib/predictNext';
 import { crossReferences, setCrossReferenceData } from '@/lib/crossReferences';
 import crossReferenceData from '@/data/cross-references.json';
 import { duplicateService, nextSunday } from '@/lib/duplicateService';
-import { findMoment, findSermonPoint, partByName, partForMoment } from '@/speech/momentCues';
+import { findMoment, findSermonPoint, partByName, partForMoment, type SpokenCue } from '@/speech/momentCues';
 import { canBeHandsFree, cuesForListening, emptySpirit, forgive, hear, moveCanBeHandsFree, moveTrust, noticed, observe, recordMove, recordOutcome, recordTiming, serviceSummary, setCueLevel, setCueTypes, setMoveLevel, teachCue, usualMinutes } from '@/lib/spirit';
 import { SERVICE_TYPES, serviceType } from '@/lib/serviceTypes';
 import { serviceFromTemplate, templateForType, templateFrom } from '@/lib/serviceTemplates';
@@ -663,6 +663,37 @@ const check = (label: string, got: string | null, want: string | null) => {
     check('sermon points: the words in the next sentence', await run({ sermonPoints: true }, ['My second point.', 'Grace is greater than all our sin.']), 'point 2 Grace is greater than all our sin.');
     check('sermon points off: nothing', await run({ sermonPoints: false }, ['Point number two God is faithful even when we are not']), null);
     check('a reference in a point still shows the verse', await run({ sermonPoints: true }, ['Point number three, Romans 8:28 says all things work together for good']), 'verse Romans 8:28');
+
+    // A cue heard in the words still being spoken (1.19.25): the speech engine's partials can have it right
+    // while the finished sentence mishears it ("the ushers make their way" → "the users make their way").
+    // Taken from a partial only when two words follow it, in two partials in a row; and once.
+    const runHeard = async (lines: [string, boolean][], cues?: SpokenCue[]) => {
+      const got: string[] = [];
+      const d = new VerseDetectionController({ onVerseDetected: () => {}, onMoment: (m) => got.push(`moment ${m.kind ?? m.part}`) });
+      d.setFeatures({ momentAutopilot: true });
+      if (cues) d.setCues(cues);
+      for (const [line, isFinal] of lines) {
+        await d.onTranscript(line, isFinal);
+        await pause();
+      }
+      return got.join(', ') || null;
+    };
+    const ushers: SpokenCue[] = [{ id: 'taught:ushers', phrase: 'as the ushers make their way', part: 'Offering' }];
+    check(
+      'a taught cue right in the partials, misheard in the finished sentence: still heard, once',
+      await runHeard([['And as the ushers make their', false], ['And as the ushers make their way to the', false], ['and as the ushers make their way to the front', false], ['And as the users make their way to the front,', true]], ushers),
+      'moment Offering',
+    );
+    check('a cue in the partials and the finished sentence: once', await runHeard([['So now let us pray for our', false], ['So now let us pray for our nation', false], ['So now let us pray for our nation.', true]]), 'moment prayer');
+    check('a cue at the very end of a partial waits ("let us pray" may still become "let us praise")', await runHeard([['and let us pray', false], ['and let us pray', false], ['And let us praise him.', true]]), null);
+    check('a cue in one partial only waits for the finished sentence', await runHeard([['so let us pray for the', false], ['So let us praise for the gifts.', true]]), null);
+    {
+      const got: string[] = [];
+      const d = new VerseDetectionController({ onVerseDetected: () => {}, onMoment: (m) => got.push(`moment ${m.kind}`) });
+      d.setFeatures({ momentAutopilot: false });
+      for (const line of ['So now let us pray for our', 'So now let us pray for our nation']) await d.onTranscript(line, false);
+      check('moment autopilot off: nothing from partials either', got.join(', ') || null, null);
+    }
   }
 
   // spirit: taught cues, the trust ladder, corrections and learning by watching

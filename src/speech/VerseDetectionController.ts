@@ -30,7 +30,7 @@ import {
 } from './referenceExtraction';
 import { DetectionInfo, SpeechEngineType } from './ISpeechProvider';
 import { VerseAssistant } from '@/ai/verseAssistant';
-import { BUILTIN_MOMENT_CUES, findMoment, findSermonPoint, Moment, SermonPoint, SpokenCue, tidyPoint } from './momentCues';
+import { BUILTIN_MOMENT_CUES, findMoment, findSermonPoint, Moment, normalizeWords, SermonPoint, SpokenCue, tidyPoint } from './momentCues';
 
 export interface VerseDetectionOptions {
   onVerseDetected: (verse: BibleVerse, info: DetectionInfo) => void;
@@ -357,9 +357,39 @@ export class VerseDetectionController {
 
   /** "Let us pray": passed on once (the same kind not again for 2 minutes, nothing within 8 s of the last). */
   private noticeMoment(sentence: string): void {
+    this.partialMoment = null;
     if (!this.features.momentAutopilot || !this.options.onMoment) return;
     const moment = findMoment(sentence, this.cues, { singing: this.songMode });
-    if (!moment) return;
+    if (moment) this.passMoment(moment);
+  }
+
+  /** The cue last heard in the words still being spoken, and in how many partials in a row */
+  private partialMoment: { cueId: string; count: number } | null = null;
+
+  /**
+   * A cue in the words still being spoken (1.19.25): the speech engine's partials can have it right while
+   * the finished sentence mishears it ("the ushers make their way" → "the users make their way"). Taken
+   * only when two words already follow it (so "let us pray" can't still become "let us praise") in two
+   * partials in a row; the finished sentence then doesn't pass it on again.
+   */
+  private noticeMomentInPartial(text: string): void {
+    if (!this.features.momentAutopilot || !this.options.onMoment) return;
+    const moment = findMoment(text, this.cues, { singing: this.songMode });
+    if (!moment) {
+      this.partialMoment = null;
+      return;
+    }
+    const words = normalizeWords(text);
+    const phrase = normalizeWords(moment.heard).trim();
+    const after = words.slice(words.lastIndexOf(phrase) + phrase.length).trim();
+    if (after.split(' ').filter(Boolean).length < 2) return;
+    const cueId = moment.cueId ?? moment.heard;
+    const count = this.partialMoment?.cueId === cueId ? this.partialMoment.count + 1 : 1;
+    this.partialMoment = { cueId, count };
+    if (count === 2) this.passMoment(moment);
+  }
+
+  private passMoment(moment: Moment): void {
     const now = Date.now();
     const last = this.lastMoment;
     const key = moment.kind ?? `part:${moment.part}`;
@@ -429,7 +459,7 @@ export class VerseDetectionController {
         this.options.onSentence?.(cleanText);
         this.noticeMoment(cleanText);
         this.noticePoint(cleanText);
-      }
+      } else this.noticeMomentInPartial(cleanText);
       // No reference: a navigation command, a song being sung, the passage being read on, a quoted verse, or a described one
       if (await this.handleNavigationCommands(cleanText, isFinal)) return;
       if (this.handleSinging(cleanText, isFinal)) return;
