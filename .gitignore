@@ -24,7 +24,7 @@ dist-ssr
 *.sw?
 
 # Speech models, downloaded by scripts/fetch-models.mjs
-resources/models/
+/resources/models
 dist-electron/
 
 # DeckLink addon builds (made by node-gyp; the Mac ones in CI)

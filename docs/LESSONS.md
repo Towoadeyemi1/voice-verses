@@ -186,6 +186,8 @@ Check this list before debugging. Add every new mistake that cost time.
 
 - **Users weren't told about new versions.** The update check ran once, as the window was still loading, and sent its answer once: if the window wasn't listening yet, the notice was lost. Windows showed nothing at all (it updated only on quit), and there was no place in the app to check. Keep the state in the main process and let each window ask for it when it opens; check again on a timer (booth computers stay on for days); always give a visible place and a button (1.19.9).
 
+- **A link to one computer's folder broke the installer build (1.19.24 → 1.19.25).** A test copy of the code (a git worktree) had `resources/models` as a link to the main copy's speech models, and `git add -A` committed the link: `.gitignore` said `resources/models/`, which ignores a folder but not a link of the same name. On a fresh checkout the link points nowhere, so `npm run models` (which every installer build runs) stops with an error. Ignore it as `/resources/models` (folder or link), never `git add -A` in a worktree without reading `git status`, and CHECK 15 (`tools/checks/repo-files.mjs`) refuses links and downloaded models.
+
 ## Hardware
 
 - **"No signal" on the ProPresenter computer:** it has no microphone; its only inputs are a DeckLink's virtual audio devices, silent without SDI-embedded sound. "Default input" hid which device it was. Name the device behind Default, and say plainly when an input belongs to a video card (`isVideoCardInput`).

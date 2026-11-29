@@ -134,6 +134,9 @@ jobs:
       - name: "CHECK 14: Every colour used for words reads at 4.5:1 or more"
         run: node tools/checks/contrast-tokens.mjs
 
+      - name: "CHECK 15: Nothing committed that only works on one computer (links, downloaded models)"
+        run: node tools/checks/repo-files.mjs
+
       - name: QA Summary
         if: success()
         run: |

@@ -575,3 +575,9 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 - ✅ The owner said yes (27 Nov 2026) to: merge the readability change, ship the picture fix, and make the stage monitor mock-up.
 - ✅ 1.19.21 The stage monitor as approved ("Yes", 27 Nov 2026; mock-up `docs/design/stage-monitor.html`): the name once (NOW · what · its part), the words as large as they fit, Next along the bottom on dark, named by its part and readable from the platform, carrying on into the next part of the service, scaled to any TV (D39). Checked by `tools/e2e/stage-monitor.cjs`.
 - (Was proposed:) the name shown once, not three times, so the words can be larger; Next named by its part (Verse 2, Chorus) and in larger type, the gold panel used fully; Next that carries on into the next part of the order of service (the next song, reading or announcement) when a part ends; sizes checked for reading from the platform.
+
+## "Are you saying all is done?" / "I think you should start from 3"
+
+(29 Nov 2026.) After 1.19.22–1.19.24 were merged, the owner asked whether everything was done, and chose to start with item 3 of what remained: the three spoken tests that fail (listening-load, moments, worship).
+- ✅ 1.19.25 Found first, while looking into them: the 1.19.24 change had committed a link to one computer's speech-model folder (`resources/models`), which would have stopped every installer build at the model download. Removed; `.gitignore` covers it; CHECK 15 refuses links and downloaded models.
+- ⏳ The three spoken tests: find why each fails and make each pass.
