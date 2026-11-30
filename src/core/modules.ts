@@ -6,6 +6,7 @@
 import { registerModule, type ModuleManifest } from './registry';
 import { startProPresenterModule } from '@/modules/proPresenter';
 import { startLocalApiModule } from '@/modules/localApi';
+import { startPlanningCenter } from '@/lib/planningCenter/sync';
 
 export const MODULES: ModuleManifest[] = [
   { id: 'live', name: 'Live', version: '1.0', description: 'What the screens show, and what waits in Next.', answers: ['live.show', 'live.next', 'live.take', 'live.clear', 'live.advance', 'live.back', 'live.logo'], emits: ['live.changed', 'next.changed'], listens: ['verse.found'] },
@@ -17,6 +18,7 @@ export const MODULES: ModuleManifest[] = [
   { id: 'library', name: 'Songs and media', version: '1.0', description: 'Songs with their credits, pictures and videos.', answers: ['songs', 'media'], emits: ['media.updated', 'media.deleted'], listens: [] },
   { id: 'spirit', name: 'spirit', version: '1.0', description: 'Gets the next part ready and learns how the church runs its services.', answers: ['what next', 'pause'], emits: [], listens: ['live.changed', 'speech.heard'] },
   { id: 'api', name: 'Other apps and devices', version: '1.0', description: 'The local API: paired apps and devices on the church network read what is on, follow the events and control the screens.', answers: ['pair', 'events', 'webhooks'], emits: [], listens: ['*'] },
+  { id: 'planningcenter', name: 'Planning Center', version: '1.0', description: 'Brings Planning Center plans in as services: the order, songs with their words, readings, notes and pictures. Reads only.', answers: ['check now', 'bring in'], emits: ['planningcenter.checked', 'package.received'], listens: [] },
   { id: 'propresenter', name: 'ProPresenter', version: '1.0', description: 'Sends what the screens show into ProPresenter: linked text, the NDI picture or the message.', answers: ['test', 'clear'], emits: [], listens: ['live.changed'] },
 ];
 
@@ -28,4 +30,5 @@ export function startModules(): void {
   for (const m of MODULES) registerModule(m);
   startProPresenterModule();
   startLocalApiModule();
+  startPlanningCenter();
 }

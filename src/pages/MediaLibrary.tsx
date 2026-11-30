@@ -126,6 +126,17 @@ const MediaLibrary = () => {
     setEditLyrics(song.lyrics || '');
   };
 
+  // ?song=<title> (Planning Center's "Add its words", 1.19.27): that song, ready for its words
+  const wantSong = params.get('song');
+  const [askedFor, setAskedFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!wantSong || loadState !== 'ready' || askedFor === wantSong) return;
+    setAskedFor(wantSong);
+    const known = media.find((m) => m.type === 'song' && m.name.trim().toLowerCase() === wantSong.trim().toLowerCase());
+    handleEditSong(known ?? { id: `song-${Date.now()}`, type: 'song', name: wantSong, lyrics: '', category: 'Planning Center', createdAt: new Date() });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantSong, loadState, media]);
+
   const handleSaveLyrics = () => {
     if (!editingSong) return;
 
@@ -135,7 +146,10 @@ const MediaLibrary = () => {
       slides: parseLyricsToSlides(editLyrics, editingSong.name),
     };
 
-    ServiceStorage.saveMediaItem(updatedSong);
+    void ServiceStorage.saveMediaItem(updatedSong).then(() => {
+      // Words for a song Planning Center had none for: the services that use it get them now
+      if (wantSong) void import('@/lib/planningCenter/sync').then((pco) => pco.checkNow());
+    });
     loadMedia();
     setEditingSong(null);
     toast.success('Lyrics updated');

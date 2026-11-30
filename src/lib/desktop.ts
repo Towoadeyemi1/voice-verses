@@ -2,7 +2,7 @@
  * Bridge exposed by the Electron preload script (electron/preload.cjs).
  * Undefined when running in a normal browser.
  */
-export type SecretName = 'openai' | 'anthropic';
+export type SecretName = 'openai' | 'anthropic' | 'planningcenter';
 
 export interface SerializedRequest {
   url: string;
@@ -176,6 +176,11 @@ export interface DesktopBridge {
   bibles?: {
     download(id: string): Promise<Uint8Array>;
     onProgress(callback: (progress: { id: string; pct: number }) => void): () => void;
+  };
+  /** Planning Center's pictures and videos (1.19.27), downloaded by the desktop app (missing before 1.19.27) */
+  planningCenter?: {
+    download(address: string, key: string): Promise<{ type: string; bytes: Uint8Array }>;
+    onProgress(callback: (progress: { key: string; pct: number }) => void): () => void;
   };
   secrets: {
     has(name: SecretName): Promise<boolean>;

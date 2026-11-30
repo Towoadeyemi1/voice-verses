@@ -12,6 +12,7 @@ import { SECRET_LABELS, SecretName, setSecret } from '@/lib/secrets';
 const KEY_PAGES: Record<SecretName, { url: string; site: string; placeholder: string }> = {
   openai: { url: 'https://platform.openai.com/api-keys', site: 'OpenAI Platform', placeholder: 'sk-...' },
   anthropic: { url: 'https://console.anthropic.com/settings/keys', site: 'Claude Console', placeholder: 'sk-ant-...' },
+  planningcenter: { url: 'https://api.planningcenteronline.com/oauth/applications', site: 'Planning Center', placeholder: '' },
 };
 
 interface ApiKeyDialogProps {

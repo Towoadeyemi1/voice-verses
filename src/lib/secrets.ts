@@ -14,6 +14,8 @@ export type { SecretName };
 const STORAGE_KEYS: Record<SecretName, string> = {
   openai: 'openai_api_key',
   anthropic: 'anthropic_api_key',
+  // Planning Center is desktop only (its key is never kept in a browser); named for completeness
+  planningcenter: 'planning_center_key',
 };
 // Earlier builds stored the OpenAI key under this name
 const LEGACY_OPENAI_KEY = 'dev_openai_api_key';
@@ -21,6 +23,7 @@ const LEGACY_OPENAI_KEY = 'dev_openai_api_key';
 export const SECRET_LABELS: Record<SecretName, string> = {
   openai: 'OpenAI',
   anthropic: 'Anthropic (Claude)',
+  planningcenter: 'Planning Center',
 };
 
 export class MissingSecretError extends Error {
@@ -63,6 +66,7 @@ export async function clearSecret(name: SecretName): Promise<void> {
 const AUTH_HEADER: Record<SecretName, (key: string) => [string, string]> = {
   openai: (key) => ['Authorization', `Bearer ${key}`],
   anthropic: (key) => ['x-api-key', key],
+  planningcenter: (key) => ['Authorization', `Basic ${btoa(key)}`],
 };
 
 /**

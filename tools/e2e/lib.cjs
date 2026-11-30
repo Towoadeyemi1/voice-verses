@@ -21,7 +21,7 @@ async function launch(name, { audio, firstRun = false } = {}) {
   fs.rmSync(profile, { recursive: true, force: true });
   const args = ['--no-sandbox', `--user-data-dir=${profile}`];
   if (audio) args.push('--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${audio}%noloop`);
-  const app = await electron.launch({ executablePath: require(path.join(ROOT, 'node_modules/electron')), args: [...args, ROOT], env: { ...process.env, ELECTRON_LOAD_DIST: '1' } });
+  const app = await electron.launch({ executablePath: require(path.join(ROOT, 'node_modules/electron')), args: [...args, ROOT], env: { ...process.env, ELECTRON_LOAD_DIST: '1', VV_TEST_PLAIN_KEYS: '1' } });
   const win = await app.firstWindow();
   const errors = [];
   win.on('pageerror', (e) => errors.push(e.message));

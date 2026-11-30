@@ -96,6 +96,11 @@ export interface ServiceSubsection {
   countdown?: CountdownConfig;
   autoStartCountdown?: boolean; // for songs vs manual testimonies
   presenterNotes?: string; // Notes visible on confidence monitor
+  /**
+   * Where it came from in another app (Planning Center, 1.19.27): its id there, its signature when it
+   * came in, and a signature of how it looked here then, so a later change made here is kept.
+   */
+  origin?: { app: string; id: string; sig: string; made: string };
   backgroundMedia?: {
     type: 'image';
     url: string;
@@ -126,7 +131,16 @@ export interface Service {
   serviceLogo?: string; // URL or base64 data of service logo
   updatedAt?: string; // ISO time of the last local edit, used to sync the library folder
   /** Where it came from, when another app sent it as a service package (1.19.6) */
-  from?: { app: string; id?: string; updatedAt?: string; receivedAt: string };
+  from?: {
+    app: string;
+    id?: string;
+    updatedAt?: string;
+    receivedAt: string;
+    /** What came in, in words ("14 items, 4 songs, 1 reading, 3 pictures"), Planning Center (1.19.27) */
+    summary?: string;
+    /** What needs a look, e.g. a song with no words; `song` names the song to add words to */
+    attention?: { text: string; song?: string }[];
+  };
   /** Notes for the service (e.g. the sermon's), from a package */
   notes?: string;
   // Legacy support

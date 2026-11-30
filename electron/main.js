@@ -13,6 +13,7 @@ import * as screens from './screens.js';
 import * as decklink from './decklink.js';
 import * as ndi from './ndi.js';
 import * as freeBibles from './freeBibles.js';
+import * as planningCenter from './planningCenter.js';
 import * as speech from './speech/index.js';
 import { checkForUpdates, downloadInstaller, initUpdates, installUpdate, updateState } from './updates.js';
 
@@ -133,6 +134,13 @@ handle('secrets:fetch', (name, request) => secrets.fetchWithSecret(name, request
 handle('bibles:download', (id, event) =>
   freeBibles.download(String(id), (pct) => {
     if (!event.sender.isDestroyed()) event.sender.send('bibles:progress', { id: String(id), pct });
+  }),
+);
+
+// Planning Center's pictures and videos (1.19.27): downloaded here (their file host doesn't let the page), with progress
+handle('pco:download', (address, key, event) =>
+  planningCenter.downloadFile(String(address), (pct) => {
+    if (!event.sender.isDestroyed()) event.sender.send('pco:progress', { key: String(key), pct });
   }),
 );
 

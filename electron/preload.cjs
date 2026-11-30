@@ -33,6 +33,15 @@ contextBridge.exposeInMainWorld('voiceVerses', {
       return () => ipcRenderer.removeListener('bibles:progress', listener);
     },
   },
+  // Planning Center (1.19.27): a picture or video from the address Planning Center gave, with progress
+  planningCenter: {
+    download: (address, key) => invoke('pco:download', address, key),
+    onProgress: (callback) => {
+      const listener = (_event, progress) => callback(progress);
+      ipcRenderer.on('pco:progress', listener);
+      return () => ipcRenderer.removeListener('pco:progress', listener);
+    },
+  },
   secrets: {
     has: (name) => invoke('secrets:has', name),
     set: (name, value) => invoke('secrets:set', name, value),

@@ -77,6 +77,9 @@
     },
     "package_received": {
      "$ref": "#/components/messages/package_received"
+    },
+    "planningcenter_checked": {
+     "$ref": "#/components/messages/planningcenter_checked"
     }
    }
   }
@@ -255,6 +258,17 @@
    "messages": [
     {
      "$ref": "#/channels/events/messages/package_received"
+    }
+   ]
+  },
+  "receive_planningcenter_checked": {
+   "action": "receive",
+   "channel": {
+    "$ref": "#/channels/events"
+   },
+   "messages": [
+    {
+     "$ref": "#/channels/events/messages/planningcenter_checked"
     }
    ]
   }
@@ -997,6 +1011,56 @@
           "from",
           "created",
           "warnings"
+         ]
+        }
+       }
+      }
+     ]
+    }
+   },
+   "planningcenter_checked": {
+    "name": "planningcenter.checked",
+    "title": "planningcenter.checked",
+    "summary": "Planning Center was checked: services added, services updated by themselves, changes waiting for the operator, plans waiting to be chosen, or what went wrong.",
+    "contentType": "application/cloudevents+json",
+    "payload": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/CloudEvent"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "const": "org.voiceverses.planningcenter.checked.v1"
+        },
+        "name": {
+         "const": "planningcenter.checked"
+        },
+        "data": {
+         "type": "object",
+         "properties": {
+          "added": {
+           "type": "integer"
+          },
+          "updated": {
+           "type": "integer"
+          },
+          "waiting": {
+           "type": "integer"
+          },
+          "available": {
+           "type": "integer"
+          },
+          "problem": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "added",
+          "updated",
+          "waiting",
+          "available"
          ]
         }
        }

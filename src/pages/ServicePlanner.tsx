@@ -7,7 +7,7 @@ import { Service } from '@/types/service';
 import { ServiceStorage } from '@/lib/serviceStorage';
 import { Plus, Edit, Trash2, Copy, Download, Upload, Monitor } from 'lucide-react';
 import { toast } from 'sonner';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AppShell, Section } from '@/components/shell/AppShell';
 import { timelineParts } from '@/components/live/ServiceTimeline';
 import { duplicateService, nextSunday } from '@/lib/duplicateService';
@@ -20,6 +20,7 @@ import { useLibraryUpdated } from '@/hooks/use-library-updated';
 import { SERVICE_EXPORT_EXTENSION, exportService, importService } from '@/lib/library/files';
 import { addSamples, removeSamples, SAMPLES_CHANGED } from '@/lib/samples/seed';
 import { looksLikePackage, receivePackage } from '@/lib/servicePackage';
+import { CameFromPlanningCenter, PlanningCenterNotices } from '@/components/planning-center/PlanningCenterNotices';
 
 const shortDay = (d: Date) => d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 
@@ -47,7 +48,8 @@ const OrderBar = ({ service }: { service: Service }) => {
 /** "8 parts · about 1 h 45" */
 const summaryOf = (service: Service) => {
   const parts = timelineParts(service);
-  const minutes = parts.reduce((n, p) => n + p.minutes, 0);
+  // Whole minutes (a part's time can be 3.3 minutes, e.g. from Planning Center's seconds)
+  const minutes = Math.round(parts.reduce((n, p) => n + p.minutes, 0));
   const length = minutes >= 60 ? `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60}` : ''}` : `${minutes} min`;
   return parts.length ? `${parts.length} ${parts.length === 1 ? 'part' : 'parts'} · about ${length}` : 'Empty: add parts in the editor';
 };
@@ -58,6 +60,13 @@ const ServicePlanner = () => {
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'problem'>('loading');
   const [selectedDate, setSelectedDate] = useState(new Date());
   const navigate = useNavigate();
+  // ?service=<id> (from a message): show that service's day
+  const [params] = useSearchParams();
+  const showService = params.get('service');
+  useEffect(() => {
+    const s = showService && services.find((x) => x.id === showService);
+    if (s) setSelectedDate(new Date(s.date));
+  }, [showService, services]);
 
   useEffect(() => {
     loadServices();
@@ -323,6 +332,7 @@ const ServicePlanner = () => {
         </div>
 
         <div className="space-y-6 min-w-0">
+          <PlanningCenterNotices services={services} onShow={setSelectedDate} />
           <Section title={isToday ? `Today · ${dayLabel(selectedDate)}` : dayLabel(selectedDate)}>
             {loadState === 'loading' ? (
               <div className="rounded-xl bg-muted/40 px-5 py-5">
@@ -343,7 +353,7 @@ const ServicePlanner = () => {
               <div className="space-y-3">
                 {todayServices.map((service) => {
                   const parts = timelineParts(service);
-                  const minutes = parts.reduce((t, p) => t + p.minutes, 0);
+                  const minutes = Math.round(parts.reduce((t, p) => t + p.minutes, 0));
                   const items = service.sections?.reduce((t, sec) => t + sec.subsections.length, 0) ?? 0;
                   return (
                     <div key={service.id} className="rounded-xl bg-muted/40 p-4 hover:bg-muted/60 transition" data-day-service>
@@ -383,10 +393,11 @@ const ServicePlanner = () => {
                           </Button>
                         </div>
                       </div>
+                      <CameFromPlanningCenter service={service} />
                       {parts.length > 0 && (
                         <div className="flex gap-[3px] mt-3.5 h-2" aria-label="Order of service">
                           {parts.map((p) => (
-                            <span key={p.item.id} title={`${p.item.name} · ${p.minutes} min`} className="rounded-full" style={{ flex: p.minutes, background: p.color }} />
+                            <span key={p.item.id} title={`${p.item.name} · ${Math.round(p.minutes)} min`} className="rounded-full" style={{ flex: p.minutes, background: p.color }} />
                           ))}
                         </div>
                       )}
