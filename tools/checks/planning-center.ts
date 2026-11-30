@@ -87,6 +87,8 @@ const names = (sections: ServiceSection[]) => sections.map((s) => `${s.name}: ${
   check('…or theirs, when chosen', m5.sections[2].subsections[1].countdown?.durationMinutes === 40 && !/My own/.test(m5.sections[2].subsections[1].presenterNotes ?? ''));
   const m6 = mergeSections(m4.sections, later.sections);
   check('…and isn’t offered again until Planning Center changes it again', !m6.changes.some((c) => c.kind === 'yours'), JSON.stringify(m6.changes));
+  const m6b = mergeSections(m4.sections, later.sections, { useTheirs: new Set(['107']) });
+  check('…but Use Planning Center’s still works after yours was kept', m6b.sections[2].subsections[1].countdown?.durationMinutes === 40 && !/My own/.test(m6b.sections[2].subsections[1].presenterNotes ?? ''), JSON.stringify(m6b.changes));
   const editedOnlyHere: ServiceSection[] = parts.map((s) => ({ ...s, subsections: s.subsections.map((x) => ({ ...x })) }));
   editedOnlyHere[1].subsections[0].name = 'Holy, Holy, Holy (two verses)';
   const m7 = mergeSections(editedOnlyHere, again.sections);

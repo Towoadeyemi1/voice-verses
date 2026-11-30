@@ -191,6 +191,17 @@ const day = (offset, h, m = 0) => {
   const hhmm = `${String(pco.firstTime.getHours()).padStart(2, '0')}:${String(pco.firstTime.getMinutes()).padStart(2, '0')}`;
   check('Bring them in: the changes come in', await until(async () => (await fromPco()).find((s) => s.id === nine.id)?.startTime === hhmm) && (await win.locator('[data-pco-waiting]').count()) === 0);
 
+  // ---- A service deleted here doesn't come back by itself
+  const eleven = (await fromPco()).find((s) => s.from.id === 'p1:t2');
+  await go(`#/service-planner?service=${encodeURIComponent(eleven.id)}`, 2000);
+  await win.locator('[data-day-service]').filter({ hasText: eleven.startTime }).filter({ hasText: 'Sunday Celebration' }).locator('button[title="Delete this service"]').click();
+  await until(async () => !(await fromPco()).some((s) => s.id === eleven.id));
+  await go('#/settings?pane=planningcenter');
+  await win.locator('[data-pco-check]').click();
+  await win.waitForTimeout(800);
+  await until(async () => !/Checking/.test(await text('[data-pco-check]')));
+  check('a service deleted here doesn’t come back by itself', !(await fromPco()).some((s) => s.from.id === 'p1:t2'), JSON.stringify((await fromPco()).map((s) => s.from.id)));
+
   // ---- When I choose
   pco.extraPlan = true;
   await go('#/settings?pane=planningcenter');
@@ -206,7 +217,7 @@ const day = (offset, h, m = 0) => {
   // ---- Disconnect
   await go('#/settings?pane=planningcenter');
   await win.locator('[data-pco-disconnect]').click();
-  check('Disconnect: back to the steps, and the services stay', await until(async () => (await win.locator('[data-pco="connect"]').count()) === 1) && (await fromPco()).length === 4);
+  check('Disconnect: back to the steps, and the services stay', await until(async () => (await win.locator('[data-pco="connect"]').count()) === 1) && (await fromPco()).length === 3);
   check('only Planning Center’s own addresses were asked for', pco.requests.every((r) => /^(GET|POST) \/(services\/v2|files)/.test(r)), pco.requests.filter((r) => !/^(GET|POST) \/(services\/v2|files)/.test(r)).join(', '));
   check('no errors in the window', errors.length === 0, errors.join(' | '));
   await app.close();

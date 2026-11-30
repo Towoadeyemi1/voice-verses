@@ -20,7 +20,7 @@ import { indexedDBService } from '@/lib/indexedDBService';
 import { ccliLicence } from '@/lib/songs';
 import { serviceType } from '@/lib/serviceTypes';
 import { scriptureSlidesFor } from '@/lib/servicePackage';
-import { publish } from '@/core/bus';
+import { publish, subscribe } from '@/core/bus';
 import type { MediaItem, Service, ServiceSection, ServiceSubsection } from '@/types/service';
 import { APP, convertPlan, localSig, sig, summaryOf, type Converted } from './convert';
 import { changesWait, mergeSections, type Change } from './merge';
@@ -51,6 +51,8 @@ export interface PcoState {
   waiting: Record<string, { name: string; startsAt: string; changes: Change[]; sig: string; notNow?: boolean }>;
   /** Changes that came in by themselves, as a note on the service until read */
   changed: Record<string, { changes: Change[]; at: string }>;
+  /** Plan times whose service was deleted here: they don't come back by themselves */
+  removed?: string[];
 }
 
 const KEY = 'voice-verses-planning-center';
@@ -273,6 +275,8 @@ export function checkNow(): Promise<void> {
           for (const inst of instancesOf(type, plan)) {
             const service = services.find((s) => s.from?.app === APP && s.from.id === inst.key);
             if (!service) {
+              // Deleted here: it doesn't come back by itself (When I choose still lists it)
+              if (state.mode === 'auto' && state.removed?.includes(inst.key)) continue;
               if (state.mode === 'choose') available.push({ key: inst.key, typeId: type.id, planId: plan.id, name: type.name, startsAt: inst.startsAt.toISOString(), title: plan.title, items: plan.itemsCount });
               else {
                 await bringInNew(inst, items, cache);
@@ -334,7 +338,7 @@ async function instanceFor(key: string): Promise<Instance> {
 /** When I choose: brings one plan time in */
 export async function bringIn(key: string): Promise<Service> {
   const service = await bringInNew(await instanceFor(key), new Map(), new Map());
-  saveState((s) => ({ available: s.available.filter((a) => a.key !== key) }));
+  saveState((s) => ({ available: s.available.filter((a) => a.key !== key), removed: (s.removed ?? []).filter((k) => k !== key) }));
   return service;
 }
 
@@ -380,6 +384,15 @@ export async function disconnect(): Promise<void> {
 let timer: ReturnType<typeof setInterval> | null = null;
 export function startPlanningCenter(): void {
   if (!desktop || timer) return;
+  // A service from Planning Center deleted here: remember its plan time, so it doesn't come back
+  subscribe(
+    'service.deleted',
+    (event) => {
+      const m = /^pco-([^-]+)-(.+)$/.exec((event.data as { id: string }).id);
+      if (m && pcoState().connected) saveState((s) => ({ removed: [...(s.removed ?? []).filter((k) => k !== `${m[1]}:${m[2]}`), `${m[1]}:${m[2]}`].slice(-200) }));
+    },
+    { fromOtherWindows: false },
+  );
   setTimeout(() => void checkNow(), 4000);
   timer = setInterval(() => void checkNow(), Number(localStorage.getItem('vv-test-pco-every')) || 30 * 60_000);
 }

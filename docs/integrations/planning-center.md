@@ -36,6 +36,7 @@ A song with no words in Planning Center is listed on the Services page with **Ad
 
 - **Until an hour before the service**, changes come in by themselves, with a note of what changed.
 - **In the last hour and during the service**, they wait for you: a message says so, and the Services page shows what changed with **Bring them in**. Nothing moves under the operator.
+- **A service you delete in Voice Verses** (say you don't run the 11:00) doesn't come back by itself.
 - **What you change in Voice Verses stays.** A slide or part you added stays where you put it. If Planning Center changed the same item, Voice Verses keeps yours and offers **Use Planning Center's**.
 
 ## If something goes wrong

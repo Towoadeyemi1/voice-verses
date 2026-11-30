@@ -72,11 +72,12 @@ export function mergeSections(current: ServiceSection[], incoming: ServiceSectio
           changes.push({ kind: 'changed', text: describe(mine, theirs) });
           subsections.push(take({ ...theirs, id: mine.id }));
         } else subsections.push(mine);
-      } else if (!theyChanged) subsections.push(mine);
-      else if (useTheirs.has(id)) {
+      } else if (useTheirs.has(id)) {
+        // Chosen: Planning Center's version, even when it was offered before
         changes.push({ kind: 'changed', text: describe(mine, theirs) });
         subsections.push(take({ ...theirs, id: mine.id }));
-      } else {
+      } else if (!theyChanged) subsections.push(mine);
+      else {
         // Changed in both: what is here stays, and the newer one is offered
         changes.push({ kind: 'yours', text: `You changed ${q(mine.name)} here, so yours is kept. Planning Center changed it too.`, itemId: id });
         subsections.push({ ...mine, origin: { ...mine.origin!, sig: theirs.origin!.sig } });
