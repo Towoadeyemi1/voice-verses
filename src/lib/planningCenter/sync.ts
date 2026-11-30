@@ -305,7 +305,18 @@ export function checkNow(): Promise<void> {
           }
         }
       }
-      saveState({ types, available, waiting, changed, lastChecked: new Date().toISOString(), problem: undefined });
+      // Choices made while the check ran (a service switched off, its type) are kept
+      saveState((now) => ({
+        types: types.map((t) => {
+          const chosen = now.types.find((x) => x.id === t.id);
+          return chosen ? { ...t, on: chosen.on, as: chosen.as } : t;
+        }),
+        available,
+        waiting,
+        changed: { ...now.changed, ...changed },
+        lastChecked: new Date().toISOString(),
+        problem: undefined,
+      }));
       publish('planningcenter.checked', { added, updated, waiting: Object.keys(waiting).length, available: available.length }, 'planningcenter');
     } catch (e) {
       const err = e as api.PcoError;

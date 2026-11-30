@@ -93,7 +93,10 @@ const day = (offset, h, m = 0) => {
   }));
   const fromPco = async () => (await services()).filter((s) => s.from?.app === 'Planning Center');
   const readable = async (name) => {
+    // The page itself: messages in the corner may be fading in or out (contrast.cjs measures them shown)
+    const hide = await win.addStyleTag({ content: '[data-sonner-toaster]{display:none!important}' });
     const res = await auditContrast(win);
+    await hide.evaluate((el) => el.remove());
     const fails = res.filter((r) => !r.pass);
     check(`${name}: every word readable`, fails.length === 0, fails.map((f) => `${f.ratio} "${f.text}"`).join(', '));
   };
@@ -211,7 +214,7 @@ const day = (offset, h, m = 0) => {
   await go('#/service-planner', 2000);
   check('When I choose: a new plan is listed with Bring in', await until(async () => /Sunday Celebration ·[\s\S]*Carols/.test(await text('[data-pco-available]'))), await text('[data-pco-available]'));
   check('…and doesn’t come in by itself', !(await fromPco()).some((s) => s.from.id === 'p3:t3'));
-  await win.locator('[data-pco-plan="Sunday Celebration"] button').first().click();
+  await win.locator('[data-pco-plan="Sunday Celebration"]').filter({ hasText: 'Carols' }).locator('button').click();
   check('Bring in brings it in', await until(async () => (await fromPco()).some((s) => s.from.id === 'p3:t3')));
 
   // ---- Disconnect
