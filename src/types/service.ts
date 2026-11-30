@@ -100,7 +100,14 @@ export interface ServiceSubsection {
    * Where it came from in another app (Planning Center, 1.19.27): its id there, its signature when it
    * came in, and a signature of how it looked here then, so a later change made here is kept.
    */
-  origin?: { app: string; id: string; sig: string; made: string };
+  origin?: {
+    app: string;
+    id: string;
+    sig: string;
+    made: string;
+    /** A song that came without words (1.19.28): what is needed to put words in later, offline */
+    song?: { id: string; title: string; sequence: string[]; author?: string; copyright?: string; ccli?: string; base: string };
+  };
   backgroundMedia?: {
     type: 'image';
     url: string;
@@ -138,8 +145,14 @@ export interface Service {
     receivedAt: string;
     /** What came in, in words ("14 items, 4 songs, 1 reading, 3 pictures"), Planning Center (1.19.27) */
     summary?: string;
-    /** What needs a look, e.g. a song with no words; `song` names the song to add words to */
-    attention?: { text: string; song?: string }[];
+    /** What needs a look, e.g. a song with no words (with songs that may be it), or a choice made for it */
+    attention?: {
+      text: string;
+      song?: string;
+      songId?: string;
+      choices?: { id: string; name: string; source: 'songselect' | 'library'; about: string; firstLine: string }[];
+      chosen?: { name: string; source: 'songselect' | 'library' };
+    }[];
   };
   /** Notes for the service (e.g. the sermon's), from a package */
   notes?: string;

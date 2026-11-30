@@ -147,8 +147,8 @@ const MediaLibrary = () => {
     };
 
     void ServiceStorage.saveMediaItem(updatedSong).then(() => {
-      // Words for a song Planning Center had none for: the services that use it get them now
-      if (wantSong) void import('@/lib/planningCenter/sync').then((pco) => pco.checkNow());
+      // Words for a song Planning Center had none for: the services that sing it get them now (no need to ask Planning Center)
+      if (wantSong) void import('@/lib/planningCenter/sync').then((pco) => pco.refreshSongsTitled(updatedSong.name));
     });
     loadMedia();
     setEditingSong(null);

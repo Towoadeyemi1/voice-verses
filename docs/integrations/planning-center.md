@@ -30,7 +30,7 @@ The secret is kept locked on this computer and sent only to Planning Center. To 
 | Item notes and descriptions | Notes on the stage monitor with that part |
 | Service times (9:00, 11:00) | A service for each time that day |
 
-A song with no words in Planning Center is listed on the Services page with **Add its words**. Add them once in Voice Verses and every service with that song gets them.
+A song with no words in Planning Center is listed on the Services page. If Voice Verses already has a song that may be it (in your song library, or brought in from SongSelect), it is offered there with **Use these words**: choose it, and every service that sings that song gets its words; the choice is remembered for later plans, and **Change** undoes it. Otherwise **Add from SongSelect** or **Type its words**, once.
 
 ## When a plan changes
 

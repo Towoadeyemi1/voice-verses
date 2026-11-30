@@ -22,7 +22,8 @@ import { serviceType } from '@/lib/serviceTypes';
 import { scriptureSlidesFor } from '@/lib/servicePackage';
 import { publish, subscribe } from '@/core/bus';
 import type { MediaItem, Service, ServiceSection, ServiceSubsection } from '@/types/service';
-import { APP, convertPlan, localSig, sig, summaryOf, type Converted } from './convert';
+import { APP, convertPlan, libraryWordsSig, localSig, sig, songSlides, summaryOf, type Converted, type LibrarySong } from './convert';
+import { songChoices } from './songChoices';
 import { changesWait, mergeSections, type Change } from './merge';
 import * as api from './api';
 
@@ -53,6 +54,8 @@ export interface PcoState {
   changed: Record<string, { changes: Change[]; at: string }>;
   /** Plan times whose service was deleted here: they don't come back by themselves */
   removed?: string[];
+  /** Words chosen for a Planning Center song that has none (1.19.28): its id there → the library song */
+  songWords?: Record<string, string>;
 }
 
 const KEY = 'voice-verses-planning-center';
@@ -170,18 +173,90 @@ async function keepSongs(conv: Converted): Promise<void> {
   }
 }
 
+/** The library's words for a Planning Center song: the ones chosen for it, else the same CCLI number or title */
+function librarySongFor(library: MediaItem[], title: string, ccli?: string, pcoSongId?: string): LibrarySong | null {
+  const as = (m: MediaItem, chosen: boolean): LibrarySong => ({ id: m.id, title: m.name, lyrics: m.lyrics ?? '', author: m.author, copyright: m.copyright, ccliNumber: m.ccliNumber, arrangement: m.arrangement, chosen, source: m.category === 'SongSelect' ? 'songselect' : 'library' });
+  const chosenId = pcoSongId ? pcoState().songWords?.[pcoSongId] : undefined;
+  const chosen = chosenId ? library.find((m) => m.id === chosenId && m.lyrics?.trim()) : undefined;
+  if (chosen) return as(chosen, true);
+  const m = library.find((x) => x.type === 'song' && ((ccli && x.ccliNumber === ccli) || x.name.trim().toLowerCase() === title.trim().toLowerCase()));
+  return m?.lyrics ? as(m, false) : null;
+}
+
 async function convert(typeId: string, planId: string, items: Map<string, Promise<api.Doc>>): Promise<Converted> {
   if (!items.has(planId)) items.set(planId, api.planItems(typeId, planId));
   const doc = await items.get(planId)!;
   const library = (await ServiceStorage.getMedia()).filter((m) => m.type === 'song');
   return convertPlan(doc, {
     scriptureSlides: (ref) => scriptureSlidesFor(ref, () => `pco-${Math.random().toString(36).slice(2, 10)}`),
-    librarySong: (title, ccli) => {
-      const m = library.find((x) => (ccli && x.ccliNumber === ccli) || x.name.trim().toLowerCase() === title.trim().toLowerCase());
-      return m?.lyrics ? { title: m.name, lyrics: m.lyrics, author: m.author, copyright: m.copyright, ccliNumber: m.ccliNumber, arrangement: m.arrangement } : null;
-    },
+    librarySong: (title, ccli, pcoSongId) => librarySongFor(library, title, ccli, pcoSongId),
+    choicesFor: (title, author) => songChoices(title, author, library),
     licence: ccliLicence(),
   });
+}
+
+/**
+ * Puts the words in (or takes them out) for one Planning Center song, in every service from Planning
+ * Center that sings it, from what each item kept (no need to ask Planning Center, so it works offline).
+ * An item whose words were changed here is left as it is.
+ */
+async function refreshSong(pcoSongId: string): Promise<number> {
+  const library = (await ServiceStorage.getMedia()).filter((m) => m.type === 'song');
+  const licence = ccliLicence();
+  let count = 0;
+  for (const service of await ServiceStorage.getServices()) {
+    if (service.from?.app !== APP) continue;
+    let touched = false;
+    let entry: NonNullable<NonNullable<Service['from']>['attention']>[number] | null = null;
+    const sections = service.sections.map((sec) => ({
+      ...sec,
+      subsections: sec.subsections.map((sub) => {
+        const info = sub.origin?.song;
+        if (!info || info.id !== pcoSongId) return sub;
+        if (sub.slides.length && localSig(sub) !== sub.origin!.made) return sub;
+        const lib = librarySongFor(library, info.title, info.ccli, info.id);
+        const next: ServiceSubsection = lib?.lyrics
+          ? { ...sub, slides: songSlides(info, lib, licence), origin: { ...sub.origin!, sig: sig([info.base, libraryWordsSig(lib)]) } }
+          : { ...sub, slides: [], origin: { ...sub.origin!, sig: info.base } };
+        next.origin!.made = localSig(next);
+        entry = lib?.lyrics
+          ? lib.chosen
+            ? { text: `${info.title}: the words from ${lib.source === 'songselect' ? 'SongSelect' : 'your song library'}${lib.title !== info.title ? ` (“${lib.title}”)` : ''}.`, song: info.title, songId: info.id, chosen: { name: lib.title, source: lib.source ?? 'library' } }
+            : null
+          : { text: `“${info.title}” has no words in Planning Center.`, song: info.title, songId: info.id, choices: songChoices(info.title, info.author, library) };
+        touched = true;
+        return next;
+      }),
+    }));
+    if (!touched) continue;
+    const attention = [...(service.from.attention ?? []).filter((a) => a.songId !== pcoSongId), ...(entry ? [entry] : [])];
+    await ServiceStorage.saveService({ ...service, sections, from: { ...service.from, attention } });
+    count++;
+  }
+  return count;
+}
+
+/** Use these words: the library song's words for this Planning Center song, now and from now on */
+export async function chooseSongWords(pcoSongId: string, librarySongId: string): Promise<number> {
+  saveState((s) => ({ songWords: { ...(s.songWords ?? {}), [pcoSongId]: librarySongId } }));
+  return refreshSong(pcoSongId);
+}
+
+/** Words typed for a song (Add its words): every Planning Center song with that title gets them now */
+export async function refreshSongsTitled(title: string): Promise<number> {
+  const want = title.trim().toLowerCase();
+  const ids = new Set<string>();
+  for (const s of await ServiceStorage.getServices())
+    for (const sec of s.from?.app === APP ? s.sections : []) for (const sub of sec.subsections) if (sub.origin?.song && sub.origin.song.title.trim().toLowerCase() === want) ids.add(sub.origin.song.id);
+  let n = 0;
+  for (const id of ids) n += await refreshSong(id);
+  return n;
+}
+
+/** Change: forget the words chosen for this song, and offer the songs that may be it again */
+export async function forgetSongWords(pcoSongId: string): Promise<number> {
+  saveState((s) => ({ songWords: Object.fromEntries(Object.entries(s.songWords ?? {}).filter(([id]) => id !== pcoSongId)) }));
+  return refreshSong(pcoSongId);
 }
 
 interface Instance {
