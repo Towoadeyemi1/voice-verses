@@ -596,6 +596,7 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 - Today: a library song with exactly the same title or CCLI number is used by itself; anything else says "has no words" with Add its words.
 - ⏳ Mock-up first (`docs/design/song-choices.html`): the songs that may be it, each with Use these words; the choice remembered for that song.
 - ✅ **Approved** (30 Nov 2026, "All"): build it as shown.
+- ✅ 1.19.28 Built as approved: up to 3 songs that may be it (nearly the same title, or the same writers; SongSelect's first), Use these words puts its words in every service that sings it (offline) and is remembered; Change; None of these? Add from SongSelect or Type its words. Checked by CHECK 16 and `tools/e2e/planning-center.cjs`.
 
 ## "How will we add control to the devices that can connect and control what is seen on screen and what is next and other functions, so unauthorized people don't get to use it?"
 

@@ -10,7 +10,7 @@
 //  - in the last hour the changes wait (a message, then Bring them in);
 //  - When I choose: plans are listed with Bring in; Disconnect keeps the services.
 const http = require('http');
-const { OUT, launch, check, done } = require('./lib.cjs');
+const { OUT, launch, seedMedia, check, done } = require('./lib.cjs');
 const { auditContrast } = require('../checks/check-contrast.cjs');
 const { planItems } = require('../checks/fixtures/planning-center-plan.cjs');
 
@@ -101,6 +101,8 @@ const day = (offset, h, m = 0) => {
     check(`${name}: every word readable`, fails.length === 0, fails.map((f) => `${f.ratio} "${f.text}"`).join(', '));
   };
   await win.waitForTimeout(2500);
+  // A song the church brought in from SongSelect, under a slightly different title (words written for this test)
+  await seedMedia(win, [{ id: 'ss-morning', type: 'song', name: 'Morning Has Broken (Choir)', category: 'SongSelect', author: 'A Test Writer', ccliNumber: '99999', lyrics: 'Verse 1\nWords written for this test\nAnd a second line\n\nVerse 2\nA second verse for the test' }]);
 
   // ---- Connect
   await go('#/settings?pane=planningcenter');
@@ -145,6 +147,22 @@ const day = (offset, h, m = 0) => {
   await win.screenshot({ path: `${OUT}/planning-center-3-came-in.png` });
   await readable('A service that came in');
 
+  // ---- Songs that may be it (1.19.28): Use these words, then Change
+  const choice = win.locator('[data-pco-choice="Morning Has Broken (Choir)"]').first();
+  check('a song with no words: the songs Voice Verses has that may be it', await until(async () => /Morning Has Broken \(Choir\)\s*From SongSelect[\s\S]*A Test Writer · CCLI Song # 99999 · 2 sections[\s\S]*Words written for this test/.test(await choice.innerText())), await choice.innerText().catch(() => ''));
+  await win.screenshot({ path: `${OUT}/planning-center-3b-choices.png` });
+  await readable('Songs that may be it');
+  await choice.locator('[data-pco-use-words]').click();
+  const morningSlides = async (id) => (await fromPco()).find((s) => s.id === id)?.sections[1].subsections.find((x) => x.name === 'Morning Has Broken')?.slides ?? [];
+  const elevenId = all.find((s) => s.name === 'Sunday Celebration' && s.startTime === '11:00').id;
+  check('Use these words: its words go into this service and every service that sings it', await until(async () => (await morningSlides(nine.id)).length === 2 && (await morningSlides(elevenId)).length === 2), JSON.stringify((await morningSlides(nine.id)).map((s) => s.content)));
+  check('…with credits on the first slide', /A Test Writer · CCLI Song # 99999/.test((await morningSlides(nine.id))[0]?.credits ?? ''), (await morningSlides(nine.id))[0]?.credits);
+  check('…and the Services page says which words it uses, with Change', await until(async () => /Morning Has Broken: the words from SongSelect \(“Morning Has Broken \(Choir\)”\)/.test(await text('[data-pco-chosen]'))), await text('[data-pco-chosen]'));
+  await win.screenshot({ path: `${OUT}/planning-center-3c-chosen.png` });
+  await readable('Words chosen');
+  await win.locator('[data-pco-change-words]').first().click();
+  check('Change: the words come out again, and the songs that may be it are offered again', await until(async () => (await morningSlides(nine.id)).length === 0 && (await win.locator('[data-pco-choice]').count()) > 0));
+
   // ---- Changed here: an item added after the first song
   await win.evaluate((id) => new Promise((res) => {
     const r = indexedDB.open('cornerstone-bible-db');
@@ -173,7 +191,7 @@ const day = (offset, h, m = 0) => {
 
   // ---- Add its words
   await win.locator('[data-pco-add-words]').first().click();
-  check('Add its words opens the song, ready for its words', await until(async () => /Lyrics · Morning Has Broken/.test(await text('[role="dialog"]'))));
+  check('Type its words opens the song, ready for its words', await until(async () => /Lyrics · Morning Has Broken/.test(await text('[role="dialog"]'))));
   await win.locator('[role="dialog"] textarea').fill('Verse 1\nMorning has broken like the first morning\nBlackbird has spoken like the first bird');
   await win.locator('[role="dialog"] button').filter({ hasText: /^Save/ }).click();
   check('…and once saved, the services get them', await until(async () => ((await fromPco()).find((s) => s.id === nine.id)?.sections[1].subsections.find((x) => x.name === 'Morning Has Broken')?.slides.length ?? 0) > 0, 20000));

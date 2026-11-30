@@ -20,7 +20,8 @@
  */
 import { buildSongSlides, parseSongSections, type Song } from '@/lib/songs';
 import { findWrittenReferences } from '@/lib/importers/references';
-import type { ImageSlide, ScriptureSlide, ServiceSection, ServiceSubsection, Slide, VideoSlide } from '@/types/service';
+import type { ImageSlide, LyricsSlide, ScriptureSlide, ServiceSection, ServiceSubsection, Slide, VideoSlide } from '@/types/service';
+import type { SongChoice } from './songChoices';
 
 export const APP = 'Planning Center';
 
@@ -36,12 +37,29 @@ export interface Doc {
   included?: Resource[];
 }
 
+/** A song from the library, as convert needs it: chosen by the church for this Planning Center song, or found by itself */
+export type LibrarySong = Song & { id?: string; chosen?: boolean; source?: 'songselect' | 'library' };
+
 export interface ConvertHelp {
   /** A written reference as scripture slides (none when it isn't in the Bible) */
   scriptureSlides(reference: string): Promise<ScriptureSlide[]>;
-  /** The church's own copy of a song, by CCLI number or title */
-  librarySong(title: string, ccli?: string): Song | null;
+  /** The church's own copy of a song: the one chosen for this Planning Center song, else by CCLI number or title */
+  librarySong(title: string, ccli?: string, pcoSongId?: string): LibrarySong | null;
+  /** Songs with words that may be this one (songChoices.ts) */
+  choicesFor?(title: string, author?: string): SongChoice[];
   licence?: string;
+}
+
+/** Something on a service from Planning Center that needs a look, or a choice made for it */
+export interface Attention {
+  text: string;
+  /** A song with no words: its title (Add its words) and its Planning Center id */
+  song?: string;
+  songId?: string;
+  /** Songs Voice Verses has that may be it (1.19.28) */
+  choices?: SongChoice[];
+  /** Its words were chosen: from which song */
+  chosen?: { name: string; source: 'songselect' | 'library' };
 }
 
 export interface Converted {
@@ -49,7 +67,34 @@ export interface Converted {
   /** Songs with words to keep in the song library (if not there yet) */
   songs: Song[];
   counts: { items: number; songs: number; readings: number; pictures: number };
-  attention: { text: string; song?: string }[];
+  attention: Attention[];
+}
+
+/** A Planning Center song whose words aren't in Planning Center: what is needed to put words in later, without asking it again */
+export interface PcoSong {
+  id: string;
+  title: string;
+  /** The order to sing it in (the item's own, else the arrangement's) */
+  sequence: string[];
+  author?: string;
+  copyright?: string;
+  ccli?: string;
+  /** The signature of what came from Planning Center for the item */
+  base: string;
+}
+
+/** The signature of words taken from the library, so a later check sees the same item */
+export const libraryWordsSig = (lib: Song) => sig({ l: lib.lyrics, arr: lib.arrangement ?? null, a: lib.author ?? null, c: lib.copyright ?? null, n: lib.ccliNumber ?? null });
+
+/** A Planning Center song's slides from a library song's words, with Planning Center's credits first */
+export function songSlides(info: Omit<PcoSong, 'base'>, lib: Song, licence?: string): LyricsSlide[] {
+  const order = arrangementFor(info.sequence, lib.lyrics);
+  const slides = buildSongSlides(
+    { title: info.title, lyrics: lib.lyrics, author: info.author ?? lib.author, copyright: info.copyright ?? lib.copyright, ccliNumber: info.ccli ?? lib.ccliNumber, arrangement: order.length ? order : lib.arrangement },
+    { licence },
+  );
+  slides.forEach((s) => (s.id = newId('slide')));
+  return slides;
 }
 
 /** A short signature of anything (FNV-1a), to tell when it changed */
@@ -148,6 +193,9 @@ export async function convertPlan(doc: Doc, help: ConvertHelp): Promise<Converte
     ].filter(Boolean);
     let slides: Slide[] = [];
     let name = title;
+    // A song without words in Planning Center, and the signature of the library words used for it
+    let noWords: Omit<PcoSong, 'base'> | null = null;
+    let wordsSig = '';
     // What came from Planning Center for this item, for its signature
     const came: Record<string, unknown> = { type, title, notes, length: a.length ?? null };
 
@@ -157,23 +205,27 @@ export async function convertPlan(doc: Doc, help: ConvertHelp): Promise<Converte
       const arrangement = rel(item, 'arrangement').map(get)[0];
       const songTitle = str(song?.attributes.title).trim() || title;
       const ccli = song?.attributes.ccli_number ? String(song.attributes.ccli_number) : undefined;
-      let lyrics = arrangement && arrangement.attributes.lyrics_enabled !== false ? str(arrangement.attributes.lyrics).replace(/\r/g, '').trim() : '';
+      const lyrics = arrangement && arrangement.attributes.lyrics_enabled !== false ? str(arrangement.attributes.lyrics).replace(/\r/g, '').trim() : '';
       const own = (a.custom_arrangement_sequence as string[] | undefined)?.length ? (a.custom_arrangement_sequence as string[]) : ((arrangement?.attributes.sequence as string[] | undefined) ?? []);
-      let credits: Song = { title: songTitle, lyrics, author: str(song?.attributes.author).trim() || undefined, copyright: str(song?.attributes.copyright).trim() || undefined, ccliNumber: ccli };
-      if (!lyrics) {
-        const library = help.librarySong(songTitle, ccli);
-        if (library?.lyrics) {
-          lyrics = library.lyrics;
-          credits = { ...library, author: credits.author ?? library.author, copyright: credits.copyright ?? library.copyright, ccliNumber: ccli ?? library.ccliNumber, lyrics };
-        }
-      } else songs.push({ ...credits, arrangement: arrangement?.attributes.sequence ? arrangementFor(arrangement.attributes.sequence as string[], lyrics) : undefined });
+      const credits: Song = { title: songTitle, lyrics, author: str(song?.attributes.author).trim() || undefined, copyright: str(song?.attributes.copyright).trim() || undefined, ccliNumber: ccli };
       name = songTitle;
       came.song = { id: song?.id, title: songTitle, lyrics, own, credits: [credits.author, credits.copyright, credits.ccliNumber] };
       if (lyrics) {
+        songs.push({ ...credits, arrangement: arrangement?.attributes.sequence ? arrangementFor(arrangement.attributes.sequence as string[], lyrics) : undefined });
         const order = arrangementFor(own, lyrics);
         slides = buildSongSlides({ ...credits, lyrics, arrangement: order.length ? order : credits.arrangement }, { licence: help.licence });
         slides.forEach((s) => (s.id = newId('slide')));
-      } else attention.push({ text: `“${songTitle}” has no words in Planning Center.`, song: songTitle });
+      } else {
+        // No words in Planning Center: the library's, chosen or found by itself; else the songs that may be it
+        const info = { id: song?.id ?? `item-${item.id}`, title: songTitle, sequence: own, author: credits.author, copyright: credits.copyright, ccli };
+        const lib = help.librarySong(songTitle, ccli, info.id);
+        noWords = info;
+        if (lib?.lyrics) {
+          slides = songSlides(info, lib, help.licence);
+          wordsSig = libraryWordsSig(lib);
+          if (lib.chosen) attention.push({ text: `${songTitle}: the words from ${lib.source === 'songselect' ? 'SongSelect' : 'your song library'}${lib.title !== songTitle ? ` (“${lib.title}”)` : ''}.`, song: songTitle, songId: info.id, chosen: { name: lib.title, source: lib.source ?? 'library' } });
+        } else attention.push({ text: `“${songTitle}” has no words in Planning Center.`, song: songTitle, songId: info.id, choices: help.choicesFor?.(songTitle, credits.author) ?? [] });
+      }
     } else if (type === 'media') {
       for (const media of rel(item, 'media').map(get).filter(Boolean)) {
         const files = rel(media!, 'attachments').map(get).filter(Boolean);
@@ -204,7 +256,8 @@ export async function convertPlan(doc: Doc, help: ConvertHelp): Promise<Converte
     const length = minutes(a.length);
     if (length) sub.countdown = { enabled: false, durationMinutes: length, displayTargets: ['confidence'], alertEnabled: false };
     if (notes.length) sub.presenterNotes = notes.join('\n\n');
-    sub.origin = { app: APP, id: item.id, sig: sig(came), made: '' };
+    const base = sig(came);
+    sub.origin = { app: APP, id: item.id, sig: wordsSig ? sig([base, wordsSig]) : base, made: '', ...(noWords ? { song: { ...noWords, base } } : {}) };
     sub.origin.made = localSig(sub);
 
     const position = str(a.service_position);

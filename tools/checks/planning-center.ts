@@ -11,6 +11,8 @@ const store = new Map<string, string>();
 (globalThis as unknown as Record<string, unknown>).window = globalThis;
 import { arrangementFor, convertPlan, localSig, plainText, summaryOf, type ConvertHelp, type Doc } from '@/lib/planningCenter/convert';
 import { changesWait, mergeSections } from '@/lib/planningCenter/merge';
+import { likeness, songChoices } from '@/lib/planningCenter/songChoices';
+import type { MediaItem } from '@/types/service';
 import type { LyricsSlide, ScriptureSlide, ServiceSection } from '@/types/service';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { planItems } = require('./fixtures/planning-center-plan.cjs');
@@ -104,6 +106,32 @@ const names = (sections: ServiceSection[]) => sections.map((s) => `${s.name}: ${
   const withWords = await convertPlan(planItems() as Doc, help);
   const m9 = mergeSections(parts, withWords.sections);
   check('a song whose words were added in the library: they come in', m9.changes.some((c) => c.text === 'Morning Has Broken: its words came in') && m9.sections[1].subsections[2].slides.length > 0, JSON.stringify(m9.changes));
+
+  // ---- Songs that may be it (1.19.28): offered when Planning Center has no words
+  store.delete('library-has-words');
+  const library = [
+    { id: 'lib1', type: 'song', name: 'Morning Has Broken (Choir)', lyrics: 'Verse 1\nWords written for this test\n\nVerse 2\nMore test words', createdAt: new Date() },
+    { id: 'ss1', type: 'song', name: 'Morning Has Broken', category: 'SongSelect', author: 'Eleanor Farjeon', ccliNumber: '99999', lyrics: 'Verse 1\nTest words from a SongSelect file', createdAt: new Date() },
+    { id: 'lib2', type: 'song', name: 'Amazing Grace', lyrics: 'Verse 1\nAmazing grace how sweet the sound', createdAt: new Date() },
+    { id: 'lib3', type: 'song', name: 'Morning Has Broken (no words yet)', lyrics: '', createdAt: new Date() },
+  ] as MediaItem[];
+  const offered = songChoices('Morning Has Broken!', undefined, library);
+  check('songs that may be it: nearly the same title, SongSelect first, only songs with words', offered.map((c) => `${c.id}:${c.source}`).join(',') === 'ss1:songselect,lib1:library', JSON.stringify(offered));
+  check('…each with its writers, CCLI number, sections and first line', offered[0].about === 'Eleanor Farjeon · CCLI Song # 99999 · 1 section' && offered[0].firstLine === 'Test words from a SongSelect file', JSON.stringify(offered[0]));
+  check('…not a different song', !offered.some((c) => c.id === 'lib2') && likeness('Morning Has Broken', undefined, { name: 'Morning Star' }) < 0.6);
+  check('…the same writers count too', likeness('Hymn of the Morning', 'Eleanor Farjeon', { name: 'Morning Hymn', author: 'Eleanor Farjeon' }) >= 0.6);
+  const withChoices = await convertPlan(planItems() as Doc, { ...help, choicesFor: (t, a) => songChoices(t, a, library) });
+  const morning = withChoices.attention.find((a) => a.song === 'Morning Has Broken');
+  check('a song with no words lists the songs that may be it', morning?.choices?.map((c) => c.id).join(',') === 'ss1,lib1' && morning.songId === 's3', JSON.stringify(morning ?? withChoices.attention));
+  const noWordsItem = withChoices.sections[1].subsections[2];
+  check('…and keeps what is needed to put words in later, offline', noWordsItem.origin?.song?.id === 's3' && noWordsItem.origin.song.title === 'Morning Has Broken' && !!noWordsItem.origin.song.base);
+  const chosenHelp: ConvertHelp = { ...help, librarySong: (t, c, id) => (id === 's3' ? { title: 'Morning Has Broken', lyrics: library[1].lyrics!, author: 'Eleanor Farjeon', ccliNumber: '99999', chosen: true, source: 'songselect' } : null) };
+  const chosen = await convertPlan(planItems() as Doc, chosenHelp);
+  const chosenItem = chosen.sections[1].subsections[2];
+  check('words chosen for it: its slides, with its credits', chosenItem.slides.length === 1 && /Eleanor Farjeon/.test((chosenItem.slides[0] as LyricsSlide).credits ?? ''), JSON.stringify(chosenItem.slides.map((s) => (s as LyricsSlide).credits)));
+  check('…and said so, not as a problem', chosen.attention.some((a) => a.chosen?.source === 'songselect' && a.songId === 's3') && !chosen.attention.some((a) => a.song === 'Morning Has Broken' && !a.chosen));
+  const chosenAgain = await convertPlan(planItems() as Doc, chosenHelp);
+  check('…the same next time (nothing to report)', mergeSections(chosen.sections, chosenAgain.sections).changes.length === 0, JSON.stringify(mergeSections(chosen.sections, chosenAgain.sections).changes));
 
   // ---- When changes wait
   const start = new Date(2026, 11, 6, 9, 0);
