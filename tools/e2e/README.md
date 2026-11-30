@@ -15,6 +15,7 @@ xvfb-run -a -s "-screen 0 3840x1600x24" node tools/e2e/propresenter-routes.cjs  
 xvfb-run -a node tools/e2e/samples.cjs        # fresh install: samples, welcome view, the demo, every page photographed
 xvfb-run -a node tools/e2e/alerts.cjs         # alerts: projector, stage only, clearing, hiding by itself
 xvfb-run -a node tools/e2e/pages.cjs         # every page renders without errors (screenshots)
+xvfb-run -a node tools/e2e/planning-center.cjs # Planning Center against a stand-in: connect, plans as services, a change by itself, waiting in the last hour, Add its words, When I choose
 # Spoken sermon through the built-in engine (needs `npm run models` and Piper TTS):
 #   pip install piper-tts, and the voice en_US-lessac-medium (.onnx and .onnx.json) from huggingface.co/rhasspy/piper-voices
 #   Make every recording with that voice: another voice is misheard ("go to the bridge" → "over the bridge"),

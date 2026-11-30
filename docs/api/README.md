@@ -103,7 +103,7 @@ This works as Server-Sent Events. A WebSocket upgrade on the same address sends 
 }
 ```
 
-The events are `live.changed`, `next.changed`, `countdown.changed`, `alert.changed`, `listening.started`, `listening.stopped`, `speech.heard`, `verse.found`, `suggestion.offered`, `service.updated`, `service.deleted`, `package.received`, `media.updated`, `media.deleted`, `bible.changed` and `module.registered`. The fields of each are in `asyncapi.json`.
+The events are `live.changed`, `next.changed`, `countdown.changed`, `alert.changed`, `listening.started`, `listening.stopped`, `speech.heard`, `verse.found`, `suggestion.offered`, `service.updated`, `service.deleted`, `package.received`, `planningcenter.checked`, `media.updated`, `media.deleted`, `bible.changed` and `module.registered`. The fields of each are in `asyncapi.json`.
 
 How events behave:
 - A change that would break a reader gets a new type (`….v2`) beside the old one.

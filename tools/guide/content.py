@@ -322,6 +322,16 @@ SECTIONS = [
                 ],
             },
             {"img": "settings-7-songs", "caption": "Songs and CCLI", "steps": ["**Songs and CCLI** in the sidebar.", "Your **CCLI licence number**, shown small on each song’s first slide with its writers and copyright."]},
+            {
+                "img": "settings-7b-planning-center",
+                "caption": "Planning Center",
+                "steps": [
+                    "**Planning Center** in the sidebar (desktop app). For churches that plan in Planning Center Services.",
+                    "**Open the page**: Planning Center’s page for apps. Sign in, and under **Personal Access Tokens** choose **New**, called “Voice Verses”.",
+                    "Paste the **Application ID** and the **Secret**.",
+                    "**Connect**. Then choose which services come in (each as one of your types of service), and **By themselves** or **When I choose**. Plans come in as services with their order, songs and words, readings, notes and pictures. Changes come in by themselves until an hour before a service, then wait on the Services page for **Bring them in**. More: docs/integrations/planning-center.md.",
+                ],
+            },
             {"img": "settings-8-logo", "caption": "Logo", "steps": ["**Logo** in the sidebar. **Choose a picture**; a transparent PNG looks best. The Logo button shows it on every screen."]},
             {"img": "settings-9-library", "caption": "Library and backup", "steps": ["**Library and backup** in the sidebar. **Choose folder** inside iCloud Drive, Dropbox, OneDrive or Google Drive to back up your services and share them between computers."]},
         ],

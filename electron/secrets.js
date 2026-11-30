@@ -15,7 +15,15 @@ const PROVIDERS = {
     origin: 'https://api.anthropic.com',
     authHeaders: (key) => ({ 'x-api-key': key }),
   },
+  // Planning Center (1.19.27): a Personal Access Token, kept as "applicationId:secret" and sent as
+  // HTTP Basic, only to Planning Center's API (tests point it at a stand-in)
+  planningcenter: {
+    origin: process.env.VV_TEST_PCO_BASE ? new URL(process.env.VV_TEST_PCO_BASE).origin : 'https://api.planningcenteronline.com',
+    authHeaders: (key) => ({ authorization: `Basic ${Buffer.from(key).toString('base64')}` }),
+  },
 };
+
+const NAMES = { openai: 'OpenAI', anthropic: 'Anthropic', planningcenter: 'Planning Center' };
 
 function provider(name) {
   const p = PROVIDERS[name];
@@ -45,6 +53,10 @@ export async function hasSecret(name) {
   return (await readSecret(name)) !== null;
 }
 
+// The end-to-end tests run on Linux machines with no key store: there (and only when the tests say so)
+// keys are locked with a key kept in memory. Macs and Windows always use their own key store.
+if (process.platform === 'linux' && process.env.VV_TEST_PLAIN_KEYS === '1') safeStorage.setUsePlainTextEncryption(true);
+
 export async function setSecret(name, value) {
   provider(name);
   if (typeof value !== 'string' || !value.trim()) {
@@ -69,14 +81,15 @@ export async function clearSecret(name) {
  */
 export async function fetchWithSecret(name, request) {
   const { origin, authHeaders } = provider(name);
-  const url = new URL(String(request?.url));
+  // A path ("/services/v2/plans") goes to the provider's own host
+  const url = new URL(String(request?.url), origin);
   if (url.origin !== origin) {
     throw new Error(`Requests with the ${name} key may only go to ${origin}`);
   }
 
   const key = await readSecret(name);
   if (!key) {
-    throw new Error(`No ${name === 'anthropic' ? 'Anthropic' : 'OpenAI'} API key saved. Add it in Settings.`);
+    throw new Error(`No ${NAMES[name]} key saved. Add it in Settings.`);
   }
 
   // Drop any credential headers the renderer sent; ours replace them

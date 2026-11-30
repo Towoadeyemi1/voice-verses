@@ -137,6 +137,11 @@ jobs:
       - name: "CHECK 15: Nothing committed that only works on one computer (links, downloaded models)"
         run: node tools/checks/repo-files.mjs
 
+      - name: "CHECK 16: Planning Center plans become services, and changes merge"
+        run: |
+          npx esbuild tools/checks/planning-center.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/pco-check.cjs --log-level=error
+          node /tmp/pco-check.cjs
+
       - name: QA Summary
         if: success()
         run: |

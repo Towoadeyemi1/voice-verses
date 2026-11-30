@@ -446,3 +446,18 @@
 /* The Bible page (1.19.24): Remove, and the Added pill inside a choice card */
 .vvs .st-btn.danger { background: rgba(255,105,97,.16); color: #ff8a84; }
 .vvs .st-choice b .st-pill { display: inline-block; margin-top: 0; vertical-align: 1px; }
+
+/* Planning Center (1.19.27, approved mock-up docs/design/planning-center.html) */
+.vvs .pc-num { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--s-accent-soft); color: var(--s-accent); font-weight: 800; font-size: 14px; align-self: flex-start; }
+.vvs .pc-ok { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--s-fill-2); color: var(--s-ink); }
+.vvs .pc-ok svg { width: 15px; height: 15px; }
+.vvs .pc-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
+.vvs .pc-fields label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--s-ink-2); }
+.vvs .pc-fields .st-input { width: 100%; }
+.vvs .pc-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.vvs .pc-map { margin: 0; background: var(--s-surface); border-radius: 14px; overflow: hidden; }
+.vvs .pc-map > div { display: grid; grid-template-columns: minmax(130px, 200px) minmax(0, 1fr); gap: 12px; padding: 11px 16px; font-size: 13.5px; }
+.vvs .pc-map > div + div { border-top: 1px solid var(--s-line); }
+.vvs .pc-map dt { font-weight: 650; color: var(--s-ink); }
+.vvs .pc-map dd { margin: 0; color: var(--s-ink-2); }
+@media (max-width: 640px) { .vvs .pc-map > div { grid-template-columns: 1fr; gap: 2px; } }

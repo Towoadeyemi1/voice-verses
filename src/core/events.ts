@@ -56,6 +56,8 @@ export interface EventMap {
   'media.deleted': { id: string };
   /** A service package arrived (1.19.6) and became, or updated, a service */
   'package.received': { serviceId: string; name: string; date: string; from: string; created: boolean; warnings: number };
+  /** Planning Center was checked (1.19.27): services added, updated by themselves, changes waiting, plans to choose */
+  'planningcenter.checked': { added: number; updated: number; waiting: number; available: number; problem?: string };
   /** The translation on the screens changed */
   'bible.changed': { translation: string; label: string };
   /** A module started and told the registry what it does */

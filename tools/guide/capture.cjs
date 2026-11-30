@@ -428,6 +428,7 @@ const esc = async (win) => {
   await win.waitForTimeout(600);
   await pane('bible', 'settings-6-bible');
   await pane('songs', 'settings-7-songs', [m(win.locator('#ccli-license'), 2, 'tl')]);
+  await pane('planningcenter', 'settings-7b-planning-center', [m(win.locator('[data-pco-open]'), 2, 'tr'), m(win.locator('[data-pco-secret]'), 3, 'tr'), m(win.locator('[data-pco-connect]'), 4, 'tl')]);
   await pane('logo', 'settings-8-logo');
   await pane('library', 'settings-9-library');
   await pane('app', 'settings-9b-desktop');
