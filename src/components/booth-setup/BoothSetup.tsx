@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { setRole } from '@/lib/role';
 import { Check, Loader2, PlayCircle, RefreshCw, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { MicrophoneSettings } from '@/components/MicrophoneSettings';
@@ -19,6 +21,7 @@ import { loadSpeechSettings, saveSpeechSettings } from '@/speech';
  */
 export function BoothSetup({ open, onClose, onSettings, onDemo }: { open: boolean; onClose: () => void; onSettings: (pane: Pane) => void; onDemo: () => void }) {
   const [state, setState] = useState<BoothSetupState>(loadBoothSetup);
+  const navigate = useNavigate();
   useEffect(() => {
     const sync = () => setState(loadBoothSetup());
     sync();
@@ -72,6 +75,20 @@ export function BoothSetup({ open, onClose, onSettings, onDemo }: { open: boolea
               <h1>{state.firstRun && !state.finishedAt ? 'Welcome. Here is what Voice Verses found.' : 'Here is what Voice Verses found.'}</h1>
             </DialogTitle>
             <p>Check each one. Right? Say so. Wrong? Change it.</p>
+            {state.firstRun && !state.finishedAt && (
+              <button
+                type="button"
+                className="bs-role"
+                onClick={() => {
+                  setRole('pulpit');
+                  later();
+                  navigate('/sermons');
+                }}
+                data-setup-pulpit
+              >
+                Preparing and preaching instead? Use this computer for sermons
+              </button>
+            )}
           </div>
           <div className="bs-steps" role="img" aria-label={`${done} of ${SETUP_PARTS.length} confirmed`}>
             {SETUP_PARTS.map((p) => (

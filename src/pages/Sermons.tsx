@@ -7,23 +7,11 @@ import { Empty, Loading, Problem } from '@/components/states';
 import { CONNECT_BOOTH, useBooth } from '@/hooks/use-booth';
 import { desktop } from '@/lib/desktop';
 import { loadSermons, newSermon, saveSermon, SERMONS_CHANGED, summary, type Sermon } from '@/lib/sermons/sermon';
-import { needsSending, sendToBooth } from '@/lib/sermons/send';
+import { needsSending, sendToBooth, sentWords } from '@/lib/sermons/send';
 import { nextSunday } from '@/lib/duplicateService';
 
 const day = (iso: string) => (iso ? new Date(`${iso}T12:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) : 'No day yet');
-const ago = (iso?: string) => {
-  if (!iso) return '';
-  const m = Math.round((Date.now() - Date.parse(iso)) / 60_000);
-  return m < 1 ? 'just now' : m < 60 ? `${m} minute${m === 1 ? '' : 's'} ago` : new Date(iso).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
-};
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-/** Where a sermon stands with the booth, in words */
-export function sentWords(s: Sermon, connected: boolean): string {
-  if (!s.services.length) return 'Choose its service to send it to the booth';
-  if (!needsSending(s)) return `✓ Sent to the booth ${ago(s.sentAt)}`;
-  return connected ? 'Sending to the booth…' : 'Goes to the booth when it is connected';
-}
 
 /**
  * My sermons (1.19.30, approved mock-up docs/design/sermon-preparation.html, screen 2): every sermon on

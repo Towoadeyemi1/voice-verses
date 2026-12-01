@@ -360,6 +360,7 @@
 .vvs .bs-kicker { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--s-accent); }
 .vvs .bs-title h1 { margin: 6px 0 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; }
 .vvs .bs-title p { margin: 6px 0 0; color: var(--s-ink-2); font-size: 15px; }
+.vvs .bs-role { margin-top: 8px; min-height: 36px; padding: 0; border: 0; background: none; color: var(--s-accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .vvs .bs-steps { display: flex; gap: 6px; padding-bottom: 10px; }
 .vvs .bs-steps span { width: 36px; height: 6px; border-radius: 3px; background: var(--s-fill-2); transition: background .25s; }
 .vvs .bs-steps span.on { background: var(--s-accent); }

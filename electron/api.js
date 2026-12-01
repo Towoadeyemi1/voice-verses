@@ -473,7 +473,7 @@ export async function handle(req, res, pathname) {
     const may = (scope) => device.scopes.includes(scope);
     const forbid = (scope) => problem(res, 403, 'not_allowed', `This device is not allowed to ${scope === 'control' ? 'control the screens' : scope === 'write' ? 'send things in' : 'read'}. Pair it again with that allowed.`);
 
-    if (path === '/api/v1/me' && method === 'GET') return json(res, 200, publicDevice(device));
+    if (path === '/api/v1/me' && method === 'GET') return json(res, 200, { ...publicDevice(device), paused: Boolean(settings.paused) });
     if (path === '/api/v1/modules' && method === 'GET') return may('read') ? json(res, 200, { modules }) : forbid('read');
     if (path === '/api/v1/live' && method === 'GET') return may('read') ? json(res, 200, state) : forbid('read');
     if (path === '/api/v1/events' && method === 'GET') return may('read') ? openStream(req, res, device, patternsFrom(url)) : forbid('read');

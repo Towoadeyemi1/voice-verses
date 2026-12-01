@@ -34,3 +34,16 @@ export async function boothServices(date: string): Promise<{ id: string; name: s
   if (r.status !== 200) return [];
   return (r.json?.services ?? []).map((s: { id: string; name: string; time?: string | null }) => ({ id: s.id, name: s.name, time: s.time ?? '' }));
 }
+
+const ago = (iso?: string) => {
+  if (!iso) return '';
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60_000);
+  return m < 1 ? 'just now' : m < 60 ? `${m} minute${m === 1 ? '' : 's'} ago` : `on ${new Date(iso).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`;
+};
+/** Where a sermon stands with the booth, in words */
+export function sentWords(s: Sermon, connected: boolean): string {
+  if (!s.services.length) return 'Choose its service to send it to the booth';
+  if (!needsSending(s)) return `✓ Sent to the booth ${ago(s.sentAt)}`;
+  return connected ? 'Sending to the booth…' : 'Goes to the booth when it is connected';
+}
+

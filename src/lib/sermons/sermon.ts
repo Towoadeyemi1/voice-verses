@@ -72,3 +72,19 @@ export function summary(s: Sermon): string {
   const words = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
   return [words(n('scripture'), 'scripture', 'scriptures'), words(n('point'), 'point', 'points'), n('picture') && words(n('picture'), 'picture', 'pictures')].filter(Boolean).join(' · ');
 }
+
+export interface SermonPart {
+  title: string;
+  blocks: SermonBlock[];
+}
+
+/** The sermon in parts: each point starts one; what comes before the first is the opening */
+export function partsOf(s: Sermon): SermonPart[] {
+  const parts: SermonPart[] = [];
+  for (const b of s.blocks) {
+    if (b.kind === 'point' || !parts.length) parts.push({ title: b.kind === 'point' ? b.text || 'A point' : 'Opening', blocks: [] });
+    parts[parts.length - 1].blocks.push(b);
+  }
+  return parts;
+}
+

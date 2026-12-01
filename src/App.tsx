@@ -24,6 +24,11 @@ import { isNetworkViewer } from "./lib/networkView";
 import { seedSamplesOnce } from "./lib/samples/seed";
 import { startNetworkPublisher } from "./lib/networkPublisher";
 import NotFound from "./pages/NotFound";
+import Sermons from "./pages/Sermons";
+import SermonEditor from "./pages/SermonEditor";
+import Pulpit from "./pages/Pulpit";
+import { ConnectBooth } from "./components/pulpit/ConnectBooth";
+import { loadRole } from "./lib/role";
 import { librarySync } from "./lib/library/librarySync";
 import { desktop, type UpdateState } from "./lib/desktop";
 import { isDisplayWindow } from "./lib/appUrl";
@@ -45,8 +50,8 @@ const App = () => {
     (window as unknown as { __voiceVersesBus?: unknown }).__voiceVersesBus = { recent: recentEvents, modules: listModules };
     librarySync.start();
     startNetworkPublisher();
-    // The first time the app opens: sample services and songs, so it shows what it does
-    void seedSamplesOnce();
+    // The first time the app opens: sample services and songs, so it shows what it does (not on a pulpit computer)
+    if (loadRole() !== 'pulpit') void seedSamplesOnce();
     // Updates (1.19.9): a message once per version and step; Settings → Desktop app → Updates has the rest
     const updates = desktop?.updates;
     if (!updates) return;
@@ -102,11 +107,16 @@ const App = () => {
             <Route path="/settings" element={<Settings />} />
             <Route path="/training" element={<Training />} />
             <Route path="/install" element={<Install />} />
+            <Route path="/sermons" element={<Sermons />} />
+            <Route path="/sermons/:id" element={<SermonEditor />} />
+            <Route path="/pulpit" element={<Pulpit />} />
+            <Route path="/pulpit/:id" element={<Pulpit />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           {!isNetworkViewer && <HelpAssistant />}
           {!isNetworkViewer && !isDisplayWindow() && <GuideHost />}
           {!isNetworkViewer && !isDisplayWindow() && <PracticeBand />}
+          {!isNetworkViewer && !isDisplayWindow() && desktop?.booth && <ConnectBooth />}
         </HashRouter>
       </TooltipProvider>
     </QueryClientProvider>
