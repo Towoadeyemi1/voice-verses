@@ -114,7 +114,7 @@ const until = async (fn, ms = 10000) => {
   await win.waitForTimeout(500);
   await shot(win, 'sermons-4-write', [
     m(win.locator('[data-sermon-title]'), 1, 'tl'),
-    m(win.locator('[data-sermon-date]'), 2, 'bl'),
+    m(win.locator('[data-sermon-date]'), 2, 'tr'),
     m(win.locator('[data-service-choice="Sunday Celebration"]'), 3, 'tr'),
     m(win.locator('[data-outline]'), 4, 'tl'),
     m(win.locator('[data-block="scripture"]').first(), 5, 'tl'),

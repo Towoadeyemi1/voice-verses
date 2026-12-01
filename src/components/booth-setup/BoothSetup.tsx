@@ -74,21 +74,23 @@ export function BoothSetup({ open, onClose, onSettings, onDemo }: { open: boolea
             <DialogTitle asChild>
               <h1>{state.firstRun && !state.finishedAt ? 'Welcome. Here is what Voice Verses found.' : 'Here is what Voice Verses found.'}</h1>
             </DialogTitle>
-            <p>Check each one. Right? Say so. Wrong? Change it.</p>
-            {state.firstRun && !state.finishedAt && (
-              <button
-                type="button"
-                className="bs-role"
-                onClick={() => {
-                  setRole('pulpit');
-                  later();
-                  navigate('/sermons');
-                }}
-                data-setup-pulpit
-              >
-                Preparing and preaching instead? Use this computer for sermons
-              </button>
-            )}
+            <p>
+              Check each one. Right? Say so. Wrong? Change it.
+              {state.firstRun && !state.finishedAt && (
+                <button
+                  type="button"
+                  className="bs-role"
+                  onClick={() => {
+                    setRole('pulpit');
+                    later();
+                    navigate('/sermons');
+                  }}
+                  data-setup-pulpit
+                >
+                  Preparing and preaching instead? Use this computer for sermons
+                </button>
+              )}
+            </p>
           </div>
           <div className="bs-steps" role="img" aria-label={`${done} of ${SETUP_PARTS.length} confirmed`}>
             {SETUP_PARTS.map((p) => (

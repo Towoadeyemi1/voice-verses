@@ -131,6 +131,7 @@ const SermonEditor = () => {
   const [tab, setTab] = useState<'verses' | 'slides' | 'ideas'>('verses');
   const [services, setServices] = useState<{ id: string; name: string; time: string }[] | null>(null);
   const [sendProblem, setSendProblem] = useState('');
+  const [failed, setFailed] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [pictureProblem, setPictureProblem] = useState('');
 
@@ -151,16 +152,24 @@ const SermonEditor = () => {
 
   const send = async (s: Sermon) => {
     const r = await sendToBooth(s);
-    setSendProblem(r.ok ? (r.missing?.length ? `The booth couldn’t find ${r.missing.join(', ')} in its Bible.` : '') : r.message ?? '');
+    if (!r.ok) {
+      // Not again until it changes or the booth connects again: no retrying every two seconds
+      setFailed(true);
+      return setSendProblem(r.message ?? 'The booth didn’t take it.');
+    }
+    setSendProblem(r.missing?.length ? `The booth couldn’t find ${r.missing.join(', ')} in its Bible.` : '');
     const fresh = (await loadSermons()).find((x) => x.id === s.id);
     if (fresh) setSermon((cur) => (cur ? { ...cur, sentAt: fresh.sentAt, sentSig: fresh.sentSig } : cur));
   };
   // Sent two seconds after it settles, while connected
   useEffect(() => {
-    if (!sermon || !saved || !connected || !needsSending(sermon)) return;
+    if (!sermon || !saved || !connected || failed || !needsSending(sermon)) return;
     const t = setTimeout(() => void send(sermon), 2000);
     return () => clearTimeout(t);
-  }, [sermon, saved, connected]);
+  }, [sermon, saved, connected, failed]);
+  useEffect(() => {
+    if (connected) setFailed(false);
+  }, [connected]);
 
   // The booth's services that day
   useEffect(() => {
@@ -175,6 +184,7 @@ const SermonEditor = () => {
   const change = (fn: (s: Sermon) => Sermon) => {
     setSermon((cur) => (cur ? fn(cur) : cur));
     setSaved(false);
+    setFailed(false);
   };
   const setBlock = (bid: string, patch: Partial<SermonBlock>) => change((s) => ({ ...s, blocks: s.blocks.map((b) => (b.id === bid ? ({ ...b, ...patch } as SermonBlock) : b)) }));
   const insert = (block: SermonBlock, after = selected) =>
@@ -405,7 +415,7 @@ const SermonEditor = () => {
           <p className="m-0 mt-2 text-[13.5px] text-muted-foreground flex flex-wrap gap-x-2" data-sermon-foot>
             <span>{saved ? '✓ Saved on this computer' : 'Saving…'}</span>
             <span aria-hidden="true">·</span>
-            <span data-sent>{sentWords(sermon, connected)}</span>
+            <span data-sent>{failed ? 'Not sent to the booth yet' : sentWords(sermon, connected)}</span>
             {sendProblem && <span className="basis-full text-[hsl(38_92%_60%)]">{sendProblem}</span>}
           </p>
         </div>
