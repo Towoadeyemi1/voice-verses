@@ -34,6 +34,7 @@ SECTIONS = [
                     "**Your services.** Tick the services your church holds (Sunday service, Midweek, Friday Night Prayers…). Each one gets a ready-made order of service. Press **Looks right**.",
                     "**Try the demo** plays a two-minute practice sermon, explained step by step. Nothing reaches the room.",
                     "**Finish later** closes it. You can open it again any time from Settings → Booth check → **Set up your booth**.",
+                    "Is this the preacher’s own laptop, for writing and preaching sermons? Choose **Preparing and preaching instead?** under the heading. See [Sermons and the pulpit](#sermons).",
                 ],
             },
             {
@@ -716,7 +717,7 @@ DEVICES = {
                 "Settings → **Other apps and devices**: switch it on. Switch it off and no other app can use Voice Verses (the network screens have their own switch).",
                 "**The address** other apps use, over a secure connection, and **This computer’s fingerprint**: type it in the other app when you pair it, so it only ever talks to this computer. Most apps find Voice Verses on the network by themselves.",
                 "**Control the screens**: on, the device you pair next can show verses, Take, go forward or back, Clear and show the logo. Off, it can only see what’s on and follow what happens.",
-                "**Send in services**: on for an app that plans your services (the CCCG Dashboard, Planning Center, your church’s own app). It can send a whole service for any day: the order, songs with their credits, the scriptures expected and announcements.",
+                "**Send in services**: on for an app that plans your services (the CCCG Dashboard, Planning Center, your church’s own app), and for the preacher’s laptop (see [Sermons and the pulpit](#sermons)). It can send a whole service for any day: the order, songs with their credits, the scriptures expected and announcements.",
                 "**Show a pairing code**.",
             ],
         },
@@ -746,6 +747,110 @@ DEVICES = {
     ],
 }
 _insert_after("propresenter", DEVICES)
+
+SERMONS = {
+    "id": "sermons",
+    "title": "Sermons and the pulpit",
+    "intro": "The preacher can write the sermon in Voice Verses on their own laptop: its points, the words to say, scriptures and pictures. It reaches its service in the booth before Sunday, and as it changes. In the pulpit, **Show** beside a scripture or point puts it on the screens, if the booth allows it. It is the same download, used as **Preparing and preaching**. (An iPad app with the same screens comes later.)",
+    "figures": [
+        {
+            "img": "sermons-1-booth-pair",
+            "caption": "In the booth: let the preacher’s laptop in",
+            "steps": [
+                "In the booth, Settings → **Other apps and devices** (switched on). **Control the screens**: on, so Show in the pulpit can change the screens.",
+                "**Send in services**: on, so the sermon can reach its service.",
+                "**Show a pairing code**, and read it to the preacher. It works once, for five minutes.",
+            ],
+        },
+        {
+            "img": "sermons-2-role",
+            "caption": "On the preacher’s laptop: the first time",
+            "steps": [
+                "On a new computer, Voice Verses opens Set up your booth. Choose **Preparing and preaching instead? Use this computer for sermons**. (Later: Settings → **What this computer is for**.) The laptop then has only **My sermons**, **In the pulpit** and **Settings**.",
+            ],
+        },
+        {
+            "img": "sermons-3-connect",
+            "caption": "Connect to the booth, once",
+            "steps": [
+                "The booth, found on the church Wi-Fi by itself.",
+                "Its fingerprint: check it is the same as on the booth’s screen (Settings → Other apps and devices). Then the laptop only ever talks to that booth.",
+                "Not in the list? Some church Wi-Fi keeps computers from finding each other: **Type its address**, as the booth shows it (like 192.168.1.20:47101).",
+                "The pairing code from the booth.",
+                "This laptop’s name, as the booth will see it (“Put on by Pastor’s laptop”).",
+                "**Connect**. From now on the laptop finds the booth by itself, even when its address changes.",
+            ],
+        },
+        {
+            "img": "sermons-4-write",
+            "caption": "Write the sermon",
+            "steps": [
+                "Its title.",
+                "Its day.",
+                "**For**: the booth’s services that day. Choose one, or both services. Its slides go to each.",
+                "The points, as an outline. Click one to go to it.",
+                "A scripture shows its words as you type the reference, and how many slides it makes (a slide per verse).",
+                "Help beside it. **Verses**: verses that go with the scripture you are on (from OpenBible.info’s cross references, on this computer), each with **Add**. **Slides**: what the booth gets. **Ideas** (help from AI) comes later, and only if your church switches it on.",
+            ],
+        },
+        {
+            "img": "sermons-5-add",
+            "caption": "Add to it",
+            "steps": [
+                "**Add point** (a slide of its words), **Add words to say** (only you and the stage monitor see them), **Add scripture** and **Add picture** (up to 6 MB). Each goes after the one you are on; the arrows move it, the bin removes it.",
+                "It is saved on this computer as you type, and sent to the booth as it changes while connected. Not connected? It goes when the booth is there again. It never says sent unless the booth has it.",
+            ],
+        },
+        {
+            "img": "sermons-6-list",
+            "caption": "My sermons",
+            "steps": [
+                "**New sermon** (for next Sunday; change its day as you write).",
+                "Each sermon: its day, its services, and what it holds.",
+                "Whether the booth has it: **✓ Sent to the booth**, or why not yet.",
+                "**In the pulpit** opens it for preaching.",
+                "Whether this laptop is connected to the booth. Click it to connect.",
+            ],
+        },
+        {
+            "img": "sermons-7-pulpit",
+            "caption": "In the pulpit",
+            "steps": [
+                "The point you are on, large. The arrow keys move between points.",
+                "The words you wrote to say.",
+                "**Show** puts this verse (or point, or picture) on the screens: the sermon’s own slide, in the booth’s look.",
+                "What the screens show now, and that you put it there.",
+                "**Take it off the screens** clears them.",
+                "The next point.",
+            ],
+        },
+        {
+            "img": "sermons-8-booth",
+            "caption": "In the booth: who put it up",
+            "steps": [
+                "The live screen says **Put on by Pastor’s laptop** under Live. The sermon is already in the service, in its part for the Word (The Word, Sermon or Message), with the words on the stage monitor; listening expects its scriptures.",
+                "The devices button: switch off **Let devices control the screens** to pause the pulpit (and every other device) at once.",
+            ],
+        },
+        {
+            "img": "sermons-9-paused",
+            "caption": "When the booth has paused devices",
+            "steps": [
+                "The pulpit says so: **Your taps wait in Next for the booth**.",
+                "**Ask the booth** puts the verse in Next; the booth takes it when ready.",
+                "What you asked for, and that it waits in Next.",
+            ],
+        },
+    ],
+    "points": [
+        "Sermons are kept on the preacher’s laptop and work without the internet. Only the paired booth receives them, over an encrypted connection.",
+        "Change a sermon after it was sent and it is sent again: it replaces its own slides in the service, where the booth has put them, and leaves everything else alone.",
+        "A scripture the booth’s Bible doesn’t know is named under the sermon, so it can be fixed before Sunday.",
+        "Not connected (no Wi-Fi, or the booth’s Voice Verses is closed)? The pulpit says so plainly and Show is off; your notes are all still there.",
+        "Settings → **What this computer is for** switches between **In the booth** and **Preparing and preaching**, shows the booth this laptop is connected to with its fingerprint, and **Forget this booth**.",
+    ],
+}
+_insert_after("devices", SERMONS)
 
 _settings = _sec("settings")["figures"]
 _settings.insert([f["img"] for f in _settings].index("settings-3-listening") + 1, {
@@ -893,6 +998,9 @@ FEATURES = [
     ("ProPresenter found on the network; type the address", "propresenter"),
     ("Other apps and devices: pairing, control, the API for developers", "devices"),
     ("Services sent in by other apps, or imported as a package file", "devices"),
+    ("Preparing and preaching: a laptop for sermons, connected to the booth", "sermons"),
+    ("Writing a sermon: points, words to say, scriptures, pictures; verses that go with it", "sermons"),
+    ("In the pulpit: Show from the pulpit; taps wait in Next while the booth pauses devices", "sermons"),
     ("Features and presets", "settings"),
     ("Microphone, desk channel and sound check", "settings"),
     ("Speech engines: on this computer, browser, OpenAI", "settings"),

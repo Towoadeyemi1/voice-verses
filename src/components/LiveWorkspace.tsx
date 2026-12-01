@@ -166,7 +166,9 @@ export const LiveWorkspace = () => {
   useEffect(() => {
     publish(
       'next.changed',
-      !preview ? { kind: 'none' } : 'verse' in preview ? { kind: 'verse', reference: verseReference(preview.verse) } : { kind: 'slide', title: preview.slide.title },
+      !preview ? { kind: 'none' } : 'verse' in preview
+          ? { kind: 'verse', reference: verseReference(preview.verse) }
+          : { kind: 'slide', title: preview.slide.title, ...(preview.slide.type === 'scripture' && 'verse' in preview.slide && preview.slide.verse ? { reference: verseReference(preview.slide.verse) } : {}) },
       'live',
     );
   }, [preview]);

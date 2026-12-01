@@ -7,6 +7,7 @@ import { Empty, Loading } from '@/components/states';
 import { CONNECT_BOOTH, useBooth } from '@/hooks/use-booth';
 import { desktop } from '@/lib/desktop';
 import { scriptureSlidesFor } from '@/lib/servicePackage';
+import { plainVerseText } from '@/lib/verseText';
 import { loadSermons, partsOf, SERMONS_CHANGED, type Sermon, type SermonBlock } from '@/lib/sermons/sermon';
 import { slideId } from '@/lib/sermons/toService';
 import type { BibleVerse } from '@/types/bible';
@@ -278,7 +279,7 @@ function PulpitScripture({ sermonId, block, ...rest }: { sermonId: string; block
         const ref = `${v.book} ${v.chapter}:${v.verse}`;
         const s: Showable = { key: `${block.id}-${n}`, label: ref, text: v.text, slideId: slideId(sermonId, block.id, n), fallback: { reference: ref } };
         return (
-          <Card key={ref} label={ref} text={v.text}>
+          <Card key={ref} label={ref} text={plainVerseText(v.text)}>
             <ShowButton s={s} {...rest} />
           </Card>
         );

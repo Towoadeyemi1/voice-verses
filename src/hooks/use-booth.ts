@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { desktop, type BoothStatus } from '@/lib/desktop';
+import { plainVerseText } from '@/lib/verseText';
 
 export const CONNECT_BOOTH = 'voice-verses-connect-booth';
 
@@ -41,5 +42,6 @@ export function useBooth(): { status: BoothStatus | null; live: LiveNow | null }
 
 function liveOf(data: unknown): LiveNow {
   const d = (data ?? {}) as { kind?: string; reference?: string; text?: string; slide?: { id?: string; title?: string; content?: string } };
-  return { kind: d.kind ?? 'clear', reference: d.reference, text: d.text ?? d.slide?.content, title: d.slide?.title, slideId: d.slide?.id };
+  const text = d.text ?? d.slide?.content;
+  return { kind: d.kind ?? 'clear', reference: d.reference, text: text ? plainVerseText(text) : undefined, title: d.slide?.title, slideId: d.slide?.id };
 }

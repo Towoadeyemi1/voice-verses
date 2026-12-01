@@ -20,6 +20,9 @@ export function ConnectBooth() {
   const [name, setName] = useState('Pastor’s laptop');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [address, setAddress] = useState('');
+  const [addressProblem, setAddressProblem] = useState<string | null>(null);
+  const [typing, setTyping] = useState(false);
 
   const look = async () => {
     if (!desktop?.booth) return;
@@ -41,6 +44,50 @@ export function ConnectBooth() {
     if (open && !found) void look();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  /** Where the Wi-Fi doesn't let computers find each other: the address the booth shows */
+  const lookAt = async () => {
+    if (!desktop?.booth) return;
+    setAddressProblem(null);
+    setLooking(true);
+    try {
+      const b = await desktop.booth.lookAt(address);
+      const list = [b, ...(found ?? []).filter((x) => x.fingerprint !== b.fingerprint)];
+      setFound(list);
+      setPick(0);
+      setTyping(false);
+    } catch (e) {
+      setAddressProblem((e as Error).message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''));
+    } finally {
+      setLooking(false);
+    }
+  };
+  const typeAddress = (
+    <div className="grid gap-1.5" data-connect-address>
+      <label className="grid gap-1 text-[13px] font-semibold text-muted-foreground">
+        The booth’s address (in the booth: Settings → Other apps and devices)
+        <span className="flex gap-2">
+          <input
+            className="h-10 min-w-0 flex-1 rounded-xl bg-muted px-3 text-[15px] text-foreground"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && address.trim() && void lookAt()}
+            placeholder="192.168.1.20:47101"
+            aria-invalid={!!addressProblem}
+            data-connect-address-input
+          />
+          <Button variant="secondary" disabled={!address.trim() || looking} onClick={() => void lookAt()} data-connect-address-go>
+            Look there
+          </Button>
+        </span>
+      </label>
+      {addressProblem && (
+        <p className="m-0 text-[13.5px] text-[#ff8a84]" role="alert" data-field-problem>
+          {addressProblem}
+        </p>
+      )}
+    </div>
+  );
 
   const booth = found?.[pick];
   const connect = async () => {
@@ -74,6 +121,8 @@ export function ConnectBooth() {
             <Button variant="secondary" className="justify-self-start" onClick={() => void look()}>
               <RefreshCw className="w-4 h-4" /> Look again
             </Button>
+            <span className="text-sm text-muted-foreground">Some church Wi-Fi keeps computers from finding each other. Then type the booth’s address:</span>
+            {typeAddress}
           </div>
         ) : (
           <div className="grid gap-3">
@@ -91,6 +140,13 @@ export function ConnectBooth() {
                 </label>
               ))}
             </div>
+            {typing ? (
+              typeAddress
+            ) : (
+              <button type="button" className="justify-self-start min-h-[36px] text-[13.5px] font-semibold text-primary underline underline-offset-4" onClick={() => setTyping(true)} data-connect-type>
+                Not in the list? Type its address
+              </button>
+            )}
             <label className="grid gap-1 text-[13px] font-semibold text-muted-foreground">
               The pairing code shown in the booth
               <input className="h-12 rounded-xl bg-muted px-4 text-[22px] font-bold tracking-[0.3em] text-foreground" inputMode="numeric" maxLength={7} value={code} onChange={(e) => setCode(e.target.value)} placeholder="000000" data-connect-code aria-invalid={!!problem} aria-describedby={problem ? 'connect-problem' : undefined} />

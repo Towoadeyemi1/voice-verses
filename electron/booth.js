@@ -110,6 +110,24 @@ export async function find(ms = 2500) {
   return found;
 }
 
+/**
+ * A booth at an address typed in (where the church Wi-Fi doesn't let computers find each other):
+ * "192.168.1.20", "192.168.1.20:47101" or the address the booth's Settings shows. Its certificate is
+ * read first, then it is asked, over that certificate only, whether it is Voice Verses.
+ */
+export async function lookAt(address) {
+  const text = String(address ?? '').trim();
+  const m = /^(?:https?:\/\/)?(\[[0-9a-f:.]+\]|[\w.-]+)(?::(\d{1,5}))?(?:\/.*)?$/i.exec(text);
+  if (!m) throw new Error('Type the address shown in the booth, like 192.168.1.20:47101.');
+  const host = m[1].replace(/^\[|\]$/g, '');
+  const port = Number(m[2] ?? 47101);
+  const cert = await peek(host, port);
+  if (!cert) throw new Error(`Nothing answered at ${host}:${port}. Check the address in the booth, and that this computer is on the same network.`);
+  const about = await call({ host, port, ca: cert.ca, fingerprint: cert.fingerprint }, '').catch(() => null);
+  if (about?.json?.name !== 'Voice Verses') throw new Error(`${host}:${port} isn’t Voice Verses. Check the address in the booth.`);
+  return { label: `Voice Verses at ${host}`, host, port, fingerprint: cert.fingerprint, short: short(cert.fingerprint) };
+}
+
 /** A request to a computer whose certificate is pinned (nothing reaches any other) */
 function call({ host, port, ca, fingerprint, key }, path, { method = 'GET', body, stream = false } = {}) {
   return new Promise((resolve, reject) => {

@@ -11,6 +11,7 @@ import { BibleParser } from '@/lib/bibleParser';
 import { desktop } from '@/lib/desktop';
 import { crossReferences, loadCrossReferences } from '@/lib/crossReferences';
 import { scriptureSlidesFor } from '@/lib/servicePackage';
+import { plainVerseText } from '@/lib/verseText';
 import { deleteSermon, loadSermons, newBlockId, saveSermon, type Sermon, type SermonBlock } from '@/lib/sermons/sermon';
 import { boothServices, needsSending, sendToBooth, sentWords } from '@/lib/sermons/send';
 import { packageOf } from '@/lib/sermons/toService';
@@ -65,7 +66,7 @@ function ScripturePreview({ reference }: { reference: string }) {
         {verses.length === 1 ? refOf(verses[0]) : `${refOf(verses[0])}–${verses[verses.length - 1].verse}`} · {BibleParser.getVersionLabel()} · {verses.length} slide{verses.length === 1 ? '' : 's'}
       </span>
       <p className="m-0 text-[15px] leading-relaxed">
-        {verses.slice(0, 3).map((v) => v.text).join(' ')}
+        {verses.slice(0, 3).map((v) => plainVerseText(v.text)).join(' ')}
         {verses.length > 3 ? ' …' : ''}
       </p>
     </div>
@@ -85,7 +86,7 @@ function GoesWith({ reference, onAdd }: { reference: string; onAdd: (reference: 
       const out: { ref: string; text: string }[] = [];
       for (const r of refs) {
         const v = await BibleParser.getVerse(r.book, r.chapter, r.verse).catch(() => null);
-        if (v) out.push({ ref: refOf(r), text: v.text });
+        if (v) out.push({ ref: refOf(r), text: plainVerseText(v.text) });
       }
       if (live) setList(out);
     });

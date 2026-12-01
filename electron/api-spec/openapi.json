@@ -347,7 +347,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/Reference"
+        "$ref": "#/components/schemas/ShowWhat"
        }
       }
      }
@@ -423,6 +423,16 @@
         }
        }
       }
+     },
+     "423": {
+      "description": "The booth has paused control from devices.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
      }
     }
    }
@@ -430,7 +440,7 @@
   "/live/next": {
    "post": {
     "summary": "Put a verse in Next",
-    "description": "It waits for the operator (or /live/take).",
+    "description": "It waits for the operator (or /live/take). Still allowed while the booth has paused devices: it doesn’t change the screens.",
     "tags": [
      "Live"
     ],
@@ -446,7 +456,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/Reference"
+        "$ref": "#/components/schemas/ShowWhat"
        }
       }
      }
@@ -1465,6 +1475,110 @@
      }
     }
    }
+  },
+  "/sermons": {
+   "post": {
+    "summary": "Send in a sermon",
+    "tags": [
+     "Services"
+    ],
+    "security": [
+     {
+      "key": [
+       "write"
+      ]
+     }
+    ],
+    "description": "Puts a sermon's points, scriptures and pictures in the sermon part of the services it is for (a part named like The Word, Sermon or Message; else a new part “The Word”), with its notes on the stage monitor. Sent again with the same id, it replaces what it put there before, where it is now, and nothing else. Up to 16 MB.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SermonPackage"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "In these services.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "services": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "The services' names"
+          },
+          "missing": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "References the Bible here doesn't know"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Not a sermon Voice Verses can read; the message says what is wrong.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not paired.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "This device isn't allowed to send in services.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "The booth has none of these services.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "Voice Verses didn't answer.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -1982,6 +2096,155 @@
        "type": "string"
       },
       "description": "What couldn't be used, in plain words (a song without words, a reference not found)"
+     }
+    }
+   },
+   "ShowWhat": {
+    "description": "What to show or put in Next: a verse by its reference, a slide of words, or a service's slide by its id (1.19.30).",
+    "oneOf": [
+     {
+      "$ref": "#/components/schemas/Reference"
+     },
+     {
+      "type": "object",
+      "required": [
+       "text"
+      ],
+      "properties": {
+       "text": {
+        "type": "string",
+        "description": "The words on the slide."
+       },
+       "title": {
+        "type": "string"
+       }
+      }
+     },
+     {
+      "type": "object",
+      "required": [
+       "slideId"
+      ],
+      "properties": {
+       "slideId": {
+        "type": "string",
+        "description": "A slide of a service, e.g. a sermon's: sermon-<sermon id>-<item id>-<n>."
+       }
+      }
+     }
+    ]
+   },
+   "SermonPackage": {
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "date",
+     "services",
+     "items"
+    ],
+    "description": "A sermon from a preaching computer (1.19.30). Each item becomes an item in the sermon part of each service; sent again with the same id, it replaces what it put there before.",
+    "properties": {
+     "id": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "date": {
+      "type": "string",
+      "description": "YYYY-MM-DD"
+     },
+     "services": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+       "type": "string"
+      },
+      "description": "Service ids from GET /services?date="
+     },
+     "items": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+       "oneOf": [
+        {
+         "type": "object",
+         "required": [
+          "id",
+          "kind",
+          "text"
+         ],
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "kind": {
+           "const": "point"
+          },
+          "text": {
+           "type": "string",
+           "maxLength": 400
+          },
+          "notes": {
+           "type": "string"
+          }
+         }
+        },
+        {
+         "type": "object",
+         "required": [
+          "id",
+          "kind",
+          "reference"
+         ],
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "kind": {
+           "const": "scripture"
+          },
+          "reference": {
+           "type": "string",
+           "maxLength": 80
+          },
+          "notes": {
+           "type": "string"
+          }
+         }
+        },
+        {
+         "type": "object",
+         "required": [
+          "id",
+          "kind",
+          "name",
+          "dataUrl"
+         ],
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "kind": {
+           "const": "picture"
+          },
+          "name": {
+           "type": "string"
+          },
+          "dataUrl": {
+           "type": "string",
+           "description": "data:image/png|jpeg|gif|webp;base64,…, up to 6 MB"
+          },
+          "notes": {
+           "type": "string"
+          }
+         }
+        }
+       ]
+      }
      }
     }
    }

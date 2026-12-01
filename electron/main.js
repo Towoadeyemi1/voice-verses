@@ -147,6 +147,7 @@ handle('pco:download', (address, key, event) =>
 
 // The pulpit's connection to the booth (1.19.30)
 handle('booth:find', () => booth.find());
+handle('booth:lookAt', (address) => booth.lookAt(String(address ?? '')));
 handle('booth:pair', (options) => booth.pair(options ?? {}));
 handle('booth:status', () => booth.status());
 handle('booth:request', (path, options) => booth.request(String(path), options ?? {}));

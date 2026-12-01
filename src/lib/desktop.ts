@@ -228,6 +228,8 @@ export interface DesktopBridge {
   /** The pulpit's connection to the booth (1.19.30; missing before) */
   booth?: {
     find(): Promise<FoundBooth[]>;
+    /** A booth at an address typed in (where the Wi-Fi doesn't let computers find each other) */
+    lookAt(address: string): Promise<FoundBooth>;
     pair(options: { host: string; port: number; fingerprint: string; code: string; device: string }): Promise<BoothStatus>;
     status(): Promise<BoothStatus>;
     request(path: string, options?: { method?: string; body?: unknown }): Promise<{ status: number; json: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any

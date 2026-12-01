@@ -63,9 +63,17 @@ function announce(message: SyncMessage) {
     const translation = BibleParser.getVersionLabel();
     publish('live.changed', { kind: 'verse', reference: `${v.book} ${v.chapter}:${v.verse}`, translation, text: v.text, verse: { book: v.book, chapter: v.chapter, verse: v.verse, text: v.text } }, 'live');
   } else if (message.type === 'SLIDE_UPDATE') {
-    const sl = d.slide as (Slide & { content?: string; songTitle?: string; sectionLabel?: string; title?: string }) | null | undefined;
+    const sl = d.slide as (Slide & { content?: string; songTitle?: string; sectionLabel?: string; title?: string; verse?: { book: string; chapter: number; verse: number; text: string } }) | null | undefined;
+    // A scripture slide from a service says which verse it is, and its words (1.19.30)
+    const v = sl?.type === 'scripture' && sl.verse ? sl.verse : null;
+    const content = typeof sl?.content === 'string' ? sl.content : v?.text;
     const live: EventMap['live.changed'] = sl
-      ? { kind: 'slide', text: typeof sl.content === 'string' ? sl.content : undefined, slide: { id: sl.id, type: sl.type, title: sl.title, songTitle: sl.songTitle, sectionLabel: sl.sectionLabel, content: typeof sl.content === 'string' ? sl.content : undefined } }
+      ? {
+          kind: 'slide',
+          text: content,
+          ...(v ? { reference: `${v.book} ${v.chapter}:${v.verse}`, translation: BibleParser.getVersionLabel(), verse: { book: v.book, chapter: v.chapter, verse: v.verse, text: v.text } } : {}),
+          slide: { id: sl.id, type: sl.type, title: sl.title, songTitle: sl.songTitle, sectionLabel: sl.sectionLabel, content },
+        }
       : { kind: 'clear' };
     publish('live.changed', live, 'live');
   } else if (message.type === 'LOGO') publish('live.changed', { kind: 'logo' }, 'live');

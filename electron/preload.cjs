@@ -45,6 +45,7 @@ contextBridge.exposeInMainWorld('voiceVerses', {
   // The pulpit's connection to the booth (1.19.30)
   booth: {
     find: () => invoke('booth:find'),
+    lookAt: (address) => invoke('booth:lookAt', address),
     pair: (options) => invoke('booth:pair', options),
     status: () => invoke('booth:status'),
     request: (path, options) => invoke('booth:request', path, options),

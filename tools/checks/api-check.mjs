@@ -150,10 +150,21 @@ await api.setPaused(true);
 const whilePaused = await call('/live/show', { method: 'POST', key: controlKey, body: { reference: 'John 3:17' } });
 check('paused by the booth: control is refused, in words', whilePaused.status === 423 && /paused control from other devices/.test(whilePaused.json.error.message));
 check('…but the device can still see what’s on', (await call('/me', { key: controlKey })).status === 200);
+check('…and is told the booth has paused devices', (await call('/me', { key: controlKey })).json?.paused === true);
+const nextWhilePaused = await call('/live/next', { method: 'POST', key: controlKey, body: { reference: 'John 3:17' } });
+check('…and can still put something in Next for the booth (1.19.30)', nextWhilePaused.status === 200 && commands.at(-1).command === 'live.next');
+check('…but not clear the screens', (await call('/live/clear', { method: 'POST', key: controlKey })).status === 423);
 await api.setPaused(false);
 check('allowed again: control works', (await call('/live/show', { method: 'POST', key: controlKey, body: { reference: 'John 3:17' } })).status === 200);
 o = await api.overview();
 check('…and the booth’s pause is in what devices did', o.activity.some((a) => a.action === 'Paused' && a.device === null) && o.paused === false);
+// Shown by its words or a sermon's slide (1.19.30)
+const byText = await call('/live/show', { method: 'POST', key: controlKey, body: { text: 'Hope holds us', title: 'Hope holds us' } });
+check('show by words: a slide of them', byText.status === 200 && commands.at(-1).body.text === 'Hope holds us');
+check('…remembered by its title', (await api.overview()).activity[0]?.detail === 'Hope holds us');
+const bySlide = await call('/live/show', { method: 'POST', key: controlKey, body: { slideId: 'sermon-s1-b1-0' } });
+check('show a sermon slide by its id', bySlide.status === 200 && commands.at(-1).body.slideId === 'sermon-s1-b1-0');
+check('show with a reference that isn’t text: 400', (await call('/live/show', { method: 'POST', key: controlKey, body: { reference: 3 } })).status === 400);
 answerWith = () => ({ ok: false, status: 409, message: 'Nothing is waiting in Next.' });
 const take = await call('/live/take', { method: 'POST', key: controlKey });
 check('a refusal comes back in plain words', take.status === 409 && take.json.error.message === 'Nothing is waiting in Next.');
@@ -173,6 +184,17 @@ check('a device with write sends a package (larger than 64 KB is fine)', sent.st
 answerWith = () => ({ ok: false, status: 400, message: 'This isn’t a service package Voice Verses can read (service.date: Required).' });
 const bad = await call('/packages', { method: 'POST', key: writeKey, body: { package: '1.0' } });
 check('a broken package comes back with what is wrong', bad.status === 400 && /service\.date/.test(bad.json.error.message));
+
+// Sermons from the pulpit (1.19.30)
+check('a device without write can’t send a sermon', (await call('/sermons', { method: 'POST', key: controlKey, body: { id: 's1' } })).status === 403);
+answerWith = (msg) => (msg.command === 'services.sermon' ? { ok: true, result: { services: ['Sunday Celebration'], missing: [] } } : { ok: true });
+const sermon = await call('/sermons', { method: 'POST', key: writeKey, body: { id: 's1', title: 'Hope that holds', date: '2026-12-06', services: ['svc1'], items: [{ id: 'b1', kind: 'picture', name: 'Anchor', dataUrl: `data:image/png;base64,${'A'.repeat(300_000)}` }] } });
+check('a sermon goes to its services (pictures make it larger than 64 KB)', sermon.status === 200 && sermon.json.services[0] === 'Sunday Celebration' && commands.at(-1).command === 'services.sermon' && commands.at(-1).body.sermon.title === 'Hope that holds' && commands.at(-1).body.app === 'CCCG Dashboard', JSON.stringify(sermon.json));
+check('…and is in what devices did', (await api.overview()).activity[0]?.action === 'Sent in' && /Hope that holds/.test((await api.overview()).activity[0].detail));
+answerWith = () => ({ ok: false, status: 404, message: 'The booth has no service with that id.' });
+const lost = await call('/sermons', { method: 'POST', key: writeKey, body: { id: 's1', services: ['gone'] } });
+check('a sermon for a service the booth hasn’t got: 404 in words', lost.status === 404 && /no service/.test(lost.json.error.message));
+check('GET /sermons: 405', (await call('/sermons', { key: writeKey })).status === 405);
 answerWith = () => ({ ok: true, result: { package: '1.0', service: { name: 'Sunday', date: '2026-11-22' }, order: [] } });
 const out = await call('/services/s9/package', { key: readKey });
 check('a service as a package', out.status === 200 && out.json.package === '1.0' && commands.at(-1).command === 'services.package' && commands.at(-1).body.id === 's9');

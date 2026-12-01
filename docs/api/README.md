@@ -82,6 +82,11 @@ POST /api/v1/live/clear                                    → the words come of
 POST /api/v1/live/logo                                     → the logo
 ```
 
+Show and next take one of:
+- `{ "reference": "John 3:16" }`: a verse;
+- `{ "text": "Hope is not a feeling. It is held.", "title": "Point 1" }`: a slide of those words (1.19.30);
+- `{ "slideId": "sermon-…" }`: a slide of a service by its id, such as a sermon's slide (1.19.30). `404` if no service has it.
+
 Each returns `{ "ok": true, "live": { "kind": "verse", "reference": "John 3:16" } }`, or an error with a message you can show as it is:
 
 ```json
@@ -92,7 +97,7 @@ Each returns `{ "ok": true, "live": { "kind": "verse", "reference": "John 3:16" 
 | --- | --- |
 | 401 | Not paired: no key, or the key was removed (`not_paired`); or the key stopped working (`key_stopped`): it went unused longer than the church allows (Settings: 1, 3 or 6 months, or never), or it was paired before the secure connection. Pair again. |
 | 403 | The key isn't allowed to do this (`not_allowed`), or the request came over plain http (`use_https`). |
-| 423 | The booth has paused control from devices (`paused`). Reading still works; try again when it is allowed again. |
+| 423 | The booth has paused control from devices (`paused`). Reading still works, and so does `POST /live/next` (it doesn't change the screens); `GET /me` says `"paused": true`. Try again when it is allowed again. |
 | 404 | The reference doesn't exist. |
 | 409 | Not possible now: the live screen isn't open, nothing is in Next, or the operator is practising (Training). |
 | 504 | Voice Verses didn't answer. |
@@ -172,6 +177,27 @@ Authorization: Bearer vv1_…   (paired with Send in services)
 A *service package* holds everything one service needs: the order, songs with their words and credits, the scriptures expected, announcements, pictures and notes. It becomes a service on its day. Sending the same `id` again updates that service. The format, what Voice Verses does with each part, and what comes back are in [service-package.md](service-package.md), with an [example](examples/sunday-package.json).
 
 `GET /api/v1/services/{id}/package` gives any service back as a package.
+
+### Sending a sermon in (1.19.30)
+
+```http
+POST /api/v1/sermons
+Authorization: Bearer vv1_…   (paired with Send in services)
+
+{
+  "id": "sermon-abc",
+  "title": "Hope that holds",
+  "date": "2026-12-06",
+  "services": ["<a service id from GET /services?date=2026-12-06>"],
+  "items": [
+    { "id": "p1", "kind": "point", "text": "Hope holds us", "notes": "An anchor does not stop the wind." },
+    { "id": "r1", "kind": "scripture", "reference": "Hebrews 6:19" },
+    { "id": "i1", "kind": "picture", "name": "Anchor", "dataUrl": "data:image/jpeg;base64,…" }
+  ]
+}
+```
+
+This is how Voice Verses' own **Preparing and preaching** role sends a sermon. Each item becomes an item in the sermon part of each service named (a part called The Word, Sermon, Message, Preaching, Teaching or Bible study; else a new part "The Word"): a point is a slide of its words, a scripture a slide per verse (listening then expects it), a picture a picture slide, and `notes` go on the stage monitor. Sending the same `id` again replaces what it put there before, where the booth has moved it to, and nothing else. Up to 16 MB, 200 items and 10 services; pictures as `data:image/png|jpeg|gif|webp`. It answers `{ "services": ["Sunday Celebration"], "missing": [] }`, with `missing` naming references the booth's Bible doesn't know. Each slide's id is `sermon-<id>-<item id>-<n>` (n counts from 0 within an item), so `POST /live/show { "slideId": … }` shows exactly that slide.
 
 ## How it is built
 
