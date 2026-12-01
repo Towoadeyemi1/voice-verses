@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { DevicesControl } from './live/DevicesControl';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ChevronDown, PanelLeft, Search, Settings } from 'lucide-react';
@@ -1866,6 +1867,7 @@ export const LiveWorkspace = () => {
         />
 
         <div className="flex items-center justify-end gap-1.5">
+          <DevicesControl />
           {features.boothCheck && <BoothCheckLight service={service} serviceIsToday={!!service && todays.some((s) => s.id === service.id)} onFix={fixBooth} />}
           <button type="button" onClick={() => setShowPalette(true)} data-guide="search" className="w-10 h-10 rounded-xl grid place-items-center text-muted-foreground hover:bg-muted hover:text-foreground" title="Find a verse, song or action (⌘K)" aria-label="Search">
             <Search className="w-5 h-5" />

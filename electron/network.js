@@ -11,8 +11,15 @@
 // The same server carries the local API under /api (electron/api.js) when Settings → Other
 // apps and devices is on (1.19.5). It runs while either is on; each part answers only while
 // its own switch is on, so the screens stay read-only and separate from the API.
+//
+// Device control (1.19.29): the API's keys work only over the encrypted connection, a second server
+// on the next port (47101 by default) with this computer's own certificate (electron/tlsCert.js).
+// Bonjour points devices to it, with its fingerprint. The network screens stay on plain http: they
+// only show, and carry no keys.
 import http from 'http';
+import https from 'https';
 import * as api from './api.js';
+import { loadOrMakeCertificate } from './tlsCert.js';
 import * as mdns from './mdns.js';
 import os from 'os';
 import { createReadStream } from 'fs';
@@ -41,6 +48,9 @@ const TYPES = {
 };
 
 let server = null;
+/** The encrypted server for the API (port + 1) */
+let secureServer = null;
+let certificate = null;
 let port = DEFAULT_PORT;
 let screensOn = false;
 let apiOn = false;
@@ -68,8 +78,16 @@ export function status() {
 
 /** The local API's address on each network this computer is on. */
 export function apiStatus() {
-  const listening = Boolean(server?.listening);
-  return { enabled: apiOn, running: listening && apiOn, port, urls: listening && apiOn ? addresses().map((ip) => `http://${ip}:${port}/api/v1`) : [] };
+  const listening = Boolean(secureServer?.listening);
+  const securePort = port + 1;
+  return {
+    enabled: apiOn,
+    running: listening && apiOn,
+    port: securePort,
+    urls: listening && apiOn ? addresses().map((ip) => `https://${ip}:${securePort}/api/v1`) : [],
+    fingerprint: certificate?.fingerprint ?? null,
+    short: certificate?.short ?? null,
+  };
 }
 
 function send(res, code, body, type = 'text/plain; charset=utf-8') {
@@ -180,7 +198,39 @@ async function apply(nextPort) {
     });
     server = starting;
   }
-  if (apiOn && server) mdns.advertise({ port, version: app.getVersion() });
+  // The encrypted connection, while the API is on
+  if (secureServer && (!apiOn || secureServer.port !== port + 1)) {
+    const closing = secureServer;
+    secureServer = null;
+    api.setSecure(null);
+    await new Promise((resolve) => {
+      closing.close(resolve);
+      closing.closeAllConnections?.();
+    });
+  }
+  if (apiOn && !secureServer) {
+    certificate = certificate ?? (await loadOrMakeCertificate(app.getPath('userData')));
+    const starting = https.createServer({ key: certificate.key, cert: certificate.cert }, (req, res) => {
+      const { pathname } = new URL(req.url ?? '/', 'https://localhost');
+      if (pathname === '/api' || pathname.startsWith('/api/')) return void api.handle(req, res, pathname);
+      send(res, 404, 'Not found');
+    });
+    starting.on('upgrade', (req, socket) => {
+      socket.on('error', () => {});
+      api.upgrade(req, socket).then((ours) => ours || socket.destroy(), () => socket.destroy());
+    });
+    starting.on('tlsClientError', () => {});
+    await new Promise((resolve, reject) => {
+      starting.once('error', reject);
+      starting.listen(port + 1, '0.0.0.0', resolve);
+    }).catch((error) => {
+      throw new Error(error?.code === 'EADDRINUSE' ? `Port ${port + 1} is already in use. Choose another port.` : String(error?.message ?? error));
+    });
+    starting.port = port + 1;
+    secureServer = starting;
+    api.setSecure({ port: port + 1, fingerprint: certificate.fingerprint, short: certificate.short });
+  }
+  if (apiOn && secureServer) mdns.advertise({ port: port + 1, version: app.getVersion(), fingerprint: certificate.fingerprint });
   else mdns.stop();
 }
 

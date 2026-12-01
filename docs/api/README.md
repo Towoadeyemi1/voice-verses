@@ -10,10 +10,22 @@ The API runs inside the Voice Verses desktop app, on the church network. It work
 
 ## Finding Voice Verses
 
-- **Bonjour (mDNS):** Voice Verses announces `_voiceverses._tcp`. The TXT record has `api=1`, `path=/api/v1` and `version`.
-- **By address:** Settings → Other apps and devices shows it, for example `http://192.168.1.20:47100/api/v1`. The port is the same as the network screens' port (47100 unless the church changed it).
+- **Bonjour (mDNS):** Voice Verses announces `_voiceverses._tcp` on its secure port. The TXT record has `api=1`, `path=/api/v1`, `version`, `tls=1` and `fp`, the certificate's SHA-256 fingerprint (`AB:CD:…`).
+- **By address:** Settings → Other apps and devices shows it, for example `https://192.168.1.20:47101/api/v1`, and **This computer's fingerprint**, the first 12 characters of the same fingerprint (`4F2A 91C3 7B0E`). The secure port is the network screens' port plus one (47101 unless the church changed it).
 
-`GET /api/v1` needs no key and returns `{ "name": "Voice Verses", "version": "…", "api": "1", "pairing": true|false }`. `pairing` is true while a pairing code is showing.
+## The secure connection (Voice Verses 1.19.29 and later)
+
+Everything with a key, and pairing itself, goes over **https** on the secure port, so nobody on the same Wi-Fi can copy a key. Voice Verses makes its own certificate on the computer (self-signed, P-256), so a certificate authority won't vouch for it. Your app trusts it by its fingerprint instead:
+
+1. Ask the person to type the fingerprint shown in Settings (or take `fp` from Bonjour, and show it to them to compare).
+2. Before sending anything, open a TLS connection, read the certificate, and check that its SHA-256 fingerprint starts with what was typed (ignore spaces, colons and case). If it doesn't, stop: it isn't their Voice Verses.
+3. From then on, trust only that exact certificate (pin it). Check its name against the fingerprint, not the address, since the certificate names "Voice Verses".
+
+`tools/companion-module/src/client.js` does exactly this in Node (`trusted()`).
+
+The plain http port (the network screens) still answers `GET /api/v1` with where the secure connection is, and refuses pairing and keys with `403 use_https`.
+
+`GET /api/v1` needs no key and returns `{ "name": "Voice Verses", "version": "…", "api": "1", "pairing": true|false, "secure": { "port": 47101, "fingerprint": "AB:CD:…" } }`. `pairing` is true while a pairing code is showing.
 
 ## Pairing
 
@@ -56,6 +68,8 @@ What a key may do (its scopes):
 
 The operator can remove a device at any time. Its key stops working at once, and its event streams and webhooks stop.
 
+The booth also sees what each device did (Take, Next: John 3:16, Logo…), kept for 7 days on that computer; the live screen says which device put up what is on the screens, and one switch there pauses control from every device.
+
 ## Controlling the screens
 
 ```http
@@ -76,8 +90,9 @@ Each returns `{ "ok": true, "live": { "kind": "verse", "reference": "John 3:16" 
 
 | Status | Meaning |
 | --- | --- |
-| 401 | Not paired: no key, or the key was removed. |
-| 403 | The key isn't allowed to do this. |
+| 401 | Not paired: no key, or the key was removed (`not_paired`); or the key stopped working (`key_stopped`): it went unused longer than the church allows (Settings: 1, 3 or 6 months, or never), or it was paired before the secure connection. Pair again. |
+| 403 | The key isn't allowed to do this (`not_allowed`), or the request came over plain http (`use_https`). |
+| 423 | The booth has paused control from devices (`paused`). Reading still works; try again when it is allowed again. |
 | 404 | The reference doesn't exist. |
 | 409 | Not possible now: the live screen isn't open, nothing is in Next, or the operator is practising (Training). |
 | 504 | Voice Verses didn't answer. |

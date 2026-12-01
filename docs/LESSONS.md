@@ -193,6 +193,8 @@ Check this list before debugging. Add every new mistake that cost time.
 - **A connector's documentation that won't load (1.19.27).** Planning Center's developer site is a JavaScript app, so fetching its pages returned an empty shell. Its API describes itself instead: `https://api.planningcenteronline.com/<app>/v2/documentation` (every resource, attribute, filter and include) and `/<app>/v2/open_api/<version>` (OpenAPI). Read those rather than guessing fields from memory.
 - **Keys in the end-to-end tests on Linux.** `safeStorage` has no key store on a Linux test machine, so saving a key failed ("Secure storage is not available"). The tests set `VV_TEST_PLAIN_KEYS=1` (in `tools/e2e/lib.cjs`), which makes `electron/secrets.js` lock keys with an in-memory key on Linux only; Macs and Windows always use their own key store.
 
+- **Checking a certificate by its fingerprint, in Node (1.19.29).** With `rejectUnauthorized: false`, Node never calls `checkServerIdentity` for a self-signed certificate, and an https request's body can leave before a `secureConnect` listener runs: a pairing code or key could reach the wrong computer. Check the fingerprint on a bare TLS connection first, sending nothing, then make the request with that certificate as the only `ca` and `rejectUnauthorized: true` (`tools/companion-module/src/client.js` `trusted()`). The check proves it: a server with another certificate receives nothing.
+
 ## Hardware
 
 - **"No signal" on the ProPresenter computer:** it has no microphone; its only inputs are a DeckLink's virtual audio devices, silent without SDI-embedded sound. "Default input" hid which device it was. Name the device behind Default, and say plainly when an input belongs to a video card (`isVideoCardInput`).

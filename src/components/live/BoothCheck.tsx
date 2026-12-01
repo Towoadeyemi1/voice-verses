@@ -59,7 +59,7 @@ export function BoothCheckLight({ service, serviceIsToday, onFix }: { service?: 
       <PopoverTrigger asChild>
         <button
           type="button"
-          className={`h-9 px-3 rounded-full flex items-center gap-1.5 text-[13px] font-semibold border transition-colors ${
+          className={`h-9 px-3 rounded-full flex items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap border transition-colors ${
             todo.length ? 'border-amber-500/50 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20' : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground'
           }`}
           title="Booth check: is everything ready for the service?"

@@ -17,6 +17,7 @@ import type { Service } from '@/types/service';
 import { toast } from 'sonner';
 import { CommandError } from '@/core/commands';
 import { PackageError, packageFromService, receivePackage } from '@/lib/servicePackage';
+import { noteRemote } from '@/lib/remoteControl';
 
 const SETTINGS_KEY = 'voice-verses-api';
 
@@ -103,8 +104,10 @@ export function startLocalApiModule(): void {
     return packageFromService(service);
   });
 
-  api.onCommand(async ({ id, command, body }) => {
+  api.onCommand(async ({ id, command, body, by }) => {
     const result = await ask(command, body ?? {});
+    // Which device did it: said on the live screen until something else goes up (1.19.29)
+    if (by && result.ok) noteRemote(by, command, body ?? {});
     void api.reply(id, result);
   });
 

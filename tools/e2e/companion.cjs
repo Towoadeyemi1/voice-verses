@@ -69,14 +69,19 @@ require(path.join(ROOT, 'tools/companion-module/src/main.js'));
   await win.locator('[data-api-pair-start]').click();
   await win.waitForTimeout(600);
   const code = (await win.locator('[data-api-code] .code').innerText()).replace(/\D/g, '');
+  const fingerprint = (await win.locator('[data-api-fingerprint]').innerText()).trim();
   await win.keyboard.press('Escape');
   await win.waitForTimeout(600);
 
   // Companion: the code typed once, then saved
   const deck = new Instance();
   const fields = deck.getConfigFields().map((f) => f.id);
-  check('its settings ask for the computer, the port and the pairing code', ['host', 'port', 'code', 'name', 'key'].every((f) => fields.includes(f)), fields.join(','));
-  await deck.init({ host: '127.0.0.1', port: PORT, code, name: 'Stream Deck in the booth', key: '' });
+  check('its settings ask for the computer, the port, the fingerprint and the pairing code', ['host', 'port', 'fingerprint', 'code', 'name', 'key'].every((f) => fields.includes(f)), fields.join(','));
+  // A wrong fingerprint: it won't talk to that computer
+  const wrongDeck = new Instance();
+  await wrongDeck.init({ host: '127.0.0.1', port: PORT + 1, fingerprint: '0000 0000 0000', code, name: 'Impostor', key: '' });
+  check('with a wrong fingerprint it refuses to talk to that computer, and says why', wrongDeck.status === 'bad_config' && /fingerprint doesn’t match/.test(wrongDeck.why ?? ''), `${wrongDeck.status} ${wrongDeck.why}`);
+  await deck.init({ host: '127.0.0.1', port: PORT + 1, fingerprint, code, name: 'Stream Deck in the booth', key: '' });
   check('it pairs with the code and keeps its key (the code is cleared)', /^vv1_/.test(deck.saved?.key ?? '') && deck.saved.code === '', JSON.stringify(deck.saved).slice(0, 80));
   check('…and connects', await until(() => deck.status === 'ok'), `${deck.status} ${deck.why}`);
   await win.locator('[data-guide="settings"]').click();

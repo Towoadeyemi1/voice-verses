@@ -16,10 +16,13 @@ It uses the app's connection for other apps and devices (Settings → Other apps
 2. **In Voice Verses,** open Settings → **Other apps and devices**, switch it on, switch on **Control the screens**, and choose **Show a pairing code**. The six digits work once, for five minutes.
 3. **In Companion,** open **Connections**, add **Voice Verses**, and fill in:
    - **The Voice Verses computer:** `127.0.0.1` when Companion runs on the same computer, or the address shown in Settings → Other apps and devices.
-   - **Port:** 47100 unless it was changed in Settings → Screens.
+   - **Port:** 47101 unless it was changed in Settings → Screens (the secure connection's port, shown in the address).
+   - **Fingerprint:** the 12 characters shown as **This computer's fingerprint**, e.g. `4F2A 91C3 7B0E`. The buttons only talk to the Voice Verses with this fingerprint, over an encrypted connection.
    - **Pairing code:** the six digits.
    - **Name shown in Voice Verses:** for example "Stream Deck in the booth".
 4. Save. The connection turns green, the code is cleared and Companion keeps the key it was given. Voice Verses lists the Stream Deck under **What is paired**.
+
+A Stream Deck paired with Voice Verses before 1.19.29 needs pairing again once, with the fingerprint, after updating both.
 
 To stop the Stream Deck using Voice Verses, choose **Remove** next to it in Voice Verses. Companion then says "This button panel is no longer paired"; to pair it again, show a new code and type it in the connection.
 

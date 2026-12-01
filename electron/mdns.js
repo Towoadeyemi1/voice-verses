@@ -159,10 +159,11 @@ function hostName() {
 }
 
 /** Starts (or updates) the announcement. Never throws: without mDNS, the address still works. */
-export function advertise({ port, version }) {
+export function advertise({ port, version, fingerprint }) {
   const host = hostName();
   const label = `Voice Verses on ${host.replace(/\.local$/, '')}`.slice(0, 63);
-  advertised = { instance: `${label}.${SERVICE}`, host, port, txt: { api: '1', path: '/api/v1', version: String(version ?? '') } };
+  // The port is the encrypted one (1.19.29): tls=1, and the certificate's fingerprint to check
+  advertised = { instance: `${label}.${SERVICE}`, host, port, txt: { api: '1', path: '/api/v1', version: String(version ?? ''), tls: '1', ...(fingerprint ? { fp: fingerprint } : {}) } };
   if (socket) {
     announce();
     return;
