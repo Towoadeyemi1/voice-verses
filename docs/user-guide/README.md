@@ -489,7 +489,7 @@ A Stream Deck, a phone, or your church’s own apps (a dashboard, Planning Cente
 ![Turn it on](img/devices-1-on.jpg)
 
 1. Settings → **Other apps and devices**: switch it on. Switch it off and no other app can use Voice Verses (the network screens have their own switch).
-2. **The address** other apps use. Most find Voice Verses on the network by themselves.
+2. **The address** other apps use, over a secure connection, and **This computer’s fingerprint**: type it in the other app when you pair it, so it only ever talks to this computer. Most apps find Voice Verses on the network by themselves.
 3. **Control the screens**: on, the device you pair next can show verses, Take, go forward or back, Clear and show the logo. Off, it can only see what’s on and follow what happens.
 4. **Send in services**: on for an app that plans your services (the CCCG Dashboard, Planning Center, your church’s own app). It can send a whole service for any day: the order, songs with their credits, the scriptures expected and announcements.
 5. **Show a pairing code**.
@@ -505,7 +505,7 @@ A Stream Deck, a phone, or your church’s own apps (a dashboard, Planning Cente
 
 ![What is paired](img/devices-3-paired.jpg)
 
-1. Each paired device, what it may do, and when it last used Voice Verses. Places it sends events to are listed under it, with **Stop sending**.
+1. Each paired device, what it may do, when it last used Voice Verses and what it did. A key stops working when it goes unused for the time you choose (3 months unless you change it). Places it sends events to are listed under it, with **Stop sending**.
 2. **Remove** ends that device’s access at once. To pair it again, show a new code.
 
 **Good to know**

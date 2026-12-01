@@ -425,6 +425,9 @@ const esc = async (win) => {
   const code = (await win.locator('[data-api-code] .code').innerText().catch(() => '')).replace(/\D/g, '');
   await fetch(`${apiAddress}/pair`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code, name: 'Stream Deck in the booth' }) }).catch(() => {});
   await win.waitForTimeout(900);
+  await win.locator('[data-api-device="Stream Deck in the booth"]').scrollIntoViewIfNeeded().catch(() => {});
+  await win.evaluate(() => document.querySelector('[data-api-device="Stream Deck in the booth"]')?.scrollIntoView({ block: 'center' }));
+  await win.waitForTimeout(300);
   await shot(win, 'devices-3-paired', [m(win.locator('[data-api-device="Stream Deck in the booth"]'), 1, 'tl'), m(win.locator('[data-api-device="Stream Deck in the booth"] button'), 2, 'tr')]);
   await win.locator('#api-switch').click();
   await win.waitForTimeout(600);

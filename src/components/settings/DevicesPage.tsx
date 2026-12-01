@@ -191,7 +191,7 @@ export function DevicesPage() {
               {status?.devices.length ? (
                 status.devices.map((d) => (
                   <div key={d.id} data-api-device={d.name}>
-                    <Row attention={!!d.stopped} lead={<Sq tint={d.stopped ? 'slate' : d.scopes.includes('control') ? 'orange' : 'teal'} icon={Smartphone} />} title={d.name} desc={d.stopped ?? `${allowed(d.scopes)} · ${ago(d.lastUsed)}${d.lastAction ? ` (${d.lastAction})` : ''}`} data-api-stopped={d.stopped ? 'yes' : undefined}>
+                    <Row attention={!!d.stopped} lead={<Sq tint={d.stopped ? 'slate' : d.scopes.includes('control') ? 'orange' : 'teal'} icon={Smartphone} />} title={d.name} desc={d.stopped ?? `${allowed(d.scopes)} · ${ago(d.lastUsed)}${d.lastAction && d.lastAction !== 'Paired' ? ` (${d.lastAction})` : ''}`} data-api-stopped={d.stopped ? 'yes' : undefined}>
                       <button type="button" className="st-btn ghost" onClick={() => void remove(d.id, d.name)}>
                         Remove
                       </button>
@@ -237,11 +237,23 @@ export function DevicesPage() {
                     {status.activity.slice(0, 30).map((a, i) => (
                       <li key={i}>
                         <span>{when(a.at)}</span>
-                        <span>
-                          <b>{a.action}</b>
-                          {a.detail ? ` ${a.device ? (a.action === 'Paired' ? a.detail : `: ${a.detail}`) : a.detail}` : ''}
-                          {a.device ? `${a.action === 'Paired' ? '' : ','} ${a.action === 'Paired' ? `(${a.device})` : `from ${a.device}`}` : ''}
-                        </span>
+                        {a.action === 'Paired' ? (
+                          <span>
+                            <b>Paired</b> {a.device}, {a.detail}
+                          </span>
+                        ) : a.device ? (
+                          <span>
+                            <b>
+                              {a.action}
+                              {a.detail ? `: ${a.detail}` : ''}
+                            </b>
+                            , from {a.device}
+                          </span>
+                        ) : (
+                          <span>
+                            <b>{a.action}</b> {a.detail}
+                          </span>
+                        )}
                       </li>
                     ))}
                   </ul>
