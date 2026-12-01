@@ -141,7 +141,8 @@ function call({ host, port, ca, fingerprint, key }, path, { method = 'GET', body
         ca,
         rejectUnauthorized: true,
         checkServerIdentity: (_h, cert) => (clean(cert.fingerprint256) === clean(fingerprint) ? undefined : new Error('Not the booth this computer was paired with.')),
-        timeout: stream ? 0 : 10_000,
+        // A tap in the pulpit fails fast rather than hanging (1.19.31); other requests may take longer
+        timeout: stream ? 0 : path.startsWith('/live/') ? 5_000 : 10_000,
         headers: { accept: 'application/json', ...(key ? { authorization: `Bearer ${key}` } : {}), ...(data ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(data) } : {}) },
       },
       (res) => {
@@ -225,10 +226,17 @@ export async function request(path, options = {}) {
 }
 
 // ---- Following what the screens show (Server-Sent Events), reconnecting by itself ----
+// Steady (1.19.31): the booth sends a keep-alive every 10 s, so 25 s of silence means the connection
+// is gone (a Wi-Fi that dropped can leave it hanging for minutes); it then reconnects within
+// seconds (at most 10 s apart), and at once when the computer wakes or its network comes back.
+const SILENT_MS = 25_000;
 let following = null;
 let retry = null;
+let watchdog = null;
+let heard = 0;
 function stopFollowing() {
   clearTimeout(retry);
+  clearInterval(watchdog);
   following?.destroy();
   following = null;
 }
@@ -236,11 +244,12 @@ function follow(wait = 1000) {
   stopFollowing();
   if (!saved) return;
   const again = () => {
+    clearInterval(watchdog);
     following = null;
     setState({ connected: false, problem: 'Looking for the booth… Your sermons are all here.' });
     retry = setTimeout(async () => {
       await refind().catch(() => false);
-      follow(Math.min(wait * 2, 30_000));
+      follow(Math.min(wait * 2, 10_000));
     }, wait);
   };
   call({ ...saved, key: keyOf() }, '/events?types=live.*,next.*', { stream: true })
@@ -251,10 +260,15 @@ function follow(wait = 1000) {
       }
       if (res.statusCode !== 200) return again();
       following = res;
+      heard = Date.now();
       setState({ connected: true, problem: null });
+      watchdog = setInterval(() => {
+        if (following === res && Date.now() - heard > SILENT_MS) res.destroy();
+      }, 5_000);
       let buffer = '';
       res.setEncoding('utf8');
       res.on('data', (chunk) => {
+        heard = Date.now();
         buffer += chunk;
         let cut;
         while ((cut = buffer.indexOf('\n\n')) >= 0) {
@@ -275,3 +289,11 @@ function follow(wait = 1000) {
     })
     .catch(() => again());
 }
+
+/** The computer woke, or its network came back: look for the booth now, not at the next try */
+export function wake() {
+  if (saved && !following) follow(1000);
+}
+
+/** For tests: how long silence means the connection is gone */
+export const silentMs = () => SILENT_MS;

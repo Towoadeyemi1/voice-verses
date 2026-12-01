@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, PenLine } from 'lucide-react';
+import { ChevronLeft, ChevronRight, GraduationCap, PenLine } from 'lucide-react';
 import { AppShell } from '@/components/shell/AppShell';
 import { Button } from '@/components/ui/button';
 import { Empty, Loading } from '@/components/states';
-import { CONNECT_BOOTH, useBooth } from '@/hooks/use-booth';
+import { CONNECT_BOOTH, useBooth, type LiveNow } from '@/hooks/use-booth';
 import { desktop } from '@/lib/desktop';
+import { PRACTICE_CHANGED, practising, setPractice } from '@/lib/practice';
 import { scriptureSlidesFor } from '@/lib/servicePackage';
 import { plainVerseText } from '@/lib/verseText';
 import { loadSermons, partsOf, SERMONS_CHANGED, type Sermon, type SermonBlock } from '@/lib/sermons/sermon';
@@ -37,12 +38,32 @@ const ago = (at: number, now: number) => (now - at < 60_000 ? 'just now' : `${Ma
  * sermon a part at a time in large type, Show beside each scripture, point and picture, and what the
  * screens show now. Show changes the screens only if the booth allows it; while the booth has paused
  * devices, a tap waits in Next for the booth. It says when it isn't connected, and never pretends.
+ * In practice (Training, 1.19.31) Show changes only this computer's preview: nothing reaches the
+ * booth, and it works with no booth at all (practising at home).
  */
 const Pulpit = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { status, live } = useBooth();
+  const { status, live: boothLive } = useBooth();
+  const [practice, setPracticeOn] = useState(practising);
+  const [practiceLive, setPracticeLive] = useState<LiveNow | null>(null);
+  const live = practice ? practiceLive : boothLive;
   const connected = !!status?.connected;
+  /** Show works: connected to the booth, or practising (nothing leaves this computer) */
+  const canShow = connected || practice;
+  useEffect(() => {
+    const on = () => {
+      setPracticeOn(practising());
+      setPracticeLive(null);
+    };
+    window.addEventListener(PRACTICE_CHANGED, on);
+    return () => window.removeEventListener(PRACTICE_CHANGED, on);
+  }, []);
+  // The screen stays on in the pulpit (a laptop that sleeps mid-sermon drops the booth)
+  useEffect(() => {
+    void desktop?.booth?.keepAwake(true);
+    return () => void desktop?.booth?.keepAwake(false);
+  }, []);
   const [sermons, setSermons] = useState<Sermon[] | null>(null);
   const [at, setAt] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -84,6 +105,10 @@ const Pulpit = () => {
 
   /** Show: the sermon's slide (or its words), on the screens, or in Next while the booth has paused devices */
   const show = async (s: Showable) => {
+    if (practice) {
+      setPracticeLive({ kind: 'slide', reference: s.fallback?.reference, text: s.text || s.label, title: s.label });
+      return setLast({ label: s.label, where: 'screens', at: Date.now() });
+    }
     if (!connected) return;
     setBusy(s.key);
     setProblem('');
@@ -108,6 +133,7 @@ const Pulpit = () => {
     }
   };
   const clear = async () => {
+    if (practice) return void (setPracticeLive({ kind: 'clear' }), setLast(null));
     const r = await ask('/live/clear', {});
     if (r.status === 423) setPaused(true);
     else if (r.status === 200) setLast(null);
@@ -120,11 +146,17 @@ const Pulpit = () => {
         <Loading label="Loading your sermons" rows={3} />
       </AppShell>
     );
-  if (!id || !sermon) {
+  if (id && !sermon)
+    return (
+      <AppShell title="In the pulpit">
+        <Empty title="This sermon isn’t on this computer" text="It may have been removed. Your other sermons are in My sermons." actions={[{ label: 'My sermons', onClick: () => navigate('/sermons'), primary: true }]} />
+      </AppShell>
+    );
+  if (!sermon) {
     // The next sermon (today's or the next one), else the latest written
     const today = new Date().toISOString().slice(0, 10);
     const next = [...sermons].filter((s) => s.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0] ?? [...sermons].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
-    if (next && next.id !== id) return <Navigate to={`/pulpit/${next.id}`} replace />;
+    if (next) return <Navigate to={`/pulpit/${next.id}`} replace />;
     return (
       <AppShell title="In the pulpit">
         <Empty title="No sermon to preach yet" text="Write one in My sermons, and it opens here with Show beside each scripture and point." actions={[{ label: 'My sermons', onClick: () => navigate('/sermons'), primary: true }]} />
@@ -149,6 +181,11 @@ const Pulpit = () => {
               ))}
             </select>
           )}
+          {!practice && (
+            <Button variant="secondary" onClick={() => setPractice(true, 'Practising your sermon')} title="Rehearse it: Show works here, and nothing reaches the booth" data-practise>
+              <GraduationCap className="w-4 h-4" /> Practise
+            </Button>
+          )}
           <Button variant="secondary" onClick={() => navigate(`/sermons/${sermon.id}`)}>
             <PenLine className="w-4 h-4" /> Write
           </Button>
@@ -157,13 +194,13 @@ const Pulpit = () => {
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="grid content-start gap-4 min-w-0" data-pulpit-notes>
-          {connected && paused && (
+          {!practice && connected && paused && (
             <div className="rounded-2xl bg-[hsl(var(--warning)/0.14)] p-4" role="status" data-paused-banner>
               <b className="block text-[16px]">Your taps wait in Next for the booth</b>
               <span className="block text-sm text-muted-foreground">The booth has paused control from devices for now. Your notes are all here.</span>
             </div>
           )}
-          {!connected && desktop?.booth && (
+          {!practice && !connected && desktop?.booth && (
             <div className="rounded-2xl bg-muted/60 p-4 flex flex-wrap items-center gap-3" role="status" data-not-connected>
               <span className="min-w-0 flex-1">
                 <b className="block text-[16px]">{status?.paired ? 'Not connected to the booth right now' : 'Not connected to a booth yet'}</b>
@@ -183,7 +220,7 @@ const Pulpit = () => {
                 {part.title}
               </h2>
               {part.blocks.map((b) => (
-                <PulpitBlock key={b.id} sermonId={sermon.id} block={b} connected={connected} paused={paused} busy={busy} onShow={show} />
+                <PulpitBlock key={b.id} sermonId={sermon.id} block={b} connected={canShow} paused={paused && !practice} busy={busy} onShow={show} />
               ))}
               <div className="flex flex-wrap gap-2 pt-2">
                 <Button variant="secondary" disabled={at === 0} onClick={() => setAt(at - 1)} data-part-back>
@@ -201,11 +238,11 @@ const Pulpit = () => {
 
         <aside className="grid content-start gap-3 rounded-2xl bg-card shadow-[0_0_0_1px_hsl(var(--border))] p-4 self-start lg:sticky lg:top-24" data-pulpit-live>
           <span className="flex items-center gap-2 text-sm font-bold">
-            <i className={`w-2.5 h-2.5 rounded-full ${offScreens ? 'bg-muted-foreground' : 'bg-[hsl(var(--destructive))]'}`} aria-hidden="true" />
-            {offScreens ? 'Nothing on the screens' : 'Live on the screens'}
+            <i className={`w-2.5 h-2.5 rounded-full ${offScreens || practice ? 'bg-muted-foreground' : 'bg-[hsl(var(--destructive))]'}`} aria-hidden="true" />
+            {practice ? (offScreens ? 'Practice: nothing shown' : 'Practice: shown here only') : offScreens ? 'Nothing on the screens' : 'Live on the screens'}
           </span>
           <div className="min-h-[120px] rounded-xl bg-black text-white p-4 grid place-items-center text-center text-[17px] leading-snug" data-live-now>
-            {!connected ? (
+            {!canShow ? (
               <span className="text-[15px] text-white/80">Shows here when connected to the booth.</span>
             ) : offScreens ? (
               <span className="text-[15px] text-white/80">{live?.kind === 'logo' ? 'The church logo' : 'Clear'}</span>
@@ -218,11 +255,11 @@ const Pulpit = () => {
           </div>
           {last && (
             <span className="text-[13.5px] text-muted-foreground" data-last-tap>
-              {last.where === 'screens' ? `${last.label}: put on from this computer · ${ago(last.at, now)}` : `${last.label}: waiting in Next for the booth · ${ago(last.at, now)}`}
+              {practice ? `${last.label}: in practice, only this computer sees it` : last.where === 'screens' ? `${last.label}: put on from this computer · ${ago(last.at, now)}` : `${last.label}: waiting in Next for the booth · ${ago(last.at, now)}`}
             </span>
           )}
-          {connected && paused && <span className="text-[13.5px] text-muted-foreground">Only the booth changes the screens now.</span>}
-          {connected && !paused && !offScreens && (
+          {!practice && connected && paused && <span className="text-[13.5px] text-muted-foreground">Only the booth changes the screens now.</span>}
+          {(practice || (connected && !paused)) && !offScreens && (
             <Button variant="ghost" onClick={() => void clear()} data-take-off>
               Take it off the screens
             </Button>
@@ -277,7 +314,7 @@ function PulpitScripture({ sermonId, block, ...rest }: { sermonId: string; block
     <>
       {verses.map((v, n) => {
         const ref = `${v.book} ${v.chapter}:${v.verse}`;
-        const s: Showable = { key: `${block.id}-${n}`, label: ref, text: v.text, slideId: slideId(sermonId, block.id, n), fallback: { reference: ref } };
+        const s: Showable = { key: `${block.id}-${n}`, label: ref, text: plainVerseText(v.text), slideId: slideId(sermonId, block.id, n), fallback: { reference: ref } };
         return (
           <Card key={ref} label={ref} text={plainVerseText(v.text)}>
             <ShowButton s={s} {...rest} />

@@ -345,7 +345,7 @@ export const find = (selector?: string): HTMLElement | null => {
 export async function typeInto(el: HTMLElement, text: string, alive: () => boolean): Promise<void> {
   const input = el as HTMLInputElement;
   input.focus();
-  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+  const setter = Object.getOwnPropertyDescriptor(el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, 'value')?.set;
   let value = '';
   for (const ch of text) {
     if (!alive()) return;

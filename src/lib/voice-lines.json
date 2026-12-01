@@ -41,10 +41,20 @@
       "file": "040563a7.mp3",
       "ms": 2803
     },
+    "05575a75": {
+      "text": "Press Add to put one in your sermon.",
+      "file": "05575a75.mp3",
+      "ms": 1812
+    },
     "07351175": {
       "text": "Press Take to put it on the screens.",
       "file": "07351175.mp3",
       "ms": 1844
+    },
+    "0806ba2f": {
+      "text": "Press Show to put this verse on the screens.",
+      "file": "0806ba2f.mp3",
+      "ms": 1829
     },
     "08efddb5": {
       "text": "Type words your preacher always says, such as the ushers will come forward.",
@@ -66,10 +76,30 @@
       "file": "0cc72d20.mp3",
       "ms": 1236
     },
+    "0d3f51c2": {
+      "text": "Press it to connect.",
+      "file": "0d3f51c2.mp3",
+      "ms": 1056
+    },
     "0dbbec28": {
       "text": "This is the live screen.",
       "file": "0dbbec28.mp3",
       "ms": 1105
+    },
+    "0de5469d": {
+      "text": "In the booth, Other apps and devices shows a pairing code.",
+      "file": "0de5469d.mp3",
+      "ms": 2772
+    },
+    "0eedf803": {
+      "text": "If this computer is not connected, it says so, and Show is off.",
+      "file": "0eedf803.mp3",
+      "ms": 2970
+    },
+    "10778f66": {
+      "text": "Give it a title.",
+      "file": "10778f66.mp3",
+      "ms": 804
     },
     "13f7f078": {
       "text": "Press Teach spirit.",
@@ -91,15 +121,30 @@
       "file": "182c221c.mp3",
       "ms": 1404
     },
+    "187407a9": {
+      "text": "Type what you will say here.",
+      "file": "187407a9.mp3",
+      "ms": 1285
+    },
     "1a810f16": {
       "text": "When it is fixed, you are back here by yourself.",
       "file": "1a810f16.mp3",
       "ms": 2008
     },
+    "1ba1d9f0": {
+      "text": "Type it here, then press Connect.",
+      "file": "1ba1d9f0.mp3",
+      "ms": 1724
+    },
     "1cfd7451": {
       "text": "When the preacher says these words, spirit gets something ready.",
       "file": "1cfd7451.mp3",
       "ms": 2501
+    },
+    "22a63989": {
+      "text": "Only you and the stage monitor see them.",
+      "file": "22a63989.mp3",
+      "ms": 1995
     },
     "24fa6a64": {
       "text": "Each part, like a verse or the chorus, becomes its own slides.",
@@ -131,10 +176,20 @@
       "file": "2f53ddd0.mp3",
       "ms": 2292
     },
+    "3127869f": {
+      "text": "Up here: whether this computer is connected to the booth.",
+      "file": "3127869f.mp3",
+      "ms": 2583
+    },
     "32087f55": {
       "text": "New words that are in no song are offered as a new song.",
       "file": "32087f55.mp3",
       "ms": 2880
+    },
+    "34865bc4": {
+      "text": "This is My sermons.",
+      "file": "34865bc4.mp3",
+      "ms": 1460
     },
     "35491f38": {
       "text": "A cue is one sentence.",
@@ -151,10 +206,20 @@
       "file": "39ba1403.mp3",
       "ms": 2083
     },
+    "3bb35f5b": {
+      "text": "Now go on to your next point.",
+      "file": "3bb35f5b.mp3",
+      "ms": 1402
+    },
     "3c6f8414": {
       "text": "The words of the hymn follow the singers.",
       "file": "3c6f8414.mp3",
       "ms": 1723
+    },
+    "4037ed5f": {
+      "text": "Type the address the booth shows.",
+      "file": "4037ed5f.mp3",
+      "ms": 1583
     },
     "469e4d53": {
       "text": "Amber means something needs a look.",
@@ -166,6 +231,11 @@
       "file": "483c82df.mp3",
       "ms": 1165
     },
+    "49c98617": {
+      "text": "Next, preach it from the pulpit.",
+      "file": "49c98617.mp3",
+      "ms": 1495
+    },
     "4c7ed236": {
       "text": "Open Cues, in Settings under spirit.",
       "file": "4c7ed236.mp3",
@@ -175,6 +245,11 @@
       "text": "Some of what you saw is switched off for your church.",
       "file": "4eed956f.mp3",
       "ms": 2362
+    },
+    "4f4a223f": {
+      "text": "After that, this computer finds the booth by itself, even when its address changes.",
+      "file": "4f4a223f.mp3",
+      "ms": 3542
     },
     "513ffe79": {
       "text": "Green is Next.",
@@ -211,6 +286,11 @@
       "file": "5caf41cb.mp3",
       "ms": 745
     },
+    "60db3e0a": {
+      "text": "Take it off the screens clears them.",
+      "file": "60db3e0a.mp3",
+      "ms": 1479
+    },
     "61eefd5d": {
       "text": "On the live screen, open the Library.",
       "file": "61eefd5d.mp3",
@@ -220,6 +300,11 @@
       "text": "This is your room.",
       "file": "65481e41.mp3",
       "ms": 959
+    },
+    "660cfe69": {
+      "text": "This is In the pulpit.",
+      "file": "660cfe69.mp3",
+      "ms": 953
     },
     "6d181467": {
       "text": "Each output has its own card.",
@@ -246,6 +331,21 @@
       "file": "759a3427.mp3",
       "ms": 2114
     },
+    "75bb60e5": {
+      "text": "This shows what the screens show, and that you put it there.",
+      "file": "75bb60e5.mp3",
+      "ms": 2527
+    },
+    "75d5ba9c": {
+      "text": "Your notes are all still here.",
+      "file": "75d5ba9c.mp3",
+      "ms": 1249
+    },
+    "783d7aca": {
+      "text": "Its words show as you type.",
+      "file": "783d7aca.mp3",
+      "ms": 1449
+    },
     "7c8dd4fe": {
       "text": "To see every slide at once, press See all slides.",
       "file": "7c8dd4fe.mp3",
@@ -256,6 +356,11 @@
       "file": "7e58fa85.mp3",
       "ms": 1498
     },
+    "83e27eb7": {
+      "text": "Beside it, verses that go with your scripture.",
+      "file": "83e27eb7.mp3",
+      "ms": 1788
+    },
     "855b2f7c": {
       "text": "Verses go up as the preacher reads them.",
       "file": "855b2f7c.mp3",
@@ -265,6 +370,11 @@
       "text": "Cancel closes it, and nothing changes.",
       "file": "85899ad8.mp3",
       "ms": 2309
+    },
+    "885f7647": {
+      "text": "The words you wrote to say.",
+      "file": "885f7647.mp3",
+      "ms": 1285
     },
     "89bc4727": {
       "text": "Clear takes the words off the screens.",
@@ -290,6 +400,16 @@
       "text": "Next, watch the demo to see listening in action.",
       "file": "90283f09.mp3",
       "ms": 2364
+    },
+    "90de5ad3": {
+      "text": "It is saved as you type, and sent to the booth as it changes.",
+      "file": "90de5ad3.mp3",
+      "ms": 2960
+    },
+    "90e80a65": {
+      "text": "The booth sees your name beside it.",
+      "file": "90e80a65.mp3",
+      "ms": 1716
     },
     "935e992c": {
       "text": "You press Take to show them.",
@@ -320,6 +440,11 @@
       "text": "As the preacher reads, the words light up one by one.",
       "file": "9e0480c5.mp3",
       "ms": 2496
+    },
+    "9e5d9208": {
+      "text": "Check that its fingerprint matches the one on the booth’s screen.",
+      "file": "9e5d9208.mp3",
+      "ms": 3189
     },
     "a1381357": {
       "text": "The preacher calls a verse.",
@@ -356,6 +481,11 @@
       "file": "abfba98b.mp3",
       "ms": 1997
     },
+    "aebcaec9": {
+      "text": "In a service, the room sees it now.",
+      "file": "aebcaec9.mp3",
+      "ms": 1631
+    },
     "b0bd0e97": {
       "text": "The service is planned.",
       "file": "b0bd0e97.mp3",
@@ -365,6 +495,21 @@
       "text": "These are the ways to connect a screen.",
       "file": "b0f13fbf.mp3",
       "ms": 1696
+    },
+    "b14d8639": {
+      "text": "Your sermon, one point at a time, large enough to read at the pulpit.",
+      "file": "b14d8639.mp3",
+      "ms": 2845
+    },
+    "b1bafb30": {
+      "text": "Some church Wi-Fi hides computers from each other.",
+      "file": "b1bafb30.mp3",
+      "ms": 2738
+    },
+    "b5f4d5d2": {
+      "text": "Now add a scripture.",
+      "file": "b5f4d5d2.mp3",
+      "ms": 1316
     },
     "ba010192": {
       "text": "Pick a song.",
@@ -381,10 +526,25 @@
       "file": "c18fc712.mp3",
       "ms": 2286
     },
+    "c286bc46": {
+      "text": "Then this computer only ever talks to that booth.",
+      "file": "c286bc46.mp3",
+      "ms": 2252
+    },
+    "c42ef0e1": {
+      "text": "Each verse is a slide.",
+      "file": "c42ef0e1.mp3",
+      "ms": 1383
+    },
     "c500aff7": {
       "text": "Its slides appear along the bottom.",
       "file": "c500aff7.mp3",
       "ms": 1718
+    },
+    "c61b4733": {
+      "text": "Not in the list?",
+      "file": "c61b4733.mp3",
+      "ms": 970
     },
     "c62ecc46": {
       "text": "Your plans for the day are here.",
@@ -395,6 +555,16 @@
       "text": "You see the slide as the room will.",
       "file": "c6c62f89.mp3",
       "ms": 1711
+    },
+    "c6e39b8d": {
+      "text": "Add words to say.",
+      "file": "c6e39b8d.mp3",
+      "ms": 1033
+    },
+    "c741be2c": {
+      "text": "A point is a slide of its words.",
+      "file": "c741be2c.mp3",
+      "ms": 1586
     },
     "c7bf230c": {
       "text": "The verse went straight up on Live, because it was said outright.",
@@ -421,6 +591,11 @@
       "file": "caec7cd5.mp3",
       "ms": 1433
     },
+    "cbf4975e": {
+      "text": "Its day, and the service in the booth it is for.",
+      "file": "cbf4975e.mp3",
+      "ms": 2308
+    },
     "cc0202ce": {
       "text": "Identify screens shows a big number on each screen, so you know which is which.",
       "file": "cc0202ce.mp3",
@@ -436,6 +611,11 @@
       "file": "cebe9da7.mp3",
       "ms": 2093
     },
+    "d2eda03b": {
+      "text": "Type the reference: Psalm 46:1.",
+      "file": "d2eda03b.mp3",
+      "ms": 1781
+    },
     "d692e9d6": {
       "text": "One tap teaches it.",
       "file": "d692e9d6.mp3",
@@ -445,6 +625,31 @@
       "text": "To add one from SongSelect, download its words, then press Add files.",
       "file": "d821a251.mp3",
       "ms": 3936
+    },
+    "d8b7777c": {
+      "text": "Voice Verses looks for the booth on the church Wi-Fi by itself.",
+      "file": "d8b7777c.mp3",
+      "ms": 3433
+    },
+    "d8f97447": {
+      "text": "Once chosen, it reaches the booth by itself.",
+      "file": "d8f97447.mp3",
+      "ms": 2334
+    },
+    "ddebe9c5": {
+      "text": "That is a sermon.",
+      "file": "ddebe9c5.mp3",
+      "ms": 1000
+    },
+    "def7e7af": {
+      "text": "You connect once.",
+      "file": "def7e7af.mp3",
+      "ms": 939
+    },
+    "df35e728": {
+      "text": "If the booth pauses devices, Show says Ask the booth, and your tap waits in Next for them.",
+      "file": "df35e728.mp3",
+      "ms": 4822
     },
     "e1eb6cb5": {
       "text": "spirit knows it now.",
@@ -460,6 +665,11 @@
       "text": "Press Return to get it ready.",
       "file": "e2b26f57.mp3",
       "ms": 1528
+    },
+    "e35945e8": {
+      "text": "In this lesson nothing reaches the booth or the screens.",
+      "file": "e35945e8.mp3",
+      "ms": 2685
     },
     "e3a92486": {
       "text": "Edit opens one to add songs, verses, and files.",
@@ -486,6 +696,11 @@
       "file": "e927f37b.mp3",
       "ms": 1254
     },
+    "ed62b642": {
+      "text": "Type your first point.",
+      "file": "ed62b642.mp3",
+      "ms": 798
+    },
     "ee2413e5": {
       "text": "Press Take again for the next slide.",
       "file": "ee2413e5.mp3",
@@ -495,6 +710,11 @@
       "text": "John 3:16 is waiting in Next.",
       "file": "f0279fed.mp3",
       "ms": 2022
+    },
+    "f490f0b0": {
+      "text": "Press New sermon.",
+      "file": "f490f0b0.mp3",
+      "ms": 776
     },
     "f834dd23": {
       "text": "New template starts one from nothing, or from a service you planned.",

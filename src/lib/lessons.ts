@@ -8,6 +8,7 @@
  */
 import { find, type GuideStep, type Lesson } from '@/lib/guide';
 import { loadSpirit, removeCue, updateSpirit } from '@/lib/spirit';
+import { deleteSermon, loadSermons, newBlockId, saveSermon, type Sermon } from '@/lib/sermons/sermon';
 
 /** Said when a step is done and has nothing of its own to say */
 export const THATS_IT = 'That’s it.';
@@ -228,9 +229,83 @@ const songs: GuideStep[] = [
   },
 ];
 
+// ---- For the preacher (1.19.31): a computer for Preparing and preaching ---------------------
+
+const hashIs = (re: RegExp) => re.test(window.location.hash);
+const valueOf = (selector: string) => (document.querySelector(selector) as HTMLInputElement | null)?.value ?? '';
+const count = (selector: string) => document.querySelectorAll(selector).length;
+/** The example sermon Show me writes is taken out again; what you write in Let me try stays */
+let sermonsBefore = new Set<string>();
+const sermonIds = async () => new Set((await loadSermons().catch(() => [])).map((x) => x.id));
+
+const writeSermon: GuideStep[] = [
+  { target: '[data-new-sermon]', say: 'This is My sermons. Press New sermon.', why: 'In this lesson nothing is sent to the booth.', click: true, done: () => hashIs(/#\/sermons\/sermon-/), route: '/sermons' },
+  { target: '[data-sermon-title]', say: 'Give it a title.', type: 'Practice sermon', done: () => valueOf('[data-sermon-title]').trim().length > 0 && valueOf('[data-sermon-title]') !== 'Untitled sermon' },
+  { target: '[data-sermon-for]', say: 'Its day, and the service in the booth it is for. Once chosen, it reaches the booth by itself.', watchOnly: true },
+  { target: '[data-point-text]', say: 'A point is a slide of its words. Type your first point.', type: 'God is our refuge', done: () => valueOf('[data-point-text]').trim().length > 0 && valueOf('[data-point-text]') !== 'Opening' },
+  { target: '[data-add-block="scripture"]', say: 'Now add a scripture.', click: true, done: () => count('[data-scripture-ref]') > 0 },
+  {
+    target: '[data-scripture-ref]',
+    say: 'Type the reference: Psalm 46:1.',
+    type: 'Psalm 46:1',
+    done: () => !!document.querySelector('[data-verse-preview]'),
+    doneSay: 'Its words show as you type. Each verse is a slide.',
+  },
+  { target: '[data-sermon-help]', say: 'Beside it, verses that go with your scripture. Press Add to put one in your sermon.', watchOnly: true },
+  { target: '[data-add-block="words"]', say: 'Add words to say. Only you and the stage monitor see them.', click: true, done: () => count('[data-words-text]') > 0 },
+  { target: '[data-words-text]', say: 'Type what you will say here.', type: 'A refuge is a safe place.', done: () => valueOf('[data-words-text]').trim().length > 0 },
+  { target: '[data-sermon-foot]', say: 'It is saved as you type, and sent to the booth as it changes.', watchOnly: true },
+  { say: 'That is a sermon. Next, preach it from the pulpit.', watchOnly: true },
+];
+
+/** The sermon the pulpit lesson preaches (public-domain KJV), taken out again afterwards */
+export const PRACTICE_SERMON_ID = 'sermon-practice';
+const practiceSermon = (): Sermon => {
+  const now = new Date().toISOString();
+  const b = () => newBlockId();
+  return {
+    id: PRACTICE_SERMON_ID,
+    title: 'Practice: Hope that holds',
+    date: '',
+    services: [],
+    blocks: [
+      { id: b(), kind: 'point', text: 'Hope holds us' },
+      { id: b(), kind: 'words', text: 'When the storm comes, an anchor does not stop the wind. It holds the boat.' },
+      { id: b(), kind: 'scripture', reference: 'Hebrews 6:19' },
+      { id: b(), kind: 'point', text: 'Hope does not put us to shame' },
+      { id: b(), kind: 'scripture', reference: 'Romans 5:5' },
+    ],
+    createdAt: now,
+    updatedAt: now,
+  };
+};
+const liveNow = () => text('[data-live-now]');
+const partTitle = () => text('[data-part-title]');
+
+const preach: GuideStep[] = [
+  { say: 'This is In the pulpit. In this lesson nothing reaches the booth or the screens.', watchOnly: true, route: `/pulpit/${PRACTICE_SERMON_ID}` },
+  { target: '[data-part-title]', say: 'Your sermon, one point at a time, large enough to read at the pulpit.', watchOnly: true },
+  { target: '[data-pulpit-words]', say: 'The words you wrote to say.', watchOnly: true },
+  { target: '[data-show="Hebrews 6:19"]', say: 'Press Show to put this verse on the screens.', click: true, done: () => liveNow().includes('anchor'), doneSay: 'In a service, the room sees it now.' },
+  { target: '[data-pulpit-live]', say: 'This shows what the screens show, and that you put it there. The booth sees your name beside it.', watchOnly: true },
+  { target: '[data-part-on]', say: 'Now go on to your next point.', why: 'The arrow keys do the same.', click: true, done: () => partTitle().includes('shame') },
+  { target: '[data-take-off]', say: 'Take it off the screens clears them.', click: true, done: () => !document.querySelector('[data-take-off]') },
+  { say: 'If the booth pauses devices, Show says Ask the booth, and your tap waits in Next for them.', watchOnly: true },
+  { say: 'If this computer is not connected, it says so, and Show is off. Your notes are all still here.', watchOnly: true },
+];
+
+const connectBooth: GuideStep[] = [
+  { target: '[data-booth-chip]', say: 'Up here: whether this computer is connected to the booth. Press it to connect.', click: true, done: () => !!document.querySelector('[data-connect-booth]'), route: '/sermons' },
+  { target: '[data-connect-booth]', say: 'Voice Verses looks for the booth on the church Wi-Fi by itself.', watchOnly: true },
+  { target: '[data-connect-booth]', say: 'Check that its fingerprint matches the one on the booth’s screen. Then this computer only ever talks to that booth.', watchOnly: true },
+  { target: '[data-connect-booth]', say: 'In the booth, Other apps and devices shows a pairing code. Type it here, then press Connect.', why: 'In the booth, Control the screens and Send in services must both be on.', watchOnly: true },
+  { target: '[data-connect-booth]', say: 'Not in the list? Some church Wi-Fi hides computers from each other. Type the address the booth shows.', watchOnly: true, key: 'Escape' },
+  { say: 'You connect once. After that, this computer finds the booth by itself, even when its address changes.', watchOnly: true },
+];
+
 export interface LessonCard {
   lesson: Lesson;
-  group: 'everyone' | 'setting-up' | 'before-sunday';
+  group: 'everyone' | 'setting-up' | 'before-sunday' | 'preaching';
   /** Not a step-by-step lesson: Training opens it */
   kind?: 'demo' | 'booth-setup';
 }
@@ -285,6 +360,37 @@ export const LESSONS: LessonCard[] = [
       },
     },
   },
+  // For the preacher: shown on a computer for Preparing and preaching
+  {
+    group: 'preaching',
+    lesson: {
+      id: 'write-sermon',
+      title: 'Write a sermon',
+      desc: 'Its title, points, scriptures and the words you will say.',
+      steps: writeSermon,
+      minutes: 2,
+      onStart: () => {
+        void sermonIds().then((ids) => (sermonsBefore = ids));
+      },
+      onEnd: (mode) => {
+        if (mode !== 'show') return;
+        void loadSermons().then((list) => list.filter((x) => !sermonsBefore.has(x.id) && x.title === 'Practice sermon').forEach((x) => void deleteSermon(x.id)));
+      },
+    },
+  },
+  {
+    group: 'preaching',
+    lesson: {
+      id: 'preach',
+      title: 'Preach from the pulpit',
+      desc: 'Show a verse or a point on the screens, move on, and take it off.',
+      steps: preach,
+      minutes: 2,
+      onStart: () => void saveSermon(practiceSermon()),
+      onEnd: () => void deleteSermon(PRACTICE_SERMON_ID),
+    },
+  },
+  { group: 'preaching', lesson: { id: 'connect-booth', title: 'Connect to the booth', desc: 'Once, with the code shown in the booth. After that it finds the booth by itself.', steps: connectBooth, minutes: 1 } },
 ];
 
 /** Lessons still to come, shown so the team knows what Training will cover */
@@ -296,6 +402,10 @@ export const GROUPS: { id: LessonCard['group']; title: string; who: string }[] =
   { id: 'everyone', title: 'Everyone', who: 'Volunteers on Sunday' },
   { id: 'setting-up', title: 'Setting up', who: 'Once, by whoever sets up the booth' },
   { id: 'before-sunday', title: 'Before Sunday', who: 'Planning' },
+  { id: 'preaching', title: 'For the preacher', who: 'On the preacher’s own computer' },
 ];
+
+/** The groups this computer shows: a computer for preaching has only the preacher's */
+export const groupsFor = (role: 'booth' | 'pulpit') => GROUPS.filter((g) => (role === 'pulpit' ? g.id === 'preaching' : g.id !== 'preaching'));
 
 export const lessonById = (id: string) => LESSONS.find((c) => c.lesson.id === id);

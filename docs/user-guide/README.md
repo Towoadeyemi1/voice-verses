@@ -609,6 +609,8 @@ The preacher can write the sermon in Voice Verses on their own laptop: its point
 - Change a sermon after it was sent and it is sent again: it replaces its own slides in the service, where the booth has put them, and leaves everything else alone.
 - A scripture the booth’s Bible doesn’t know is named under the sermon, so it can be fixed before Sunday.
 - Not connected (no Wi-Fi, or the booth’s Voice Verses is closed)? The pulpit says so plainly and Show is off; your notes are all still there.
+- **Practise** in the pulpit rehearses a sermon: Show works on this computer only, and nothing reaches the booth. Training has three lessons for the preacher: write a sermon, preach from the pulpit, connect to the booth.
+- If the Wi-Fi drops, the laptop notices within seconds and reconnects by itself as soon as the booth answers, also when the laptop wakes. In the pulpit its screen stays on.
 - Settings → **What this computer is for** switches between **In the booth** and **Preparing and preaching**, shows the booth this laptop is connected to with its fingerprint, and **Forget this booth**.
 
 <a id="settings"></a>
@@ -844,7 +846,7 @@ Short lessons on the real screens, in practice: nothing reaches the projector, t
 2. **Show me**: Voice Verses does each step, with a pointer and a voice.
 3. **Let me try**: you do each step; it waits and checks.
 4. **Watch**: the demo, explained aloud.
-5. Lessons by who they are for: **Everyone** (your first Sunday, the demo, when something goes wrong), **Setting up** (set up your booth, screens and outputs) and **Before Sunday** (plan a service from a template, songs and slides, teach spirit a cue). Let me try in *Plan a service* plans a real service; delete it from the day if you don’t want it. In *Songs and slides*, Quick edit is opened and then cancelled, so no song changes unless you press Save yourself.
+5. Lessons by who they are for: **Everyone** (your first Sunday, the demo, when something goes wrong), **Setting up** (set up your booth, screens and outputs) and **Before Sunday** (plan a service from a template, songs and slides, teach spirit a cue). On the preacher’s own computer (Preparing and preaching) Training has **For the preacher** instead: write a sermon, preach from the pulpit, and connect to the booth, all in practice, so nothing reaches the booth and the preacher can practise at home. Let me try in *Plan a service* plans a real service; delete it from the day if you don’t want it. In *Songs and slides*, Quick edit is opened and then cancelled, so no song changes unless you press Save yourself.
 
 ### Hear the guide?
 

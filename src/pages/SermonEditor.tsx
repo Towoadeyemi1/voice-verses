@@ -9,6 +9,7 @@ import { Loading, Problem } from '@/components/states';
 import { CONNECT_BOOTH, useBooth } from '@/hooks/use-booth';
 import { BibleParser } from '@/lib/bibleParser';
 import { desktop } from '@/lib/desktop';
+import { practising } from '@/lib/practice';
 import { crossReferences, loadCrossReferences } from '@/lib/crossReferences';
 import { scriptureSlidesFor } from '@/lib/servicePackage';
 import { plainVerseText } from '@/lib/verseText';
@@ -163,7 +164,7 @@ const SermonEditor = () => {
   };
   // Sent two seconds after it settles, while connected
   useEffect(() => {
-    if (!sermon || !saved || !connected || failed || !needsSending(sermon)) return;
+    if (!sermon || !saved || !connected || failed || practising() || !needsSending(sermon)) return;
     const t = setTimeout(() => void send(sermon), 2000);
     return () => clearTimeout(t);
   }, [sermon, saved, connected, failed]);

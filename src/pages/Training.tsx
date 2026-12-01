@@ -4,7 +4,8 @@ import { Eye, Hand, PlayCircle, Wand2 } from 'lucide-react';
 import { AppShell } from '@/components/shell/AppShell';
 import '@/components/settings/settings.css';
 import { loadProgress, startLesson, TRAINING_CHANGED, TrainingProgress } from '@/lib/guide';
-import { COMING, GROUPS, LessonCard, LESSONS, lessonById } from '@/lib/lessons';
+import { COMING, groupsFor, LessonCard, LESSONS, lessonById } from '@/lib/lessons';
+import { loadRole } from '@/lib/role';
 import { showBoothSetup } from '@/lib/boothSetup';
 
 /**
@@ -33,10 +34,13 @@ const Training = () => {
     startLesson(card.lesson.id, mode);
   };
 
-  const last = progress.last && lessonById(progress.last.id) && !progress.done[progress.last.id] ? progress.last : null;
+  const last = progress.last && lessonById(progress.last.id) && !progress.done[progress.last.id] && groupsFor(loadRole()).some((g) => g.id === lessonById(progress.last!.id)!.group) ? progress.last : null;
   const lastCard = last ? lessonById(last.id)! : null;
-  const total = LESSONS.length;
-  const finished = LESSONS.filter((c) => progress.done[c.lesson.id]).length;
+  const role = loadRole();
+  const groups = groupsFor(role);
+  const mine = LESSONS.filter((c) => groups.some((g) => g.id === c.group));
+  const total = mine.length;
+  const finished = mine.filter((c) => progress.done[c.lesson.id]).length;
 
   return (
     <AppShell
@@ -64,7 +68,7 @@ const Training = () => {
             </div>
           )}
 
-          {GROUPS.map((g) => {
+          {groups.map((g) => {
             const cards = LESSONS.filter((c) => c.group === g.id);
             const coming = COMING.filter((c) => c.group === g.id);
             return (
@@ -133,8 +137,12 @@ const Training = () => {
         <aside className="tr-side">
           <div className="tr-box">
             <b>Practice</b>
-            <p>Every lesson runs in practice. Live, Next and Take work as usual, but nothing reaches the projector, stream, stage or ProPresenter.</p>
-            <span className="tr-band">Practice: nothing goes to the room</span>
+            {role === 'pulpit' ? (
+              <p>Every lesson runs in practice. Show works as usual, but nothing reaches the booth or the screens, so you can practise at home with no booth at all.</p>
+            ) : (
+              <p>Every lesson runs in practice. Live, Next and Take work as usual, but nothing reaches the projector, stream, stage or ProPresenter.</p>
+            )}
+            <span className="tr-band">{role === 'pulpit' ? 'Practice: nothing goes to the booth' : 'Practice: nothing goes to the room'}</span>
             <span className="small">
               Each lesson asks first whether to play the guide’s voice: choose Words only if this computer’s sound goes to the room. During a service the guide is never heard. The voice is recorded in Voice Verses, so it works offline.
             </span>
@@ -142,6 +150,8 @@ const Training = () => {
               The guide’s voice was made with Kyutai’s Pocket TTS (CC BY 4.0), from a voice Kyutai shares freely (CC0).
             </span>
           </div>
+{role === 'booth' && (
+            <>
           <div className="tr-box">
             <b>Stuck during a service?</b>
             <p>
@@ -156,6 +166,8 @@ const Training = () => {
               Set up your booth
             </button>
           </div>
+            </>
+          )}
         </aside>
       </div>
     </AppShell>

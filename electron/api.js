@@ -668,7 +668,8 @@ export async function upgrade(req, socket) {
   return true;
 }
 
-// Keeps idle streams (and proxies) from dropping them
+// Keeps idle streams (and proxies) from dropping them, and lets a device notice within seconds
+// that the connection has gone (a pulpit treats 25 s of silence as gone, 1.19.31)
 setInterval(() => {
   for (const s of streams) s.ping();
-}, 20_000).unref?.();
+}, 10_000).unref?.();
