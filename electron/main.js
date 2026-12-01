@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, shell, systemPreferences } from 'electron';
+import { app, BrowserWindow, ipcMain, powerMonitor, shell, systemPreferences } from 'electron';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { dirname, join } from 'path';
 import * as secrets from './secrets.js';
@@ -152,6 +152,13 @@ handle('booth:pair', (options) => booth.pair(options ?? {}));
 handle('booth:status', () => booth.status());
 handle('booth:request', (path, options) => booth.request(String(path), options ?? {}));
 handle('booth:forget', () => booth.forget());
+handle('booth:wake', () => booth.wake());
+// In the pulpit the screen stays on: a laptop that sleeps mid-sermon drops the booth (1.19.31)
+handle('booth:keep-awake', (on, event) => {
+  const reason = `pulpit-${event.sender.id}`;
+  keepAwake(reason, Boolean(on));
+  event.sender.once('destroyed', () => keepAwake(reason, false));
+});
 
 handle('library:get-folder', () => library.getFolder());
 handle('library:choose-folder', () => library.chooseFolder());
@@ -276,6 +283,8 @@ app.whenReady().then(async () => {
     },
   });
   // The pulpit's connection to the booth (1.19.30): only does anything once this computer is paired
+  // Woken from sleep: look for the booth at once
+  powerMonitor.on('resume', () => booth.wake());
   await booth.init({
     onState: (s) => mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents.send('booth:state', s),
     onEvent: (e) => mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents.send('booth:event', e),

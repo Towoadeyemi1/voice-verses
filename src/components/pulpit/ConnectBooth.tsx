@@ -35,6 +35,12 @@ export function ConnectBooth() {
       setLooking(false);
     }
   };
+  // The network came back: look for the booth now (1.19.31)
+  useEffect(() => {
+    const wake = () => void desktop?.booth?.wake();
+    window.addEventListener('online', wake);
+    return () => window.removeEventListener('online', wake);
+  }, []);
   useEffect(() => {
     const show = () => setOpen(true);
     window.addEventListener(CONNECT_BOOTH, show);

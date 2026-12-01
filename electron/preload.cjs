@@ -50,6 +50,8 @@ contextBridge.exposeInMainWorld('voiceVerses', {
     status: () => invoke('booth:status'),
     request: (path, options) => invoke('booth:request', path, options),
     forget: () => invoke('booth:forget'),
+    wake: () => invoke('booth:wake'),
+    keepAwake: (on) => invoke('booth:keep-awake', on),
     onState: (callback) => {
       const listener = (_event, s) => callback(s);
       ipcRenderer.on('booth:state', listener);

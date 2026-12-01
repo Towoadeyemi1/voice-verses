@@ -11,6 +11,7 @@ import { showLogo } from '@/lib/showLogo';
 const PULPIT_PAGES = [
   { path: '/sermons', label: 'My sermons', icon: BookOpenText },
   { path: '/pulpit', label: 'In the pulpit', icon: Presentation },
+  { path: '/training', label: 'Training', icon: GraduationCap },
   { path: '/settings', label: 'Settings', icon: Settings },
 ];
 

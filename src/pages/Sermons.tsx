@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Empty, Loading, Problem } from '@/components/states';
 import { CONNECT_BOOTH, useBooth } from '@/hooks/use-booth';
 import { desktop } from '@/lib/desktop';
+import { practising } from '@/lib/practice';
 import { loadSermons, newSermon, saveSermon, SERMONS_CHANGED, summary, type Sermon } from '@/lib/sermons/sermon';
 import { needsSending, sendToBooth, sentWords } from '@/lib/sermons/send';
 import { nextSunday } from '@/lib/duplicateService';
@@ -34,7 +35,7 @@ const Sermons = () => {
   // The booth is back: what changed while it wasn't goes now
   const connected = !!status?.connected;
   useEffect(() => {
-    if (connected) for (const s of sermons ?? []) if (needsSending(s)) void sendToBooth(s);
+    if (connected && !practising()) for (const s of sermons ?? []) if (needsSending(s)) void sendToBooth(s);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connected]);
 

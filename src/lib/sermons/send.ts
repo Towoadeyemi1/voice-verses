@@ -3,6 +3,7 @@
  * services it is for. Sent as it changes, and again when the booth is back; never pretends it arrived.
  */
 import { desktop } from '@/lib/desktop';
+import { practising } from '@/lib/practice';
 import { markSent, type Sermon } from './sermon';
 import { packageOf } from './toService';
 
@@ -18,6 +19,8 @@ export const needsSending = (s: Sermon) => s.services.length > 0 && s.sentSig !=
 
 export async function sendToBooth(s: Sermon): Promise<{ ok: boolean; message?: string; services?: string[]; missing?: string[] }> {
   if (!desktop?.booth) return { ok: false, message: 'Sending to the booth needs the desktop app.' };
+  // Practice (Training) sends nothing
+  if (practising()) return { ok: false, message: 'Not sent while you practise.' };
   if (!s.services.length) return { ok: false, message: 'Choose the service it is for first.' };
   const r = await desktop.booth.request('/sermons', { method: 'POST', body: packageOf(s) });
   if (r.status === 200) {

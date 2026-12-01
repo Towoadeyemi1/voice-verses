@@ -72,7 +72,7 @@ const wait = async (fn, ms = 8000) => {
   await win.waitForTimeout(1200);
   check('…which opens My sermons', (await win.evaluate(() => location.hash)) === '#/sermons' && (await win.evaluate(() => localStorage.getItem('voice-verses-role'))) === 'pulpit');
   const nav = await win.locator('nav[aria-label="Pages"] button').allInnerTexts();
-  check('the pages are My sermons, In the pulpit and Settings', nav.join('|') === 'My sermons|In the pulpit|Settings', nav.join('|'));
+  check('the pages are My sermons, In the pulpit, Training and Settings', nav.join('|') === 'My sermons|In the pulpit|Training|Settings', nav.join('|'));
   check('it says it isn’t connected to a booth yet', (await win.locator('[data-booth-chip]').innerText()).includes('Not connected to a booth yet'));
   check('no sample services on a preaching computer, and an empty My sermons that says what to do', (await win.locator('[data-state-empty]').count()) === 1);
   await win.screenshot({ path: `${OUT}/pulpit-1-sermons.png` });
@@ -204,6 +204,15 @@ const wait = async (fn, ms = 8000) => {
   await wait(async () => (await win.locator('[data-show="Romans 5:4"]').count()) > 0);
   check('the next part, with a Show for each verse', (await win.locator('[data-part-title]').innerText()) === 'Hope does not put us to shame' && (await win.locator('[data-show^="Romans 5:"]').count()) === 3);
 
+  // Practise: Show changes only this computer; the booth's screens stay as they are (1.19.31)
+  await win.locator('[data-practise]').click();
+  await win.locator('[data-show="Romans 5:3"]').click();
+  await wait(async () => (await win.locator('[data-live-now]').innerText()).includes('tribulations'));
+  check('Practise: Show changes only this computer’s preview', (await win.locator('[data-live-now]').innerText()).includes('tribulations') && (await boothLive())?.slide?.content === 'Hope holds us');
+  check('…and says so', (await win.locator('[data-practice-band]').innerText()).includes('nothing goes to the booth'));
+  await win.locator('[data-practice-band] button').click();
+  await win.waitForTimeout(500);
+
   // The booth pauses devices: a tap waits in Next
   await booth.win.evaluate(() => window.voiceVerses.api.setPaused(true));
   await win.locator('[data-show="Romans 5:4"]').click();
@@ -230,11 +239,19 @@ const wait = async (fn, ms = 8000) => {
   await audit('Settings on a preaching computer');
 
   // Not connected: it says so, and Show doesn't pretend
-  await booth.win.evaluate(() => window.voiceVerses.api.configure({ enabled: false })).catch(() => {});
   await booth.app.close();
   await win.locator('nav[aria-label="Pages"] button', { hasText: 'In the pulpit' }).click();
   const lost = await wait(async () => (await win.locator('[data-not-connected]').count()) > 0, 20000);
   check('the booth gone: the pulpit says it isn’t connected, and Show is off', !!lost && (await win.locator('[data-show="Hebrews 6:19"]').isDisabled()));
+
+  // The booth's Voice Verses opens again: the pulpit reconnects by itself (1.19.31)
+  const again2 = await launch('pulpit-booth', { keep: true });
+  const back = await wait(async () => (await win.locator('[data-booth-chip]').innerText()).includes('Connected to the booth'), 40000);
+  check('the booth back: the pulpit reconnects by itself, nothing to do', !!back);
+  await win.locator('[data-show="Hebrews 6:19"]').click();
+  const upAgain = await wait(async () => (await again2.win.evaluate(() => window.__voiceVersesBus.recent().filter((e) => e.name === 'live.changed').at(-1)?.data))?.reference === 'Hebrews 6:19', 10000);
+  check('…and Show works again', !!upAgain);
+  await again2.app.close();
 
   check('no errors on the laptop', pulpit.errors.length === 0, pulpit.errors.join(' | '));
   check('no errors in the booth', booth.errors.length === 0, booth.errors.join(' | '));

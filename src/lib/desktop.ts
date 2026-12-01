@@ -234,6 +234,10 @@ export interface DesktopBridge {
     status(): Promise<BoothStatus>;
     request(path: string, options?: { method?: string; body?: unknown }): Promise<{ status: number; json: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
     forget(): Promise<BoothStatus>;
+    /** Look for the booth now (the network came back) */
+    wake(): Promise<void>;
+    /** Keep the screen on (In the pulpit) */
+    keepAwake(on: boolean): Promise<void>;
     onState(callback: (s: BoothStatus) => void): () => void;
     onEvent(callback: (e: { name?: string; type?: string; data?: unknown }) => void): () => void;
   };
