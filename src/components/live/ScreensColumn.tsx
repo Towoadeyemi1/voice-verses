@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { RemoteBy } from './DevicesControl';
 import { ArrowUp, LayoutPanelTop, Pencil, RectangleHorizontal } from 'lucide-react';
 import { ClickMode } from '@/lib/clickMode';
 import { ScaledStage } from '../ScaledStage';
@@ -354,6 +355,9 @@ export const ScreensColumn = ({
           {picture('projection')}
         </div>
       )}
+
+      {/* Which device put this up (1.19.29) */}
+      <RemoteBy style={ratio} className={fit} />
 
       {ask && (
         <div role="alertdialog" aria-labelledby="ask-q" aria-describedby="ask-d" data-move-ask style={ratio} className={`${fit} flex-shrink-0 rounded-2xl px-5 py-4 grid gap-1.5 bg-[hsl(38_92%_50%/0.13)] shadow-[0_0_0_1.5px_hsl(38_92%_50%/0.55)]`}>

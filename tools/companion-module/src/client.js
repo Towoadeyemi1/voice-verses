@@ -1,5 +1,5 @@
 // Talks to the Voice Verses local API (docs/api/README.md): pairing, commands, and the event
-// stream. No Companion code here, so Voice Verses' own tests can drive it (tools/e2e/companion.cjs).
+// stream, over the encrypted connection checked by Voice Verses' fingerprint (1.19.29). No Companion code here, so Voice Verses' own tests can drive it (tools/e2e/companion.cjs).
 'use strict';
 
 class VoiceVersesError extends Error {
@@ -9,39 +9,100 @@ class VoiceVersesError extends Error {
   }
 }
 
+const https = require('node:https');
+const tls = require('node:tls');
+
+/** "4F2A 91C3 7B0E" or a full "4F:2A:…" fingerprint, as the letters to compare */
+const clean = (fp) => String(fp || '').toUpperCase().replace(/[^0-9A-F]/g, '');
+
 class VoiceVersesClient {
   /**
-   * @param {{ host: string, port: number, key?: string, onEvent?: (e: object) => void, onState?: (s: 'ok' | 'connecting' | 'lost', why?: string) => void }} o
+   * Over the encrypted connection (Voice Verses 1.19.29): the certificate is Voice Verses' own, so it
+   * is checked against the fingerprint shown in Settings → Other apps and devices, every time.
+   * @param {{ host: string, port: number, fingerprint: string, key?: string, onEvent?: (e: object) => void, onState?: (s: 'ok' | 'connecting' | 'lost', why?: string) => void }} o
    */
   constructor(o) {
     this.host = o.host || '127.0.0.1';
-    this.port = Number(o.port) || 47100;
+    // Voice Verses before 1.19.29 used 47100; its secure connection is the next port
+    this.port = Number(o.port) === 47100 || !Number(o.port) ? 47101 : Number(o.port);
+    this.fingerprint = clean(o.fingerprint);
     this.key = o.key || '';
     this.onEvent = o.onEvent || (() => {});
     this.onState = o.onState || (() => {});
     this.stopped = false;
-    this.abort = null;
+    this.current = null;
     this.retry = null;
   }
 
-  get base() {
-    return `http://${this.host}:${this.port}/api/v1`;
+  /**
+   * The computer's own certificate, once its fingerprint is checked (nothing else is sent before it).
+   * From then on only that exact certificate is trusted, so a key or a code can't reach another computer.
+   */
+  trusted() {
+    if (this.fingerprint.length < 12) return Promise.reject(new VoiceVersesError('Type the fingerprint shown in Voice Verses (Settings → Other apps and devices), so these buttons only talk to your Voice Verses.', 495));
+    if (this.ca) return Promise.resolve(this.ca);
+    return new Promise((resolve, reject) => {
+      const socket = tls.connect({ host: this.host, port: this.port, rejectUnauthorized: false, servername: undefined }, () => {
+        const cert = socket.getPeerCertificate(true);
+        socket.end();
+        if (!cert?.raw || !clean(cert.fingerprint256).startsWith(this.fingerprint)) return reject(new VoiceVersesError('This isn’t your Voice Verses: its fingerprint doesn’t match the one typed in. Check Settings → Other apps and devices.', 495));
+        this.ca = `-----BEGIN CERTIFICATE-----\n${cert.raw.toString('base64').match(/.{1,64}/g).join('\n')}\n-----END CERTIFICATE-----\n`;
+        resolve(this.ca);
+      });
+      socket.setTimeout(8000, () => socket.destroy(new Error('timeout')));
+      socket.on('error', reject);
+    });
   }
 
-  async request(path, { method = 'GET', body } = {}) {
+  /** An encrypted request, to the checked computer only */
+  async open(path, { method = 'GET', body, stream = false } = {}) {
+    const ca = await this.trusted();
+    return new Promise((resolve, reject) => {
+      const data = body ? JSON.stringify(body) : null;
+      const req = https.request(
+        {
+          host: this.host,
+          port: this.port,
+          path: `/api/v1${path}`,
+          method,
+          ca,
+          rejectUnauthorized: true,
+          // The certificate names Voice Verses, not this address: its fingerprint is what counts
+          checkServerIdentity: (_host, cert) => (clean(cert.fingerprint256).startsWith(this.fingerprint) ? undefined : new VoiceVersesError('This isn’t your Voice Verses: its fingerprint doesn’t match.', 495)),
+          timeout: stream ? 0 : 8000,
+          headers: { ...(this.key ? { authorization: `Bearer ${this.key}` } : {}), ...(data ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(data) } : {}) },
+        },
+        resolve,
+      );
+      req.on('timeout', () => req.destroy(new Error('timeout')));
+      req.on('error', reject);
+      if (stream) this.current = req;
+      if (data) req.write(data);
+      req.end();
+    });
+  }
+
+  async request(path, options = {}) {
     let res;
     try {
-      res = await fetch(this.base + path, {
-        method,
-        headers: { ...(this.key ? { authorization: `Bearer ${this.key}` } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
-        body: body ? JSON.stringify(body) : undefined,
-        signal: AbortSignal.timeout(8000),
-      });
-    } catch {
+      res = await this.open(path, options);
+    } catch (e) {
+      if (e instanceof VoiceVersesError) throw e;
       throw new VoiceVersesError(`Voice Verses didn’t answer at ${this.host}:${this.port}. Is it open, with Other apps and devices switched on?`, 0);
     }
-    const json = await res.json().catch(() => null);
-    if (!res.ok) throw new VoiceVersesError(json?.error?.message || `Voice Verses said ${res.status}`, res.status);
+    const text = await new Promise((resolve) => {
+      let t = '';
+      res.on('data', (c) => (t += c));
+      res.on('end', () => resolve(t));
+      res.on('error', () => resolve(t));
+    });
+    let json = null;
+    try {
+      json = JSON.parse(text);
+    } catch {
+      // not JSON
+    }
+    if (res.statusCode >= 400) throw new VoiceVersesError(json?.error?.message || `Voice Verses said ${res.statusCode}`, res.statusCode);
     return json;
   }
 
@@ -74,43 +135,47 @@ class VoiceVersesClient {
     const connect = async () => {
       if (this.stopped) return;
       this.onState('connecting');
-      this.abort = new AbortController();
       try {
-        const res = await fetch(`${this.base}/events?types=${encodeURIComponent(types)}&key=${encodeURIComponent(this.key)}`, { signal: this.abort.signal });
-        if (res.status === 401) {
-          this.onState('lost', 'This button panel is no longer paired. Pair it again with a new code.');
+        const res = await this.open(`/events?types=${encodeURIComponent(types)}`, { stream: true });
+        if (res.statusCode === 401) {
+          this.onState('lost', 'This button panel is no longer paired (or its key stopped). Pair it again with a new code.');
           return;
         }
-        if (!res.ok || !res.body) throw new Error(String(res.status));
+        if (res.statusCode !== 200) throw new Error(String(res.statusCode));
         this.onState('ok');
         wait = 1000;
-        const reader = res.body.getReader();
-        const text = new TextDecoder();
         let buffer = '';
-        for (;;) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += text.decode(value, { stream: true });
-          let cut;
-          while ((cut = buffer.indexOf('\n\n')) >= 0) {
-            const chunk = buffer.slice(0, cut);
-            buffer = buffer.slice(cut + 2);
-            const data = chunk
-              .split('\n')
-              .filter((l) => l.startsWith('data:'))
-              .map((l) => l.slice(5).trimStart())
-              .join('\n');
-            if (data) {
-              try {
-                this.onEvent(JSON.parse(data));
-              } catch {
-                // Not an event (a keep-alive): ignore
+        await new Promise((done) => {
+          res.setEncoding('utf8');
+          res.on('data', (chunk) => {
+            buffer += chunk;
+            let cut;
+            while ((cut = buffer.indexOf('\n\n')) >= 0) {
+              const piece = buffer.slice(0, cut);
+              buffer = buffer.slice(cut + 2);
+              const data = piece
+                .split('\n')
+                .filter((l) => l.startsWith('data:'))
+                .map((l) => l.slice(5).trimStart())
+                .join('\n');
+              if (data) {
+                try {
+                  this.onEvent(JSON.parse(data));
+                } catch {
+                  // Not an event (a keep-alive): ignore
+                }
               }
             }
-          }
+          });
+          res.on('end', done);
+          res.on('error', done);
+          res.on('close', done);
+        });
+      } catch (e) {
+        if (e instanceof VoiceVersesError) {
+          this.onState('lost', e.message);
+          return;
         }
-      } catch {
-        // Lost: try again below
       }
       if (this.stopped) return;
       this.onState('lost', 'Lost Voice Verses. Trying again…');
@@ -123,7 +188,7 @@ class VoiceVersesClient {
   stop() {
     this.stopped = true;
     clearTimeout(this.retry);
-    this.abort?.abort();
+    this.current?.destroy();
   }
 }
 

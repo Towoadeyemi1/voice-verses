@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react';
-import { CalendarPlus, Code2, KeyRound, Network, Smartphone, Webhook } from 'lucide-react';
+import { CalendarPlus, Code2, KeyRound, Network, ShieldCheck, Smartphone, Webhook } from 'lucide-react';
 import { toast } from 'sonner';
 import { desktop, type ApiScope, type ApiStatus } from '@/lib/desktop';
 import { DOWNLOAD_PAGE_URL } from '@/lib/releases';
 import { configureApi, loadApiSettings } from '@/modules/localApi';
-import { Hint, List, Note, Row, Section, Sq, Toggle } from './kit';
+import { Hint, List, Note, Row, Section, Seg, Sq, Toggle } from './kit';
+
+/** "Today 10:42" or "Mon 09:55" */
+const when = (iso: string) => {
+  const d = new Date(iso);
+  const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === new Date().toDateString() ? time : `${d.toLocaleDateString(undefined, { weekday: 'short' })} ${time}`;
+};
 
 const REPO_DOCS = 'https://github.com/Towoadeyemi1/voice-verses/blob/main/docs/api/README.md';
 
@@ -127,13 +134,20 @@ export function DevicesPage() {
 
       {on && (
         <>
-          <Section title="Where they find Voice Verses">
+          <Section title="Secure connection" aside="Encrypted, so nobody on the same Wi-Fi can copy a key.">
             <List>
               <Row lead={<Sq tint="indigo" icon={Network} />} title="The address" desc={address ? <span className="st-addr" data-api-address>{address}</span> : 'Not on a network right now.'}>
                 {status?.listening ? <span className="st-pill accent">{status.listening} following now</span> : null}
               </Row>
+              <Row lead={<Sq tint="indigo" icon={ShieldCheck} />} title="This computer’s fingerprint" desc="A device checks it when it pairs: if it doesn’t match, the device isn’t talking to this computer.">
+                {status?.short ? (
+                  <span className="st-fingerprint" data-api-fingerprint={status.fingerprint ?? ''} aria-label={`Fingerprint ${status.short}`}>
+                    {status.short}
+                  </span>
+                ) : null}
+              </Row>
             </List>
-            <Hint>Apps that look for it on the network find it by themselves, as “Voice Verses”. It uses the same port as the network screens.</Hint>
+            <Hint>Apps that look for it on the network find it by themselves, as “Voice Verses”, with its fingerprint. Keys only work over this secure connection; the network screens, which can only show, stay as they are.</Hint>
           </Section>
 
           <Section title="Pair a device" data-api-pair>
@@ -177,7 +191,7 @@ export function DevicesPage() {
               {status?.devices.length ? (
                 status.devices.map((d) => (
                   <div key={d.id} data-api-device={d.name}>
-                    <Row lead={<Sq tint={d.scopes.includes('control') ? 'orange' : 'teal'} icon={Smartphone} />} title={d.name} desc={`${allowed(d.scopes)} · ${ago(d.lastUsed)}`}>
+                    <Row attention={!!d.stopped} lead={<Sq tint={d.stopped ? 'slate' : d.scopes.includes('control') ? 'orange' : 'teal'} icon={Smartphone} />} title={d.name} desc={d.stopped ?? `${allowed(d.scopes)} · ${ago(d.lastUsed)}${d.lastAction ? ` (${d.lastAction})` : ''}`} data-api-stopped={d.stopped ? 'yes' : undefined}>
                       <button type="button" className="st-btn ghost" onClick={() => void remove(d.id, d.name)}>
                         Remove
                       </button>
@@ -196,7 +210,47 @@ export function DevicesPage() {
                 <Row dim lead={<Sq tint="slate" icon={Smartphone} />} title="Nothing paired yet" desc="Show a pairing code above, then type it in the other app." />
               )}
             </List>
+            {api.setKeyLifetime && (
+              <List plain>
+                <Row title="A key stops working when it goes unused for" desc="So an old phone or a lent laptop can’t still control the screens later.">
+                  <Seg
+                    label="A key stops working after"
+                    value={String(status?.keyLifetimeDays ?? 90) as '30' | '90' | '180' | '0'}
+                    onChange={async (v) => (await api.setKeyLifetime!(Number(v)), refresh())}
+                    options={[
+                      { id: '30', label: '1 month' },
+                      { id: '90', label: '3 months' },
+                      { id: '180', label: '6 months' },
+                      { id: '0', label: 'Never' },
+                    ]}
+                  />
+                </Row>
+              </List>
+            )}
           </Section>
+
+          {status?.activity && (
+            <Section title="What devices did" aside="Kept for 7 days on this computer." data-api-activity>
+              <List plain>
+                {status.activity.length ? (
+                  <ul className="st-log">
+                    {status.activity.slice(0, 30).map((a, i) => (
+                      <li key={i}>
+                        <span>{when(a.at)}</span>
+                        <span>
+                          <b>{a.action}</b>
+                          {a.detail ? ` ${a.device ? (a.action === 'Paired' ? a.detail : `: ${a.detail}`) : a.detail}` : ''}
+                          {a.device ? `${a.action === 'Paired' ? '' : ','} ${a.action === 'Paired' ? `(${a.device})` : `from ${a.device}`}` : ''}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <Row dim title="Nothing yet" desc="What a paired device does to the screens shows here: Take, Next, Clear, the logo." />
+                )}
+              </List>
+            </Section>
+          )}
 
           <Section title="For the people who make the other apps">
             <List>

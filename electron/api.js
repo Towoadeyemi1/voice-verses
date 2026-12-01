@@ -13,6 +13,12 @@
 // over Server-Sent Events or a WebSocket at /api/v1/events, and to signed webhooks.
 // Commands go to the operator's window, which answers them (src/core/commands.ts).
 //
+// Device control (1.19.29, approved mock-up docs/design/device-control.html): keys work only over
+// the encrypted connection (its own self-signed certificate, electron/tlsCert.js, checked by its
+// fingerprint), so nobody on the same Wi-Fi can copy one; a device paired before that pairs again
+// once. What each device did is kept for 7 days and the live screen says it; the booth can pause
+// all control from devices at once; a key stops working when it goes unused for a chosen time.
+//
 // No Electron imports here, so tools/checks/api-check.mjs can test it in plain Node.
 import crypto from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
@@ -27,6 +33,11 @@ const PACKAGE_LIMIT = 4 * 1024 * 1024;
 const ANSWER_MS = 6000;
 const MAX_DEVICES = 50;
 const MAX_HOOKS = 10;
+const DAY = 86_400_000;
+/** What devices did: kept this long, at most this many */
+const ACTIVITY_DAYS = 7;
+const ACTIVITY_MAX = 500;
+export const LIFETIMES = [30, 90, 180, 0];
 
 let storePath = null;
 let appVersion = '';
@@ -34,7 +45,12 @@ let sendCommand = null; // (message) => boolean: delivers a command to the opera
 let onChange = () => {};
 let spec = { openapi: null, asyncapi: null };
 
-let devices = []; // { id, name, scopes, hash, createdAt, lastUsed, webhooks: [{ id, url, types, secret, createdAt, failures, paused }] }
+let devices = []; // { id, name, scopes, hash, createdAt, lastUsed, lastAction, secure, webhooks: [{ id, url, types, secret, createdAt, failures, paused }] }
+/** paused: control from devices paused by the booth; keyLifetimeDays: 0 = never */
+let settings = { paused: false, keyLifetimeDays: 90 };
+let activity = []; // { at, device, deviceId, action, detail }
+/** The encrypted connection: { port, fingerprint, short } once it runs */
+let secure = null;
 let loaded = null;
 let pairing = null; // { code, scopes, expires, tries }
 let modules = [];
@@ -60,6 +76,8 @@ async function load() {
   try {
     const saved = JSON.parse(await readFile(storePath, 'utf8'));
     devices = Array.isArray(saved.devices) ? saved.devices.filter((d) => d && typeof d.hash === 'string') : [];
+    settings = { ...settings, ...(saved.settings ?? {}) };
+    activity = Array.isArray(saved.activity) ? saved.activity.filter((a) => a && Date.now() - Date.parse(a.at) < ACTIVITY_DAYS * DAY).slice(-ACTIVITY_MAX) : [];
   } catch {
     devices = [];
   }
@@ -71,7 +89,7 @@ function save() {
     if (!storePath) return;
     await mkdir(dirname(storePath), { recursive: true });
     const temp = `${storePath}.${process.pid}.tmp`;
-    await writeFile(temp, JSON.stringify({ devices }, null, 2), { mode: 0o600 });
+    await writeFile(temp, JSON.stringify({ devices, settings, activity }, null, 2), { mode: 0o600 });
     await rename(temp, storePath);
   }).catch(() => {});
   return saving;
@@ -83,7 +101,16 @@ const newId = (prefix) => `${prefix}_${crypto.randomBytes(9).toString('base64url
 // ---- What Settings shows -------------------------------------------------------------------
 
 const publicHook = (h) => ({ id: h.id, url: h.url, types: h.types, createdAt: h.createdAt, failures: h.failures ?? 0, paused: Boolean(h.paused) });
-const publicDevice = (d) => ({ id: d.id, name: d.name, scopes: d.scopes, createdAt: d.createdAt, lastUsed: d.lastUsed ?? null, webhooks: (d.webhooks ?? []).map(publicHook) });
+const publicDevice = (d) => ({ id: d.id, name: d.name, scopes: d.scopes, createdAt: d.createdAt, lastUsed: d.lastUsed ?? null, lastAction: d.lastAction ?? null, stopped: stoppedWhy(d), webhooks: (d.webhooks ?? []).map(publicHook) });
+
+/** Why a device's key no longer works, in words; null while it works */
+export function stoppedWhy(d, now = Date.now()) {
+  if (!d.secure) return 'Paired before the secure connection. Pair it again to use it.';
+  const days = settings.keyLifetimeDays;
+  const last = Date.parse(d.lastUsed ?? d.createdAt);
+  if (days > 0 && now - last > days * DAY) return `Stopped: not used for ${days === 30 ? 'a month' : `${Math.round(days / 30)} months`}. Pair it again to use it.`;
+  return null;
+}
 
 export async function overview() {
   await loaded;
@@ -91,7 +118,43 @@ export async function overview() {
     pairing: pairing && pairing.expires > Date.now() ? { code: pairing.code, scopes: pairing.scopes, expires: pairing.expires } : null,
     devices: devices.map(publicDevice),
     listening: streams.size,
+    paused: Boolean(settings.paused),
+    keyLifetimeDays: settings.keyLifetimeDays,
+    activity: activity.slice(-100).reverse(),
+    secure,
   };
+}
+
+/** The encrypted connection is running (or not, with null): devices are told where and its fingerprint */
+export function setSecure(info) {
+  secure = info ? { port: info.port, fingerprint: info.fingerprint, short: info.short } : null;
+}
+
+/** Pause (or allow again) control of the screens from every device; they can still see what is on */
+export async function setPaused(paused) {
+  await loaded;
+  settings.paused = Boolean(paused);
+  remember(null, paused ? 'Paused' : 'Allowed again', 'control from devices, in the booth');
+  await save();
+  onChange({ paused: settings.paused });
+  return overview();
+}
+
+/** How long a key may go unused before it stops working (days; 0 = never) */
+export async function setKeyLifetime(days) {
+  await loaded;
+  if (LIFETIMES.includes(Number(days))) settings.keyLifetimeDays = Number(days);
+  await save();
+  onChange();
+  return overview();
+}
+
+/** Something a device did (or the booth did about devices), for Settings and the live screen */
+function remember(device, action, detail = '') {
+  activity.push({ at: new Date().toISOString(), device: device?.name ?? null, deviceId: device?.id ?? null, action, detail });
+  const since = Date.now() - ACTIVITY_DAYS * DAY;
+  activity = activity.filter((a) => Date.parse(a.at) >= since).slice(-ACTIVITY_MAX);
+  if (device) device.lastAction = action;
 }
 
 /** A new six-digit code for one device, with what it will be allowed to do. */
@@ -114,6 +177,7 @@ export async function removeDevice(id) {
   await loaded;
   const device = devices.find((d) => d.id === id);
   devices = devices.filter((d) => d.id !== id);
+  if (device) remember(null, 'Removed', device.name);
   for (const s of [...streams]) if (s.device === id) s.close();
   for (const h of device?.webhooks ?? []) hookQueues.delete(h.id);
   await save();
@@ -210,8 +274,8 @@ function deliver(device, hook, event) {
 
 // ---- Commands to the operator's window -----------------------------------------------------
 
-/** Asks the operator's window to do something; resolves with { ok, status?, message?, result? }. */
-function ask(command, body, ms = ANSWER_MS) {
+/** Asks the operator's window to do something (for a device: `by`); resolves with { ok, status?, message?, result? }. */
+function ask(command, body, ms = ANSWER_MS, by = null) {
   return new Promise((resolve) => {
     const id = crypto.randomUUID();
     const timer = setTimeout(() => {
@@ -219,7 +283,7 @@ function ask(command, body, ms = ANSWER_MS) {
       resolve({ ok: false, status: 504, message: 'Voice Verses did not answer. Is the app open?' });
     }, ms);
     pending.set(id, { resolve, timer });
-    const sent = sendCommand?.({ id, command, body: body ?? {} });
+    const sent = sendCommand?.({ id, command, body: body ?? {}, by: by ? { id: by.id, name: by.name } : null });
     if (!sent) {
       clearTimeout(timer);
       pending.delete(id);
@@ -277,7 +341,10 @@ function readBody(req, limit = BODY_LIMIT) {
   });
 }
 
-/** The device a request's key belongs to, or null. `?key=` is accepted for event streams only. */
+/**
+ * The device a request's key belongs to, or null; `{ stopped }` when its key no longer works (paired
+ * before the secure connection, or unused too long). `?key=` is accepted for event streams only.
+ */
 function deviceFor(req, url, allowQuery) {
   const header = /^Bearer\s+(\S+)$/i.exec(req.headers.authorization ?? '');
   const key = header?.[1] ?? (allowQuery ? url.searchParams.get('key') : null);
@@ -286,6 +353,8 @@ function deviceFor(req, url, allowQuery) {
   for (const d of devices) {
     const mine = Buffer.from(d.hash, 'hex');
     if (mine.length === h.length && crypto.timingSafeEqual(mine, h)) {
+      const why = stoppedWhy(d);
+      if (why) return { stopped: why };
       const now = new Date().toISOString();
       // Remembered at most once a minute
       if (!d.lastUsed || Date.parse(now) - Date.parse(d.lastUsed) > 60_000) {
@@ -329,8 +398,9 @@ async function pair(req, res) {
   if (devices.length >= MAX_DEVICES) return problem(res, 409, 'too_many_devices', 'Remove a device in Voice Verses first.');
   const name = String(body.name ?? '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60) || 'A device';
   const key = `vv1_${crypto.randomBytes(32).toString('base64url')}`;
-  const device = { id: newId('dev'), name, scopes: pairing.scopes, hash: hash(key), createdAt: new Date().toISOString(), lastUsed: null, webhooks: [] };
+  const device = { id: newId('dev'), name, scopes: pairing.scopes, hash: hash(key), createdAt: new Date().toISOString(), lastUsed: null, secure: true, webhooks: [] };
   devices.push(device);
+  remember(device, 'Paired', 'with a code shown in the booth');
   pairing = null;
   await save();
   onChange({ paired: device.name });
@@ -364,6 +434,8 @@ const patternsFrom = (url) => {
 };
 
 const LIVE_ACTIONS = new Set(['show', 'next', 'take', 'clear', 'logo', 'advance', 'back']);
+/** Each action as the booth reads it */
+const ACTION_WORDS = { show: 'Show', next: 'Next', take: 'Take', clear: 'Clear', logo: 'Logo', advance: 'Forward', back: 'Back' };
 
 /** Handles a request under /api. */
 export async function handle(req, res, pathname) {
@@ -379,18 +451,22 @@ export async function handle(req, res, pathname) {
     // Open to all: what this is, and how to use it
     if (path === '/api' || path === '/api/v1') {
       if (method !== 'GET') return problem(res, 405, 'method', 'Use GET.');
-      return json(res, 200, { name: 'Voice Verses', version: appVersion, api: '1', pairing: Boolean(pairing && pairing.expires > Date.now()), docs: { openapi: '/api/v1/openapi.json', asyncapi: '/api/v1/asyncapi.json' } });
+      return json(res, 200, { name: 'Voice Verses', version: appVersion, api: '1', pairing: Boolean(pairing && pairing.expires > Date.now()), secure: secure ? { port: secure.port, fingerprint: secure.fingerprint } : null, docs: { openapi: '/api/v1/openapi.json', asyncapi: '/api/v1/asyncapi.json' } });
     }
     if (path === '/api/v1/openapi.json' || path === '/api/v1/asyncapi.json') {
       const doc = path.endsWith('openapi.json') ? spec.openapi : spec.asyncapi;
       return doc ? json(res, 200, doc) : problem(res, 404, 'not_found', 'Not found.');
     }
+    // Keys only over the encrypted connection, so nobody on the same Wi-Fi can copy one
+    if (!req.socket?.encrypted) return problem(res, 403, 'use_https', secure ? `Use the secure connection: https on port ${secure.port}, and check the fingerprint shown in Voice Verses (${secure.short}).` : 'Use the secure connection (https).');
     if (path === '/api/v1/pair') {
       if (method !== 'POST') return problem(res, 405, 'method', 'Use POST.');
       return await pair(req, res);
     }
 
-    const device = deviceFor(req, url, path === '/api/v1/events');
+    const found = deviceFor(req, url, path === '/api/v1/events');
+    if (found?.stopped) return problem(res, 401, 'key_stopped', found.stopped);
+    const device = found;
     if (!device) return problem(res, 401, 'not_paired', 'Pair this device first: POST /api/v1/pair with the code shown in Voice Verses.');
     const may = (scope) => device.scopes.includes(scope);
     const forbid = (scope) => problem(res, 403, 'not_allowed', `This device is not allowed to ${scope === 'control' ? 'control the screens' : scope === 'write' ? 'send things in' : 'read'}. Pair it again with that allowed.`);
@@ -413,7 +489,12 @@ export async function handle(req, res, pathname) {
       if (method !== 'POST') return problem(res, 405, 'method', 'Use POST.');
       if (!may('write')) return forbid('write');
       const body = await readBody(req, PACKAGE_LIMIT);
-      const answer = await ask('services.receive', { package: body, app: device.name }, 30_000);
+      const answer = await ask('services.receive', { package: body, app: device.name }, 30_000, device);
+      if (answer.ok) {
+        remember(device, 'Sent in', String(body?.service?.name ?? 'a service').slice(0, 80));
+        void save();
+        onChange();
+      }
       return answer.ok ? json(res, answer.result?.created ? 201 : 200, answer.result) : problem(res, answer.status ?? 400, 'not_used', answer.message);
     }
     const packagePath = /^\/api\/v1\/services\/([\w-]+)\/package$/.exec(path);
@@ -428,9 +509,15 @@ export async function handle(req, res, pathname) {
     if (live && LIVE_ACTIONS.has(live[1])) {
       if (method !== 'POST') return problem(res, 405, 'method', 'Use POST.');
       if (!may('control')) return forbid('control');
+      if (settings.paused) return problem(res, 423, 'paused', 'The booth has paused control from other devices. You can still see what’s on.');
       const body = await readBody(req);
       if ((live[1] === 'show' || live[1] === 'next') && typeof body.reference !== 'string') return problem(res, 400, 'no_reference', 'Give a reference, e.g. { "reference": "John 3:16" }.');
-      const answer = await ask(`live.${live[1]}`, body);
+      const answer = await ask(`live.${live[1]}`, body, ANSWER_MS, device);
+      if (answer.ok) {
+        remember(device, ACTION_WORDS[live[1]], live[1] === 'show' || live[1] === 'next' ? String(body.reference).slice(0, 60) : '');
+        void save();
+        onChange();
+      }
       return answer.ok ? json(res, 200, { ok: true, ...(answer.result ?? {}) }) : problem(res, answer.status ?? 409, 'not_done', answer.message);
     }
 
@@ -506,8 +593,9 @@ export async function upgrade(req, socket) {
   };
   const key = req.headers['sec-websocket-key'];
   if (String(req.headers.upgrade ?? '').toLowerCase() !== 'websocket' || typeof key !== 'string') return refuse(400, 'Bad Request');
+  if (!req.socket?.encrypted) return refuse(403, 'Forbidden');
   const device = deviceFor(req, url, true);
-  if (!device) return refuse(401, 'Unauthorized');
+  if (!device || device.stopped) return refuse(401, 'Unauthorized');
   if (!device.scopes.includes('read')) return refuse(403, 'Forbidden');
   const accept = crypto.createHash('sha1').update(`${key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest('base64');
   socket.write(`HTTP/1.1 101 Switching Protocols\r\nupgrade: websocket\r\nconnection: Upgrade\r\nsec-websocket-accept: ${accept}\r\n\r\n`);

@@ -419,7 +419,9 @@ const esc = async (win) => {
   await win.locator('[data-api-pair-start]').click();
   await win.waitForTimeout(700);
   await shot(win, 'devices-2-code', [m(win.locator('[data-api-code] .code'), 1, 'tl'), m(win.locator('[data-api-code] button'), 2, 'tr')]);
-  const apiAddress = (await win.locator('[data-api-address]').innerText().catch(() => '')).trim().replace(/^http:\/\/[^/:]+/, 'http://127.0.0.1');
+  // Over the secure connection (1.19.29): this script trusts Voice Verses' own certificate
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+  const apiAddress = (await win.locator('[data-api-address]').innerText().catch(() => '')).trim().replace(/^https?:\/\/[^/:]+/, 'https://127.0.0.1');
   const code = (await win.locator('[data-api-code] .code').innerText().catch(() => '')).replace(/\D/g, '');
   await fetch(`${apiAddress}/pair`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code, name: 'Stream Deck in the booth' }) }).catch(() => {});
   await win.waitForTimeout(900);

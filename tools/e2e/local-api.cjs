@@ -3,7 +3,14 @@
 // one in Next and takes it, goes forward, clears and shows the logo; events stream out; a
 // read-only device can't control; Remove ends a device's key; Bonjour answers for
 // _voiceverses._tcp; turning it off stops the API but leaves the network screens alone.
+// Device control (1.19.29): over the encrypted connection only (Settings shows its fingerprint,
+// which matches the certificate); the live screen says which device put a verse up, its devices
+// button pauses control (refused, then allowed again); Settings shows what devices did.
+// The test trusts Voice Verses' self-signed certificate, and checks its fingerprint itself below.
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+process.removeAllListeners('warning');
 const dgram = require('dgram');
+const tls = require('tls');
 const { OUT, launch, check, done } = require('./lib.cjs');
 
 const PORT = 47187;
@@ -16,7 +23,7 @@ const PORT = 47187;
     localStorage.setItem('voice-verses-network', JSON.stringify({ enabled: false, port }));
   }, PORT);
   await win.waitForTimeout(1500);
-  const base = `http://127.0.0.1:${PORT}/api/v1`;
+  const base = `https://127.0.0.1:${PORT + 1}/api/v1`;
   const call = async (path, { method = 'GET', key, body } = {}) => {
     const res = await fetch(base + path, { method, headers: { ...(key ? { authorization: `Bearer ${key}` } : {}), ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
     return { status: res.status, json: await res.json().catch(() => null) };
@@ -34,7 +41,15 @@ const PORT = 47187;
   await win.locator('#api-switch').click();
   await win.waitForTimeout(1200);
   const address = (await win.locator('[data-api-address]').innerText()).trim();
-  check('turned on, it shows its address on the church network', new RegExp(`^http://[\\d.]+:${PORT}/api/v1$`).test(address), address);
+  check('turned on, it shows its secure address on the church network', new RegExp(`^https://[\\d.]+:${PORT + 1}/api/v1$`).test(address), address);
+  const shown12 = (await win.locator('[data-api-fingerprint]').innerText()).trim();
+  const seen = await new Promise((resolve) => {
+    const s = tls.connect({ host: '127.0.0.1', port: PORT + 1, rejectUnauthorized: false }, () => (resolve(s.getPeerCertificate().fingerprint256), s.end()));
+    s.on('error', () => resolve(''));
+  });
+  check('Settings shows this computer’s fingerprint, and it is the certificate’s', /^[0-9A-F]{4} [0-9A-F]{4} [0-9A-F]{4}$/.test(shown12) && seen.replace(/:/g, '').startsWith(shown12.replace(/ /g, '')), `${shown12} vs ${seen}`);
+  const overPlain = await fetch(`http://127.0.0.1:${PORT}/api/v1/pair`, { method: 'POST', body: '{"code":"000000"}' });
+  check('plain http pairs nothing: use the secure connection', overPlain.status === 403 && (await overPlain.json()).error.code === 'use_https');
   const about = await call('');
   check('the API answers', about.status === 200 && about.json.name === 'Voice Verses' && about.json.api === '1');
   check('…and its description', (await call('/openapi.json')).json?.openapi === '3.1.0');
@@ -91,6 +106,30 @@ const PORT = 47187;
   await call('/live/logo', { method: 'POST', key });
   await win.waitForTimeout(400);
   check('logo shows the logo', (await lastLive())?.kind === 'logo');
+  check('the live screen says which device put it up', await (async () => { for (let i = 0; i < 20; i++) { if (/Put on by Stream Deck · just now/.test(await win.locator('[data-remote-by]').innerText().catch(() => ''))) return true; await win.waitForTimeout(200); } return false; })(), await win.locator('[data-remote-by]').innerText().catch(() => '(none)'));
+  await win.screenshot({ path: `${OUT}/local-api-3b-put-on-by.png` });
+
+  // Pause every device from the live screen
+  check('the live screen shows how many devices can control', (await win.locator('[data-devices-control]').getAttribute('aria-label')) === '1 device can control the screens' && /1 device/.test(await win.locator('[data-devices-control]').innerText().catch(() => '')));
+  await win.locator('[data-devices-control]').click();
+  await win.waitForTimeout(400);
+  check('…and what they did today', /Logo, from Stream Deck/.test(await win.locator('[data-devices-today]').innerText().catch(() => '')) && /Take, from Stream Deck/.test(await win.locator('[data-devices-today]').innerText().catch(() => '')));
+  await win.screenshot({ path: `${OUT}/local-api-3c-devices.png` });
+  await win.locator('[data-devices-switch]').click();
+  await win.waitForTimeout(600);
+  const refused = await call('/live/take', { method: 'POST', key });
+  check('paused: a device can’t change the screens, and is told why', refused.status === 423 && /paused control/.test(refused.json?.error?.message ?? ''), JSON.stringify(refused.json));
+  check('…but can still see what’s on', (await call('/live', { key })).status === 200);
+  await win.keyboard.press('Escape');
+  await win.waitForTimeout(300);
+  check('…and the live screen says Devices paused', /Devices paused/.test(await win.locator('[data-devices-control]').innerText()));
+  await win.screenshot({ path: `${OUT}/local-api-3d-paused.png` });
+  await win.locator('[data-devices-control]').click();
+  await win.waitForTimeout(300);
+  await win.locator('[data-devices-switch]').click();
+  await win.waitForTimeout(600);
+  await win.keyboard.press('Escape');
+  check('allowed again: control works', (await call('/live/logo', { method: 'POST', key })).status === 200);
   check('GET /live agrees', (await call('/live', { key })).json?.live?.kind === 'logo');
   await win.waitForTimeout(300);
   check('the event stream carried every change', ['John 3:16', 'Romans 8:28', 'Romans 8:29'].every((r) => streamed.includes(`"reference":"${r}"`)) && streamed.includes('"kind":"logo"') && !streamed.includes('next.changed'));
@@ -101,6 +140,9 @@ const PORT = 47187;
   await win.waitForTimeout(800);
   await win.locator('[data-pane="devices"]').click();
   await win.waitForTimeout(600);
+  check('Settings: what devices did, and what each did last', /Take,? from Stream Deck/.test(await win.locator('[data-api-activity]').innerText()) && /\(Logo\)/.test(await win.locator('[data-api-device="Stream Deck"]').innerText()), (await win.locator('[data-api-device="Stream Deck"]').innerText()).slice(0, 120));
+  check('…and how long a key may go unused (3 months)', (await win.locator('[role="radio"][aria-checked="true"]').filter({ hasText: '3 months' }).count()) === 1);
+  await win.screenshot({ path: `${OUT}/local-api-3e-settings.png`, fullPage: true });
   await win.locator('[role="switch"][aria-label="Allow it to control the screens"]').click();
   await win.locator('[data-api-pair-start]').click();
   await win.waitForTimeout(500);
@@ -116,8 +158,9 @@ const PORT = 47187;
     q.writeUInt16BE(1, 4);
     s.on('message', (m) => {
       // An answer (records > 0) naming our service and carrying this port in its SRV record
+      // The secure port: devices are sent to the encrypted connection
       const port = Buffer.alloc(2);
-      port.writeUInt16BE(PORT);
+      port.writeUInt16BE(PORT + 1);
       if (m.includes(Buffer.from('_voiceverses')) && m.readUInt16BE(6) > 0 && m.includes(port)) {
         s.close();
         resolve(true);

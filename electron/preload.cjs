@@ -118,6 +118,8 @@ contextBridge.exposeInMainWorld('voiceVerses', {
     stopPairing: () => invoke('api:pair-stop'),
     removeDevice: (id) => invoke('api:remove-device', id),
     removeWebhook: (deviceId, hookId) => invoke('api:remove-webhook', deviceId, hookId),
+    setPaused: (paused) => invoke('api:pause', paused),
+    setKeyLifetime: (days) => invoke('api:key-lifetime', days),
     event: (event) => ipcRenderer.send('api:event', event),
     setModules: (list) => ipcRenderer.send('api:modules', list),
     reply: (id, answer) => invoke('api:reply', id, answer),

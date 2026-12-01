@@ -461,3 +461,11 @@
 .vvs .pc-map dt { font-weight: 650; color: var(--s-ink); }
 .vvs .pc-map dd { margin: 0; color: var(--s-ink-2); }
 @media (max-width: 640px) { .vvs .pc-map > div { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Device control (1.19.29, approved mock-up docs/design/device-control.html) */
+.vvs .st-fingerprint { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 15px; font-weight: 700; letter-spacing: .08em; padding: 3px 9px; border-radius: 8px; background: var(--s-fill-2); color: var(--s-ink); white-space: nowrap; }
+.vvs .st-log { margin: 0; padding: 4px 16px 8px; list-style: none; font-size: 13.5px; }
+.vvs .st-log li { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-top: 1px solid var(--s-line); color: var(--s-ink); }
+.vvs .st-log li:first-child { border-top: 0; }
+.vvs .st-log li > span:first-child { color: var(--s-ink-2); font-variant-numeric: tabular-nums; }
+.vvs .st-log b { font-weight: 650; }

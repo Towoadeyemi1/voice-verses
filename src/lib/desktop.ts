@@ -81,25 +81,48 @@ export interface ApiDevice {
   scopes: ApiScope[];
   createdAt: string;
   lastUsed: string | null;
+  /** What it last did: Take, Next, Show… (1.19.29) */
+  lastAction?: string | null;
+  /** Why its key no longer works, in words (unused too long, or paired before the secure connection) */
+  stopped?: string | null;
   webhooks: ApiWebhook[];
+}
+/** Something a device did, or the booth did about devices (1.19.29); kept 7 days */
+export interface ApiActivity {
+  at: string;
+  device: string | null;
+  deviceId: string | null;
+  action: string;
+  detail: string;
 }
 export interface ApiOverview {
   pairing: { code: string; scopes: ApiScope[]; expires: number } | null;
   devices: ApiDevice[];
   /** Event streams open now */
   listening: number;
+  /** Control from devices paused by the booth (1.19.29) */
+  paused?: boolean;
+  /** A key stops working after this many days unused; 0 = never */
+  keyLifetimeDays?: number;
+  activity?: ApiActivity[];
+  secure?: { port: number; fingerprint: string; short: string } | null;
 }
 export interface ApiStatus extends ApiOverview {
   enabled: boolean;
   running: boolean;
   port: number;
-  /** e.g. http://192.168.1.20:47100/api/v1 */
+  /** e.g. https://192.168.1.20:47101/api/v1 (the encrypted connection, 1.19.29) */
   urls: string[];
+  /** The certificate's fingerprint, and its first 12 characters as people read it */
+  fingerprint?: string | null;
+  short?: string | null;
 }
 export interface ApiCommand {
   id: string;
   command: string;
   body: Record<string, unknown>;
+  /** The device that asked (1.19.29) */
+  by?: { id: string; name: string } | null;
 }
 export type ApiAnswer = { ok: true; result?: unknown } | { ok: false; status: number; message: string };
 
@@ -274,11 +297,15 @@ export interface DesktopBridge {
     stopPairing(): Promise<ApiOverview>;
     removeDevice(id: string): Promise<ApiOverview>;
     removeWebhook(deviceId: string, hookId: string): Promise<ApiOverview>;
+    /** Pause (or allow again) control of the screens from every device (missing before 1.19.29) */
+    setPaused?(paused: boolean): Promise<ApiOverview>;
+    /** How long a key may go unused: 30, 90, 180 days or 0 (never) */
+    setKeyLifetime?(days: number): Promise<ApiOverview>;
     event(event: unknown): void;
     setModules(list: unknown): void;
     reply(id: string, answer: ApiAnswer): Promise<void>;
     onCommand(callback: (message: ApiCommand) => void): () => void;
-    onChange(callback: (detail: { paired?: string }) => void): () => void;
+    onChange(callback: (detail: { paired?: string; paused?: boolean }) => void): () => void;
   };
   library: {
     getFolder(): Promise<string | null>;

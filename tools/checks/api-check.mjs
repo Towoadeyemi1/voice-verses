@@ -1,15 +1,22 @@
 // Checks the local API (electron/api.js) and the Bonjour announcement (electron/mdns.js) in
 // plain Node, on a real HTTP server on a free port: pairing, keys and scopes, live commands,
 // events over Server-Sent Events and WebSocket, signed webhooks, removing a device, and that
-// the API description lists exactly the events in src/core/events.ts. CI CHECK 11:
+// the API description lists exactly the events in src/core/events.ts. Device control (1.19.29):
+// keys only over the encrypted connection (a certificate made here, checked by its fingerprint),
+// pausing control, what each device did, keys that stop when unused or paired before. CI CHECK 11:
 //   node tools/checks/api-check.mjs
+// The test's own client trusts the self-signed certificate (a real device checks its fingerprint, below)
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+process.removeAllListeners('warning');
 import http from 'node:http';
-import net from 'node:net';
+import https from 'node:https';
+import tls from 'node:tls';
 import crypto from 'node:crypto';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as api from '../../electron/api.js';
+import { makeCertificate, fingerprint, shortFingerprint } from '../../electron/tlsCert.js';
 import { answerPacket, parseQuestions, SERVICE } from '../../electron/mdns.js';
 import { bonjourQuery, parseBonjour } from '../../electron/propresenter.js';
 
@@ -38,14 +45,22 @@ await api.init({
   },
 });
 
-const server = http.createServer((req, res) => {
+const certificate = makeCertificate();
+const onApi = (req, res) => {
   const { pathname } = new URL(req.url, 'http://x');
   if (pathname.startsWith('/api')) return void api.handle(req, res, pathname);
   res.writeHead(404).end();
-});
+};
+const server = https.createServer({ cert: certificate.cert, key: certificate.key }, onApi);
 server.on('upgrade', (req, socket) => api.upgrade(req, socket).then((ours) => ours || socket.destroy()));
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}/api/v1`;
+const base = `https://127.0.0.1:${server.address().port}/api/v1`;
+api.setSecure({ port: server.address().port, fingerprint: fingerprint(certificate.cert), short: shortFingerprint(certificate.cert) });
+// The network screens' plain server also carries /api: it says where the secure one is, and takes no keys
+const plain = http.createServer(onApi);
+plain.on('upgrade', (req, socket) => api.upgrade(req, socket).then((ours) => ours || socket.destroy()));
+await new Promise((r) => plain.listen(0, '127.0.0.1', r));
+const plainBase = `http://127.0.0.1:${plain.address().port}/api/v1`;
 
 const call = async (path, { method = 'GET', key, body } = {}) => {
   const res = await fetch(base + path, { method, headers: { ...(key ? { authorization: `Bearer ${key}` } : {}), ...(body !== undefined ? { 'content-type': 'application/json' } : {}) }, body: body !== undefined ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined });
@@ -68,6 +83,19 @@ check('the AsyncAPI document is served', (await call('/asyncapi.json')).json?.as
 const pre = await fetch(`${base}/live/take`, { method: 'OPTIONS' });
 check('a preflight is answered', pre.status === 204);
 
+// The encrypted connection (1.19.29)
+check('GET /api/v1 tells where the secure connection is, with its fingerprint', about.json.secure?.port === server.address().port && about.json.secure.fingerprint === fingerprint(certificate.cert));
+const seen = await new Promise((resolve, reject) => {
+  const s = tls.connect({ host: '127.0.0.1', port: server.address().port, rejectUnauthorized: false }, () => (resolve(s.getPeerCertificate().fingerprint256), s.end()));
+  s.on('error', reject);
+});
+check('a device that checks the fingerprint sees this computer’s certificate', seen === fingerprint(certificate.cert));
+check('…shown to people as 12 characters, e.g. 4F2A 91C3 7B0E', /^[0-9A-F]{4} [0-9A-F]{4} [0-9A-F]{4}$/.test(shortFingerprint(certificate.cert)));
+const plainAbout = await fetch(`${plainBase}`).then((r) => r.json());
+check('plain http still says what this is, and where the secure connection is', plainAbout.name === 'Voice Verses' && plainAbout.secure?.port === server.address().port);
+const plainPair = await fetch(`${plainBase}/pair`, { method: 'POST', body: '{"code":"123456"}' });
+check('plain http pairs nothing: use the secure connection', plainPair.status === 403 && (await plainPair.json()).error.code === 'use_https');
+
 // Without a key
 check('without a key: 401', (await call('/live')).status === 401);
 check('with a made-up key: 401', (await call('/live', { key: 'vv1_nothing' })).status === 401);
@@ -84,6 +112,8 @@ const controlKey = paired.json.key;
 check('…the name is cleaned', paired.json.device.name === 'Stream Deck in the booth');
 check('…with the chosen scopes', paired.json.device.scopes.join() === 'read,control');
 check('the code works once', (await call('/pair', { method: 'POST', body: { code: view.pairing.code } })).status === 403);
+const overPlain = await fetch(`${plainBase}/me`, { headers: { authorization: `Bearer ${controlKey}` } });
+check('a key over plain http is refused (nobody on the Wi-Fi can use a copied key there)', overPlain.status === 403 && (await overPlain.json()).error.code === 'use_https');
 await new Promise((r) => setTimeout(r, 50));
 const saved = readFileSync(store, 'utf8');
 check('only a hash of the key is saved', !saved.includes(controlKey) && saved.includes(crypto.createHash('sha256').update(controlKey).digest('hex')));
@@ -112,6 +142,18 @@ check('a body that isn’t JSON: 400', (await call('/live/show', { method: 'POST
 check('a body too large: 413', (await call('/live/show', { method: 'POST', key: controlKey, body: { reference: 'x'.repeat(70_000) } }).catch(() => ({ status: 413 }))).status === 413);
 const shown = await call('/live/show', { method: 'POST', key: controlKey, body: { reference: 'John 3:16' } });
 check('show goes to the operator’s window and answers', shown.status === 200 && shown.json.live.reference === 'John 3:16' && commands.at(-1).command === 'live.show' && commands.at(-1).body.reference === 'John 3:16');
+check('…saying which device asked', commands.at(-1).by?.name === 'Stream Deck in the booth');
+let o = await api.overview();
+check('what devices did: Show John 3:16, from the Stream Deck', o.activity[0]?.action === 'Show' && o.activity[0].detail === 'John 3:16' && o.activity[0].device === 'Stream Deck in the booth' && o.devices.find((d) => d.name === 'Stream Deck in the booth')?.lastAction === 'Show', JSON.stringify(o.activity.slice(0, 2)));
+check('…and when it paired', o.activity.some((a) => a.action === 'Paired' && a.device === 'Stream Deck in the booth'));
+await api.setPaused(true);
+const whilePaused = await call('/live/show', { method: 'POST', key: controlKey, body: { reference: 'John 3:17' } });
+check('paused by the booth: control is refused, in words', whilePaused.status === 423 && /paused control from other devices/.test(whilePaused.json.error.message));
+check('…but the device can still see what’s on', (await call('/me', { key: controlKey })).status === 200);
+await api.setPaused(false);
+check('allowed again: control works', (await call('/live/show', { method: 'POST', key: controlKey, body: { reference: 'John 3:17' } })).status === 200);
+o = await api.overview();
+check('…and the booth’s pause is in what devices did', o.activity.some((a) => a.action === 'Paused' && a.device === null) && o.paused === false);
 answerWith = () => ({ ok: false, status: 409, message: 'Nothing is waiting in Next.' });
 const take = await call('/live/take', { method: 'POST', key: controlKey });
 check('a refusal comes back in plain words', take.status === 409 && take.json.error.message === 'Nothing is waiting in Next.');
@@ -150,12 +192,12 @@ const readFor = async (ms) => {
   }
 };
 
-// Events over a WebSocket
-const ws = net.connect(server.address().port, '127.0.0.1');
+// Events over a WebSocket (encrypted)
+const ws = tls.connect({ port: server.address().port, host: '127.0.0.1', rejectUnauthorized: false });
 const wsKey = crypto.randomBytes(16).toString('base64');
 let wsData = Buffer.alloc(0);
 ws.on('data', (d) => (wsData = Buffer.concat([wsData, d])));
-await new Promise((r) => ws.once('connect', r));
+await new Promise((r) => ws.once('secureConnect', r));
 ws.write(`GET /api/v1/events?types=live.changed HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${wsKey}\r\nSec-WebSocket-Version: 13\r\nAuthorization: Bearer ${readKey}\r\n\r\n`);
 await new Promise((r) => setTimeout(r, 150));
 const expectAccept = crypto.createHash('sha1').update(`${wsKey}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest('base64');
@@ -207,6 +249,23 @@ const closed = await Promise.race([reader.read(), new Promise((r) => setTimeout(
 check('…and its streams close', closed.done === true, JSON.stringify(closed).slice(0, 60));
 ws.destroy();
 
+// Keys that stop: unused too long, or paired before the secure connection (1.19.29)
+await api.setKeyLifetime(30);
+const old = { secure: true, createdAt: new Date(Date.now() - 40 * 86_400_000).toISOString(), lastUsed: new Date(Date.now() - 31 * 86_400_000).toISOString() };
+check('a key unused for longer than chosen stops, in words', api.stoppedWhy(old) === 'Stopped: not used for a month. Pair it again to use it.', api.stoppedWhy(old));
+check('…one used recently doesn’t', api.stoppedWhy({ ...old, lastUsed: new Date().toISOString() }) === null);
+await api.setKeyLifetime(0);
+check('…and with Never, none stops', api.stoppedWhy(old) === null);
+await api.setKeyLifetime(90);
+check('a device paired before the secure connection pairs again', /Pair it again/.test(api.stoppedWhy({ ...old, secure: undefined, lastUsed: new Date().toISOString() }) ?? ''));
+// A store saved by 1.19.28: its device is asked to pair again
+const legacyKey = 'vv1_legacy-key-from-before';
+const legacyStore = join(dir, 'legacy.json');
+(await import('node:fs')).writeFileSync(legacyStore, JSON.stringify({ devices: [{ id: 'dev_old', name: 'Old phone', scopes: ['read', 'control'], hash: crypto.createHash('sha256').update(legacyKey).digest('hex'), createdAt: new Date().toISOString(), lastUsed: null, webhooks: [] }] }));
+await api.init({ storePath: legacyStore, version: '9.9.9', spec, sendCommand: () => true });
+const legacy = await call('/me', { key: legacyKey });
+check('…its key says so, and Settings shows it stopped', legacy.status === 401 && legacy.json.error.code === 'key_stopped' && (await api.overview()).devices[0].stopped?.startsWith('Paired before'), JSON.stringify(legacy.json));
+
 // The description lists exactly the app's events
 const fromCode = [...readFileSync(new URL('../../src/core/events.ts', import.meta.url), 'utf8').matchAll(/^ {2}'([a-z.]+)':/gm)].map((m) => m[1]).sort();
 const fromSpec = Object.values(spec.asyncapi.components.messages).map((m) => m.name).sort();
@@ -216,7 +275,7 @@ check('openapi.json describes packages', !!spec.openapi.paths['/packages']?.post
 check('openapi.json lists every live action', livePaths.join() === 'advance,back,clear,logo,next,show,take', livePaths.join());
 
 // Bonjour
-const ad = { instance: `Voice Verses on booth.${SERVICE}`, host: 'booth.local', port: 47100, txt: { api: '1', path: '/api/v1', version: '9.9.9' } };
+const ad = { instance: `Voice Verses on booth.${SERVICE}`, host: 'booth.local', port: 47100, txt: { api: '1', path: '/api/v1', version: '9.9.9', tls: '1', fp: fingerprint(certificate.cert) } };
 const records = parseBonjour(answerPacket(ad, { addresses: ['192.168.1.20'] }));
 check('Bonjour answers with the service, port and address', records.some((r) => r.type === 'PTR' && r.to === ad.instance) && records.some((r) => r.type === 'SRV' && r.port === 47100 && r.target === 'booth.local') && records.some((r) => r.type === 'A' && r.address === '192.168.1.20'));
 const q = parseQuestions(bonjourQuery([SERVICE]));
@@ -226,6 +285,8 @@ check('…and ignores answers', parseQuestions(answerPacket(ad, { addresses: [] 
 api.closeAll();
 server.close();
 server.closeAllConnections?.();
+plain.close();
+plain.closeAllConnections?.();
 receiver.close();
 if (failed) {
   console.error(`\n${failed} API check(s) failed`);

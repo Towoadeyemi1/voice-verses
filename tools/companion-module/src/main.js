@@ -40,9 +40,10 @@ class VoiceVersesInstance extends InstanceBase {
 
   getConfigFields() {
     return [
-      { type: 'static-text', id: 'about', width: 12, label: 'Pairing', value: 'In Voice Verses, open Settings → Other apps and devices, switch it on, switch on Control the screens, and choose Show a pairing code. Type the six digits below and save.' },
+      { type: 'static-text', id: 'about', width: 12, label: 'Pairing', value: 'In Voice Verses, open Settings → Other apps and devices, switch it on, switch on Control the screens, and choose Show a pairing code. Type its address, its fingerprint and the six digits below, and save.' },
       { type: 'textinput', id: 'host', label: 'The Voice Verses computer', width: 8, default: '127.0.0.1', tooltip: 'Its address on the church network, from Settings → Other apps and devices. 127.0.0.1 when Companion runs on the same computer.' },
-      { type: 'number', id: 'port', label: 'Port', width: 4, default: 47100, min: 1, max: 65535 },
+      { type: 'number', id: 'port', label: 'Port', width: 4, default: 47101, min: 1, max: 65535, tooltip: 'The secure connection’s port, from the address in Voice Verses (47101 unless the church changed it).' },
+      { type: 'textinput', id: 'fingerprint', label: 'Fingerprint (from Voice Verses)', width: 6, default: '', tooltip: 'Shown in Settings → Other apps and devices, e.g. 4F2A 91C3 7B0E. The buttons only talk to the Voice Verses with this fingerprint.' },
       { type: 'textinput', id: 'code', label: 'Pairing code (six digits, used once)', width: 6, default: '' },
       { type: 'textinput', id: 'name', label: 'Name shown in Voice Verses', width: 6, default: 'Stream Deck' },
       { type: 'textinput', id: 'key', label: 'Key (filled in when paired; leave it)', width: 12, default: '' },
@@ -50,10 +51,11 @@ class VoiceVersesInstance extends InstanceBase {
   }
 
   async connect() {
-    const { host, port, code, name, key } = this.config;
+    const { host, port, fingerprint, code, name, key } = this.config;
     this.client = new VoiceVersesClient({
       host,
       port,
+      fingerprint,
       key,
       onEvent: (e) => this.event(e),
       onState: (s, why) => {
@@ -80,7 +82,7 @@ class VoiceVersesInstance extends InstanceBase {
       this.changed();
       this.client.follow('live.*,next.*');
     } catch (e) {
-      this.updateStatus(e.status === 401 || e.status === 403 ? InstanceStatus.BadConfig : InstanceStatus.ConnectionFailure, e.message);
+      this.updateStatus(e.status === 401 || e.status === 403 || e.status === 495 ? InstanceStatus.BadConfig : InstanceStatus.ConnectionFailure, e.message);
       this.log('error', e.message);
     }
   }

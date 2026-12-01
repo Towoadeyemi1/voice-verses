@@ -2,6 +2,9 @@
 // service (with a message to the operator); its sermon holds the scriptures expected, and
 // loading them puts the first in Next; the same package again updates it; the service goes
 // back out as a package; and a package saved as a file is imported on the Services page.
+// Over the secure connection (1.19.29); the test trusts Voice Verses' own certificate
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+process.removeAllListeners('warning');
 const fs = require('fs');
 const path = require('path');
 const { OUT, launch, check, done } = require('./lib.cjs');
@@ -22,7 +25,7 @@ const today = () => {
   }, PORT);
   await win.reload();
   await win.waitForTimeout(3500);
-  const base = `http://127.0.0.1:${PORT}/api/v1`;
+  const base = `https://127.0.0.1:${PORT + 1}/api/v1`;
   const call = async (p, { method = 'GET', key, body } = {}) => {
     const res = await fetch(base + p, { method, headers: { ...(key ? { authorization: `Bearer ${key}` } : {}), ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
     return { status: res.status, json: await res.json().catch(() => null) };

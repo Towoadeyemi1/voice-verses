@@ -11,13 +11,14 @@
  },
  "servers": [
   {
-   "url": "http://{host}:{port}/api/v1",
+   "url": "https://{host}:{port}/api/v1",
    "variables": {
     "host": {
      "default": "voice-verses.local"
     },
     "port": {
-     "default": "47100"
+     "default": "47101",
+     "description": "The secure port: the network screens' port plus one (Voice Verses 1.19.29). Trust the certificate by its fingerprint (docs/api/README.md)."
     }
    }
   }
