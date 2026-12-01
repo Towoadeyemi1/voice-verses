@@ -30,6 +30,8 @@ const PAIR_TRIES = 5;
 const BODY_LIMIT = 64 * 1024;
 /** A service package can carry songs' words and small pictures */
 const PACKAGE_LIMIT = 4 * 1024 * 1024;
+/** A sermon can carry a few pictures */
+const SERMON_LIMIT = 16 * 1024 * 1024;
 const ANSWER_MS = 6000;
 const MAX_DEVICES = 50;
 const MAX_HOOKS = 10;
@@ -497,6 +499,19 @@ export async function handle(req, res, pathname) {
       }
       return answer.ok ? json(res, answer.result?.created ? 201 : 200, answer.result) : problem(res, answer.status ?? 400, 'not_used', answer.message);
     }
+    // A sermon from the pulpit (1.19.30): into the sermon part of the services it is for
+    if (path === '/api/v1/sermons') {
+      if (method !== 'POST') return problem(res, 405, 'method', 'Use POST.');
+      if (!may('write')) return forbid('write');
+      const body = await readBody(req, SERMON_LIMIT);
+      const answer = await ask('services.sermon', { sermon: body, app: device.name }, 30_000, device);
+      if (answer.ok) {
+        remember(device, 'Sent in', `the sermon “${String(body?.title ?? '').slice(0, 60)}”`);
+        void save();
+        onChange();
+      }
+      return answer.ok ? json(res, 200, answer.result) : problem(res, answer.status ?? 400, 'not_used', answer.message);
+    }
     const packagePath = /^\/api\/v1\/services\/([\w-]+)\/package$/.exec(path);
     if (packagePath) {
       if (method !== 'GET') return problem(res, 405, 'method', 'Use GET.');
@@ -509,12 +524,13 @@ export async function handle(req, res, pathname) {
     if (live && LIVE_ACTIONS.has(live[1])) {
       if (method !== 'POST') return problem(res, 405, 'method', 'Use POST.');
       if (!may('control')) return forbid('control');
-      if (settings.paused) return problem(res, 423, 'paused', 'The booth has paused control from other devices. You can still see what’s on.');
+      // Paused, a device can still put something in Next for the booth (it doesn't change the screens)
+      if (settings.paused && live[1] !== 'next') return problem(res, 423, 'paused', 'The booth has paused control from other devices. You can still see what’s on, and put something in Next.');
       const body = await readBody(req);
-      if ((live[1] === 'show' || live[1] === 'next') && typeof body.reference !== 'string') return problem(res, 400, 'no_reference', 'Give a reference, e.g. { "reference": "John 3:16" }.');
+      if ((live[1] === 'show' || live[1] === 'next') && typeof body.reference !== 'string' && typeof body.text !== 'string' && typeof body.slideId !== 'string') return problem(res, 400, 'no_reference', 'Give a reference, e.g. { "reference": "John 3:16" }, or { "text": "…" }, or a sermon slide’s { "slideId": "…" }.');
       const answer = await ask(`live.${live[1]}`, body, ANSWER_MS, device);
       if (answer.ok) {
-        remember(device, ACTION_WORDS[live[1]], live[1] === 'show' || live[1] === 'next' ? String(body.reference).slice(0, 60) : '');
+        remember(device, ACTION_WORDS[live[1]], live[1] === 'show' || live[1] === 'next' ? String(body.reference ?? body.title ?? body.text ?? answer.result?.live?.title ?? answer.result?.next?.title ?? '').slice(0, 60) : '');
         void save();
         onChange();
       }

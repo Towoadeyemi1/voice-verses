@@ -1678,6 +1678,13 @@
         }
        }
       }
+     },
+     "time": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "When it starts, HH:MM (1.19.30)"
      }
     }
    },

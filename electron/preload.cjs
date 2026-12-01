@@ -42,6 +42,24 @@ contextBridge.exposeInMainWorld('voiceVerses', {
       return () => ipcRenderer.removeListener('pco:progress', listener);
     },
   },
+  // The pulpit's connection to the booth (1.19.30)
+  booth: {
+    find: () => invoke('booth:find'),
+    pair: (options) => invoke('booth:pair', options),
+    status: () => invoke('booth:status'),
+    request: (path, options) => invoke('booth:request', path, options),
+    forget: () => invoke('booth:forget'),
+    onState: (callback) => {
+      const listener = (_event, s) => callback(s);
+      ipcRenderer.on('booth:state', listener);
+      return () => ipcRenderer.removeListener('booth:state', listener);
+    },
+    onEvent: (callback) => {
+      const listener = (_event, e) => callback(e);
+      ipcRenderer.on('booth:event', listener);
+      return () => ipcRenderer.removeListener('booth:event', listener);
+    },
+  },
   secrets: {
     has: (name) => invoke('secrets:has', name),
     set: (name, value) => invoke('secrets:set', name, value),

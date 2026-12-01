@@ -1,9 +1,18 @@
 import { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { CalendarDays, GraduationCap, Images, MonitorUp, Palette, Radio, Settings } from 'lucide-react';
+import { BookOpenText, CalendarDays, GraduationCap, Images, MonitorUp, Palette, Presentation, Radio, Settings } from 'lucide-react';
+import { loadRole } from '@/lib/role';
+import { BoothChip } from '@/components/pulpit/BoothChip';
 import { CountdownControl } from '../CountdownControl';
 import { AlertControl } from '../AlertControl';
 import { showLogo } from '@/lib/showLogo';
+
+/** A computer for preparing and preaching (1.19.30): its sermons, the pulpit, and settings */
+const PULPIT_PAGES = [
+  { path: '/sermons', label: 'My sermons', icon: BookOpenText },
+  { path: '/pulpit', label: 'In the pulpit', icon: Presentation },
+  { path: '/settings', label: 'Settings', icon: Settings },
+];
 
 const PAGES = [
   { path: '/', label: 'Live', icon: Radio },
@@ -37,18 +46,20 @@ export const AppShell = ({
 }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const isOn = (p: (typeof PAGES)[number]) => (p.path === '/' ? pathname === '/' : pathname.startsWith(p.path) || p.also?.some((a) => pathname.startsWith(a)));
+  const pulpit = loadRole() === 'pulpit';
+  const pages: { path: string; label: string; icon: typeof Radio; also?: string[] }[] = pulpit ? PULPIT_PAGES : PAGES;
+  const isOn = (p: { path: string; also?: string[] }) => (p.path === '/' ? pathname === '/' : pathname.startsWith(p.path) || p.also?.some((a) => pathname.startsWith(a)));
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 bg-background/80 backdrop-blur-xl shadow-[0_1px_0_hsl(var(--border))]">
-        <button type="button" onClick={() => navigate('/')} className="flex items-center gap-2.5 w-fit rounded-xl px-1.5 py-1 hover:bg-muted" title="Back to the live screen">
+        <button type="button" onClick={() => navigate(pulpit ? '/sermons' : '/')} className="flex items-center gap-2.5 w-fit rounded-xl px-1.5 py-1 hover:bg-muted" title={pulpit ? 'My sermons' : 'Back to the live screen'}>
           <img src={`${import.meta.env.BASE_URL}cornerstone-logo.png`} alt="" className="w-8 h-8 object-contain" />
           <span className="text-[15px] font-semibold tracking-[-0.01em] hidden md:inline">Voice Verses</span>
         </button>
 
         <nav className="flex p-1 rounded-full bg-muted/70" aria-label="Pages">
-          {PAGES.map((p) => {
+          {pages.map((p) => {
             const Icon = p.icon;
             const on = isOn(p);
             return (
@@ -67,11 +78,17 @@ export const AppShell = ({
         </nav>
 
         <div className="flex items-center justify-end gap-1.5">
-          <AlertControl className="h-9 hidden md:flex" />
-          <CountdownControl className="h-9 hidden md:flex" />
-          <button type="button" onClick={() => showLogo()} className="h-9 px-3 rounded-[10px] text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground" title="Show the church logo on every screen">
-            Logo
-          </button>
+          {pulpit ? (
+            <BoothChip />
+          ) : (
+            <>
+              <AlertControl className="h-9 hidden md:flex" />
+              <CountdownControl className="h-9 hidden md:flex" />
+              <button type="button" onClick={() => showLogo()} className="h-9 px-3 rounded-[10px] text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground" title="Show the church logo on every screen">
+                Logo
+              </button>
+            </>
+          )}
         </div>
       </header>
 
