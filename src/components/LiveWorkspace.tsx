@@ -166,7 +166,9 @@ export const LiveWorkspace = () => {
   useEffect(() => {
     publish(
       'next.changed',
-      !preview ? { kind: 'none' } : 'verse' in preview ? { kind: 'verse', reference: verseReference(preview.verse) } : { kind: 'slide', title: preview.slide.title },
+      !preview ? { kind: 'none' } : 'verse' in preview
+          ? { kind: 'verse', reference: verseReference(preview.verse) }
+          : { kind: 'slide', title: preview.slide.title, ...(preview.slide.type === 'scripture' && 'verse' in preview.slide && preview.slide.verse ? { reference: verseReference(preview.slide.verse) } : {}) },
       'live',
     );
   }, [preview]);
@@ -1436,13 +1438,36 @@ export const LiveWorkspace = () => {
       if (now?.type === 'LOGO') return { kind: 'logo' };
       return { kind: 'none' };
     };
+    // A slide from a sermon in today's services (by its id), or words sent as they are (1.19.30)
+    const slideFor = async (body: Record<string, unknown>): Promise<Slide | null> => {
+      if (typeof body.slideId === 'string') {
+        for (const s of await ServiceStorage.getServices()) for (const sec of s.sections) for (const sub of sec.subsections) for (const sl of sub.slides) if (sl.id === body.slideId) return sl;
+        throw new CommandError(404, 'That slide isn’t in the booth’s services. Send the sermon to its service again.');
+      }
+      if (typeof body.text === 'string' && body.text.trim()) {
+        const text = body.text.trim().slice(0, 2000);
+        const title = typeof body.title === 'string' && body.title.trim() ? body.title.trim().slice(0, 200) : text.split('\n')[0].slice(0, 80);
+        return { id: `remote-${Date.now().toString(36)}`, type: 'announcement', title, content: text };
+      }
+      return null;
+    };
     const offs = [
       answer('live.show', async (body) => {
+        const slide = await slideFor(body);
+        if (slide) {
+          await remote.current.goLive({ slide });
+          return { live: { kind: 'slide', title: slide.title } };
+        }
         const verse = await verseFor(body);
         await remote.current.goLive({ verse });
         return { live: { kind: 'verse', reference: verseReference(verse) } };
       }),
       answer('live.next', async (body) => {
+        const slide = await slideFor(body);
+        if (slide) {
+          remote.current.setPreview({ slide });
+          return { next: { kind: 'slide', title: slide.title } };
+        }
         const verse = await verseFor(body);
         await remote.current.loadChapter(verse.book, verse.chapter);
         remote.current.setPreview({ verse });

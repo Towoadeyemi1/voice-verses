@@ -17,12 +17,13 @@ How to use every part of Voice Verses, step by step. The numbers in each picture
 - [10. Screens: projector, stream and stage](#screens)
 - [11. ProPresenter: three ways to connect](#propresenter)
 - [12. Other apps and devices](#devices)
-- [13. Settings, page by page](#settings)
-- [14. spirit: let it run the service](#spirit)
-- [15. Plan your services](#planning)
-- [16. Media, the Screens page and Presenter](#pages)
-- [17. Training](#training)
-- [18. What the room sees](#room)
+- [13. Sermons and the pulpit](#sermons)
+- [14. Settings, page by page](#settings)
+- [15. spirit: let it run the service](#spirit)
+- [16. Plan your services](#planning)
+- [17. Media, the Screens page and Presenter](#pages)
+- [18. Training](#training)
+- [19. What the room sees](#room)
 - [Keyboard](#keyboard)
 - [When something goes wrong](#trouble)
 - [Every feature, and where to find it](#features)
@@ -54,6 +55,7 @@ The first time Voice Verses opens on a computer, it looks for your microphone, s
 5. **Your services.** Tick the services your church holds (Sunday service, Midweek, Friday Night Prayers…). Each one gets a ready-made order of service. Press **Looks right**.
 6. **Try the demo** plays a two-minute practice sermon, explained step by step. Nothing reaches the room.
 7. **Finish later** closes it. You can open it again any time from Settings → Booth check → **Set up your booth**.
+8. Is this the preacher’s own laptop, for writing and preaching sermons? Choose **Preparing and preaching instead?** under the heading. See [Sermons and the pulpit](#sermons).
 
 ### All four confirmed
 
@@ -491,7 +493,7 @@ A Stream Deck, a phone, or your church’s own apps (a dashboard, Planning Cente
 1. Settings → **Other apps and devices**: switch it on. Switch it off and no other app can use Voice Verses (the network screens have their own switch).
 2. **The address** other apps use, over a secure connection, and **This computer’s fingerprint**: type it in the other app when you pair it, so it only ever talks to this computer. Most apps find Voice Verses on the network by themselves.
 3. **Control the screens**: on, the device you pair next can show verses, Take, go forward or back, Clear and show the logo. Off, it can only see what’s on and follow what happens.
-4. **Send in services**: on for an app that plans your services (the CCCG Dashboard, Planning Center, your church’s own app). It can send a whole service for any day: the order, songs with their credits, the scriptures expected and announcements.
+4. **Send in services**: on for an app that plans your services (the CCCG Dashboard, Planning Center, your church’s own app), and for the preacher’s laptop (see [Sermons and the pulpit](#sermons)). It can send a whole service for any day: the order, songs with their credits, the scriptures expected and announcements.
 5. **Show a pairing code**.
 
 ### Pair a device
@@ -516,9 +518,102 @@ A Stream Deck, a phone, or your church’s own apps (a dashboard, Planning Cente
 - A service saved as a file by another app (a **service package**, .json) imports with **Services → Import**.
 - For the people who make the apps: the page links to **the guide for developers** (the API, its events, webhooks and the service package).
 
+<a id="sermons"></a>
+
+## 13. Sermons and the pulpit
+
+The preacher can write the sermon in Voice Verses on their own laptop: its points, the words to say, scriptures and pictures. It reaches its service in the booth before Sunday, and as it changes. In the pulpit, **Show** beside a scripture or point puts it on the screens, if the booth allows it. It is the same download, used as **Preparing and preaching**. (An iPad app with the same screens comes later.)
+
+### In the booth: let the preacher’s laptop in
+
+![In the booth: let the preacher’s laptop in](img/sermons-1-booth-pair.jpg)
+
+1. In the booth, Settings → **Other apps and devices** (switched on). **Control the screens**: on, so Show in the pulpit can change the screens.
+2. **Send in services**: on, so the sermon can reach its service.
+3. **Show a pairing code**, and read it to the preacher. It works once, for five minutes.
+
+### On the preacher’s laptop: the first time
+
+![On the preacher’s laptop: the first time](img/sermons-2-role.jpg)
+
+1. On a new computer, Voice Verses opens Set up your booth. Choose **Preparing and preaching instead? Use this computer for sermons**. (Later: Settings → **What this computer is for**.) The laptop then has only **My sermons**, **In the pulpit** and **Settings**.
+
+### Connect to the booth, once
+
+![Connect to the booth, once](img/sermons-3-connect.jpg)
+
+1. The booth, found on the church Wi-Fi by itself.
+2. Its fingerprint: check it is the same as on the booth’s screen (Settings → Other apps and devices). Then the laptop only ever talks to that booth.
+3. Not in the list? Some church Wi-Fi keeps computers from finding each other: **Type its address**, as the booth shows it (like 192.168.1.20:47101).
+4. The pairing code from the booth.
+5. This laptop’s name, as the booth will see it (“Put on by Pastor’s laptop”).
+6. **Connect**. From now on the laptop finds the booth by itself, even when its address changes.
+
+### Write the sermon
+
+![Write the sermon](img/sermons-4-write.jpg)
+
+1. Its title.
+2. Its day.
+3. **For**: the booth’s services that day. Choose one, or both services. Its slides go to each.
+4. The points, as an outline. Click one to go to it.
+5. A scripture shows its words as you type the reference, and how many slides it makes (a slide per verse).
+6. Help beside it. **Verses**: verses that go with the scripture you are on (from OpenBible.info’s cross references, on this computer), each with **Add**. **Slides**: what the booth gets. **Ideas** (help from AI) comes later, and only if your church switches it on.
+
+### Add to it
+
+![Add to it](img/sermons-5-add.jpg)
+
+1. **Add point** (a slide of its words), **Add words to say** (only you and the stage monitor see them), **Add scripture** and **Add picture** (up to 6 MB). Each goes after the one you are on; the arrows move it, the bin removes it.
+2. It is saved on this computer as you type, and sent to the booth as it changes while connected. Not connected? It goes when the booth is there again. It never says sent unless the booth has it.
+
+### My sermons
+
+![My sermons](img/sermons-6-list.jpg)
+
+1. **New sermon** (for next Sunday; change its day as you write).
+2. Each sermon: its day, its services, and what it holds.
+3. Whether the booth has it: **✓ Sent to the booth**, or why not yet.
+4. **In the pulpit** opens it for preaching.
+5. Whether this laptop is connected to the booth. Click it to connect.
+
+### In the pulpit
+
+![In the pulpit](img/sermons-7-pulpit.jpg)
+
+1. The point you are on, large. The arrow keys move between points.
+2. The words you wrote to say.
+3. **Show** puts this verse (or point, or picture) on the screens: the sermon’s own slide, in the booth’s look.
+4. What the screens show now, and that you put it there.
+5. **Take it off the screens** clears them.
+6. The next point.
+
+### In the booth: who put it up
+
+![In the booth: who put it up](img/sermons-8-booth.jpg)
+
+1. The live screen says **Put on by Pastor’s laptop** under Live. The sermon is already in the service, in its part for the Word (The Word, Sermon or Message), with the words on the stage monitor; listening expects its scriptures.
+2. The devices button: switch off **Let devices control the screens** to pause the pulpit (and every other device) at once.
+
+### When the booth has paused devices
+
+![When the booth has paused devices](img/sermons-9-paused.jpg)
+
+1. The pulpit says so: **Your taps wait in Next for the booth**.
+2. **Ask the booth** puts the verse in Next; the booth takes it when ready.
+3. What you asked for, and that it waits in Next.
+
+**Good to know**
+
+- Sermons are kept on the preacher’s laptop and work without the internet. Only the paired booth receives them, over an encrypted connection.
+- Change a sermon after it was sent and it is sent again: it replaces its own slides in the service, where the booth has put them, and leaves everything else alone.
+- A scripture the booth’s Bible doesn’t know is named under the sermon, so it can be fixed before Sunday.
+- Not connected (no Wi-Fi, or the booth’s Voice Verses is closed)? The pulpit says so plainly and Show is off; your notes are all still there.
+- Settings → **What this computer is for** switches between **In the booth** and **Preparing and preaching**, shows the booth this laptop is connected to with its fingerprint, and **Forget this booth**.
+
 <a id="settings"></a>
 
-## 13. Settings, page by page
+## 14. Settings, page by page
 
 Open Settings with the gear. Everything saves as you change it; there is no Save button to forget. Screens and ProPresenter have their own sections above.
 
@@ -595,7 +690,7 @@ Open Settings with the gear. Everything saves as you change it; there is no Save
 
 <a id="spirit"></a>
 
-## 14. spirit: let it run the service
+## 15. spirit: let it run the service
 
 spirit learns how your church runs its service, gets the next thing ready, and earns your trust one move at a time. It never puts a verse up that wasn’t said.
 
@@ -643,7 +738,7 @@ spirit learns how your church runs its service, gets the next thing ready, and e
 
 <a id="planning"></a>
 
-## 15. Plan your services
+## 16. Plan your services
 
 Open **Services** from the page bar (or the service name on the live screen).
 
@@ -707,7 +802,7 @@ Open **Services** from the page bar (or the service name on the live screen).
 
 <a id="pages"></a>
 
-## 16. Media, the Screens page and Presenter
+## 17. Media, the Screens page and Presenter
 
 ### Media
 
@@ -737,7 +832,7 @@ Every slide of the service by section. Click one to show it; **Start presenting*
 
 <a id="training"></a>
 
-## 17. Training
+## 18. Training
 
 Short lessons on the real screens, in practice: nothing reaches the projector, the stream, the stage or ProPresenter. Each lesson and the demo first asks whether to play the guide’s voice. During a service the guide is never heard.
 
@@ -775,7 +870,7 @@ Short lessons on the real screens, in practice: nothing reaches the projector, t
 
 <a id="room"></a>
 
-## 18. What the room sees
+## 19. What the room sees
 
 ### The projector
 
@@ -869,28 +964,31 @@ The verse on a green key colour for the stream switcher. Over NDI it goes see-th
 | ProPresenter found on the network; type the address | [11. ProPresenter: three ways to connect](#propresenter) |
 | Other apps and devices: pairing, control, the API for developers | [12. Other apps and devices](#devices) |
 | Services sent in by other apps, or imported as a package file | [12. Other apps and devices](#devices) |
-| Features and presets | [13. Settings, page by page](#settings) |
-| Microphone, desk channel and sound check | [13. Settings, page by page](#settings) |
-| Speech engines: on this computer, browser, OpenAI | [13. Settings, page by page](#settings) |
-| Test with a recording | [13. Settings, page by page](#settings) |
-| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [13. Settings, page by page](#settings) |
-| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [13. Settings, page by page](#settings) |
-| CCLI licence number | [13. Settings, page by page](#settings) |
-| Church logo | [13. Settings, page by page](#settings) |
-| Library folder and backup across computers | [13. Settings, page by page](#settings) |
-| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [13. Settings, page by page](#settings) |
-| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [14. spirit: let it run the service](#spirit) |
-| Moments on cue and sermon points | [14. spirit: let it run the service](#spirit) |
-| Services: calendar, new, import, save to a file, copy for next Sunday | [15. Plan your services](#planning) |
-| Service templates, ready-made orders, types of service | [15. Plan your services](#planning) |
-| The service editor: parts, slides, timers, reorder | [15. Plan your services](#planning) |
-| Make slides with AI | [15. Plan your services](#planning) |
-| Add from a file: PDF, PowerPoint, Word or text sermon notes | [15. Plan your services](#planning) |
-| Notes on the stage monitor (a slide’s or its part’s) | [15. Plan your services](#planning) |
-| Media: pictures, videos, SongSelect import, lyrics | [16. Media, the Screens page and Presenter](#pages) |
-| Presenter | [16. Media, the Screens page and Presenter](#pages) |
-| Training: Show me, Let me try, practice | [17. Training](#training) |
-| What the projector, stage and stream show | [18. What the room sees](#room) |
+| Preparing and preaching: a laptop for sermons, connected to the booth | [13. Sermons and the pulpit](#sermons) |
+| Writing a sermon: points, words to say, scriptures, pictures; verses that go with it | [13. Sermons and the pulpit](#sermons) |
+| In the pulpit: Show from the pulpit; taps wait in Next while the booth pauses devices | [13. Sermons and the pulpit](#sermons) |
+| Features and presets | [14. Settings, page by page](#settings) |
+| Microphone, desk channel and sound check | [14. Settings, page by page](#settings) |
+| Speech engines: on this computer, browser, OpenAI | [14. Settings, page by page](#settings) |
+| Test with a recording | [14. Settings, page by page](#settings) |
+| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [14. Settings, page by page](#settings) |
+| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [14. Settings, page by page](#settings) |
+| CCLI licence number | [14. Settings, page by page](#settings) |
+| Church logo | [14. Settings, page by page](#settings) |
+| Library folder and backup across computers | [14. Settings, page by page](#settings) |
+| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [14. Settings, page by page](#settings) |
+| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [15. spirit: let it run the service](#spirit) |
+| Moments on cue and sermon points | [15. spirit: let it run the service](#spirit) |
+| Services: calendar, new, import, save to a file, copy for next Sunday | [16. Plan your services](#planning) |
+| Service templates, ready-made orders, types of service | [16. Plan your services](#planning) |
+| The service editor: parts, slides, timers, reorder | [16. Plan your services](#planning) |
+| Make slides with AI | [16. Plan your services](#planning) |
+| Add from a file: PDF, PowerPoint, Word or text sermon notes | [16. Plan your services](#planning) |
+| Notes on the stage monitor (a slide’s or its part’s) | [16. Plan your services](#planning) |
+| Media: pictures, videos, SongSelect import, lyrics | [17. Media, the Screens page and Presenter](#pages) |
+| Presenter | [17. Media, the Screens page and Presenter](#pages) |
+| Training: Show me, Let me try, practice | [18. Training](#training) |
+| What the projector, stage and stream show | [19. What the room sees](#room) |
 | Keyboard | [Keyboard](#keyboard) |
 | When something goes wrong | [When something goes wrong](#trouble) |
 

@@ -142,6 +142,11 @@ jobs:
           npx esbuild tools/checks/planning-center.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/pco-check.cjs --log-level=error
           node /tmp/pco-check.cjs
 
+      - name: "CHECK 17: A sermon reaches its service, and is sent again safely"
+        run: |
+          npx esbuild tools/checks/sermon-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/sermon-check.cjs --log-level=error
+          node /tmp/sermon-check.cjs
+
       - name: QA Summary
         if: success()
         run: |

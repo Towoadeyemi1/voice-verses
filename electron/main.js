@@ -14,6 +14,7 @@ import * as decklink from './decklink.js';
 import * as ndi from './ndi.js';
 import * as freeBibles from './freeBibles.js';
 import * as planningCenter from './planningCenter.js';
+import * as booth from './booth.js';
 import * as speech from './speech/index.js';
 import { checkForUpdates, downloadInstaller, initUpdates, installUpdate, updateState } from './updates.js';
 
@@ -144,6 +145,14 @@ handle('pco:download', (address, key, event) =>
   }),
 );
 
+// The pulpit's connection to the booth (1.19.30)
+handle('booth:find', () => booth.find());
+handle('booth:lookAt', (address) => booth.lookAt(String(address ?? '')));
+handle('booth:pair', (options) => booth.pair(options ?? {}));
+handle('booth:status', () => booth.status());
+handle('booth:request', (path, options) => booth.request(String(path), options ?? {}));
+handle('booth:forget', () => booth.forget());
+
 handle('library:get-folder', () => library.getFolder());
 handle('library:choose-folder', () => library.chooseFolder());
 handle('library:forget-folder', () => library.forgetFolder());
@@ -265,6 +274,11 @@ app.whenReady().then(async () => {
     onChange: (detail) => {
       if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('api:changed', detail ?? {});
     },
+  });
+  // The pulpit's connection to the booth (1.19.30): only does anything once this computer is paired
+  await booth.init({
+    onState: (s) => mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents.send('booth:state', s),
+    onEvent: (e) => mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents.send('booth:event', e),
   });
   if (process.platform === 'darwin') {
     // Prompt for microphone access up front so the first "Start listening" works

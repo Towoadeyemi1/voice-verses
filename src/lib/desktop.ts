@@ -117,6 +117,26 @@ export interface ApiStatus extends ApiOverview {
   fingerprint?: string | null;
   short?: string | null;
 }
+/** A booth found on the network (1.19.30) */
+export interface FoundBooth {
+  label: string;
+  host: string;
+  port: number;
+  fingerprint: string;
+  /** "4F2A 91C3 7B0E", to check against the booth's screen */
+  short: string;
+}
+export interface BoothStatus {
+  paired: boolean;
+  connected: boolean;
+  problem: string | null;
+  name?: string;
+  host?: string;
+  port?: number;
+  short?: string;
+  /** This computer's name in the booth */
+  device?: string;
+}
 export interface ApiCommand {
   id: string;
   command: string;
@@ -204,6 +224,18 @@ export interface DesktopBridge {
   planningCenter?: {
     download(address: string, key: string): Promise<{ type: string; bytes: Uint8Array }>;
     onProgress(callback: (progress: { key: string; pct: number }) => void): () => void;
+  };
+  /** The pulpit's connection to the booth (1.19.30; missing before) */
+  booth?: {
+    find(): Promise<FoundBooth[]>;
+    /** A booth at an address typed in (where the Wi-Fi doesn't let computers find each other) */
+    lookAt(address: string): Promise<FoundBooth>;
+    pair(options: { host: string; port: number; fingerprint: string; code: string; device: string }): Promise<BoothStatus>;
+    status(): Promise<BoothStatus>;
+    request(path: string, options?: { method?: string; body?: unknown }): Promise<{ status: number; json: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    forget(): Promise<BoothStatus>;
+    onState(callback: (s: BoothStatus) => void): () => void;
+    onEvent(callback: (e: { name?: string; type?: string; data?: unknown }) => void): () => void;
   };
   secrets: {
     has(name: SecretName): Promise<boolean>;

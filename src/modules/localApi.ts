@@ -18,6 +18,8 @@ import { toast } from 'sonner';
 import { CommandError } from '@/core/commands';
 import { PackageError, packageFromService, receivePackage } from '@/lib/servicePackage';
 import { noteRemote } from '@/lib/remoteControl';
+import { itemsOf, parseSermonPackage, putSermon } from '@/lib/sermons/toService';
+import { scriptureSlidesFor } from '@/lib/servicePackage';
 
 const SETTINGS_KEY = 'voice-verses-api';
 
@@ -52,6 +54,7 @@ export function serviceSummary(s: Service) {
     id: s.id,
     name: s.name,
     date: day(s.date),
+    time: s.startTime ?? null,
     type: s.type ?? null,
     parts: s.sections.map((sec) => ({ name: sec.name, items: sec.subsections.map((it) => ({ id: it.id, name: it.name, slides: it.slides.length })) })),
   };
@@ -97,6 +100,28 @@ export function startLocalApiModule(): void {
       if (error instanceof PackageError) throw new CommandError(400, error.message);
       throw error;
     }
+  });
+  // A sermon from the pulpit (1.19.30): becomes the sermon part of each service it is for
+  const toldAbout = new Set<string>();
+  answer('services.sermon', async (body) => {
+    let pkg;
+    try {
+      pkg = parseSermonPackage(body.sermon);
+    } catch (error) {
+      throw new CommandError(400, (error as Error).message);
+    }
+    const all = await ServiceStorage.getServices();
+    const targets = all.filter((s) => pkg.services.includes(s.id));
+    if (!targets.length) throw new CommandError(404, 'The service this sermon is for isn’t in the booth any more. Choose its service again.');
+    const { items, missing } = await itemsOf(pkg, scriptureSlidesFor);
+    for (const s of targets) await ServiceStorage.saveService({ ...s, sections: putSermon(s.sections, pkg.id, items) });
+    const names = targets.map((s) => `${s.name} · ${s.startTime}`);
+    // Said once per sermon: it is sent again as the preacher writes
+    if (!toldAbout.has(pkg.id)) {
+      toldAbout.add(pkg.id);
+      toast.success(`“${pkg.title}” arrived from ${typeof body.app === 'string' ? body.app : 'the pulpit'}`, { description: `In ${names.join(' and ')}. Its scriptures are expected when the sermon comes.` });
+    }
+    return { services: names, missing };
   });
   answer('services.package', async (body) => {
     const service = (await ServiceStorage.getServices()).find((s) => s.id === body.id);

@@ -174,7 +174,7 @@ export function DevicesPage() {
                 <Row lead={<Sq tint="orange" icon={KeyRound} />} title="Control the screens" desc="Show a verse, put one in Next, Take, go forward or back, Clear, and the logo.">
                   <Toggle checked={control} onChange={setControl} label="Allow it to control the screens" />
                 </Row>
-                <Row lead={<Sq tint="blue" icon={CalendarPlus} />} title="Send in services" desc="The order of service, songs with their credits, the scriptures expected and announcements, for any day. A service it sent before is updated.">
+                <Row lead={<Sq tint="blue" icon={CalendarPlus} />} title="Send in services" desc="The order of service, songs with their credits, the scriptures expected and announcements, for any day, and sermons from the pulpit. What it sent before is updated. A preacher’s laptop needs this and control.">
                   <Toggle checked={write} onChange={setWrite} label="Allow it to send in services" />
                 </Row>
                 <div className="st-row-actions">

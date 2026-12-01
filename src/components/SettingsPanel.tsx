@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AudioLines, BookOpen, CalendarDays, Download, FolderSync, Image as ImageIcon, Mic, MonitorUp, Music2, Network, Radio, SlidersHorizontal, Sparkles, Workflow, X, type LucideIcon } from 'lucide-react';
+import { AudioLines, BookOpen, CalendarDays, Download, FolderSync, Image as ImageIcon, Laptop, Mic, MonitorUp, Music2, Network, Radio, SlidersHorizontal, Sparkles, Workflow, X, type LucideIcon } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { BibleVersionSettings } from './BibleVersionSettings';
 import { StorageSettings } from './StorageSettings';
@@ -20,6 +20,8 @@ import { CuesPage } from './settings/CuesPage';
 import { MovesPage } from './settings/MovesPage';
 import { DevicesPage } from './settings/DevicesPage';
 import { PlanningCenterPage } from './settings/PlanningCenterPage';
+import { RolePage } from './settings/RolePage';
+import { loadRole } from '@/lib/role';
 import { showMeTheFix } from '@/lib/fixGuide';
 import { UpdatesSection } from './settings/UpdatesSection';
 import { useUpdates } from '@/hooks/use-updates';
@@ -30,7 +32,7 @@ import { desktop } from '@/lib/desktop';
 import type { BoothFix } from './live/BoothCheck';
 import type { Service } from '@/types/service';
 
-export type Pane = 'booth' | 'spirit' | 'moves' | 'cues' | 'features' | 'bible' | 'listening' | 'screens' | 'network' | 'songs' | 'logo' | 'library' | 'propresenter' | 'devices' | 'planningcenter' | 'app';
+export type Pane = 'booth' | 'spirit' | 'moves' | 'cues' | 'features' | 'bible' | 'listening' | 'screens' | 'network' | 'songs' | 'logo' | 'library' | 'propresenter' | 'devices' | 'planningcenter' | 'role' | 'app';
 
 const GROUPS: { label: string; panes: { id: Pane; label: string; hint: string; icon: LucideIcon; tint: Tint }[] }[] = [
   {
@@ -68,12 +70,15 @@ const GROUPS: { label: string; panes: { id: Pane; label: string; hint: string; i
   {
     label: 'This computer',
     panes: [
+      { id: 'role', label: 'What this computer is for', hint: 'The booth, or preparing and preaching sermons.', icon: Laptop, tint: 'gold' },
       { id: 'library', label: 'Library and backup', hint: 'Keep services and media in a shared folder, and back them up.', icon: FolderSync, tint: 'slate' },
       { id: 'app', label: 'Desktop app', hint: 'Voice Verses for Mac and Windows.', icon: Download, tint: 'teal' },
     ],
   },
 ];
 const PANES = GROUPS.flatMap((g) => g.panes);
+/** A computer for preparing and preaching (1.19.30) has only what it uses */
+const PULPIT_PANES: Pane[] = ['role', 'bible', 'app'];
 
 const LANGUAGES: [string, string][] = [
   ['en', 'English'], ['es', 'Spanish (Español)'], ['fr', 'French (Français)'], ['de', 'German (Deutsch)'], ['it', 'Italian (Italiano)'],
@@ -121,7 +126,9 @@ export const SettingsPanel = ({
   const newNoticed = noticed(spirit).length;
   const earnedMoves = MOVES.filter((m) => m.works && moveTrust(spirit, m.id).level !== 'handsfree' && moveCanBeHandsFree(spirit, m.id)).length;
   const navigate = useNavigate();
-  const [pane, setPane] = useState<Pane>(initial === 'network' ? 'screens' : initial);
+  const pulpit = loadRole() === 'pulpit';
+  const [pane, setPane] = useState<Pane>(pulpit ? (PULPIT_PANES.includes(initial) ? initial : 'role') : initial === 'network' ? 'screens' : initial);
+  const groups = pulpit ? GROUPS.map((g) => ({ ...g, panes: g.panes.filter((p) => PULPIT_PANES.includes(p.id)) })).filter((g) => g.panes.length) : GROUPS;
   const update = useUpdates();
   const [bibleVersion, setBibleVersion] = useState<BibleVersionType>('kjv');
   const [ccliLicense, setCcliLicense] = useState<string>(() => readSettings().ccliLicense || '');
@@ -134,6 +141,7 @@ export const SettingsPanel = ({
   }, []);
   useEffect(() => {
     let stopped = false;
+    if (pulpit) return;
     const check = () => runBoothCheck({ service, serviceIsToday }).then((items) => !stopped && setBooth(items)).catch(() => {});
     void check();
     const timer = window.setInterval(check, 30_000);
@@ -141,7 +149,7 @@ export const SettingsPanel = ({
       stopped = true;
       window.clearInterval(timer);
     };
-  }, [service, serviceIsToday, pane]);
+  }, [service, serviceIsToday, pane, pulpit]);
 
   // Show me the fix (1.19.11) from the Booth check page: the page, the control lit up, then back to the Booth check
   const mounted = useRef(true);
@@ -182,6 +190,7 @@ export const SettingsPanel = ({
     >
       <nav className="st-side" aria-label="Settings">
         {framed && <h1>Settings</h1>}
+{!pulpit && (
         <button type="button" className="st-ready" aria-current={pane === 'booth' ? 'page' : undefined} onClick={() => setPane('booth')} data-settings-booth>
           <Ring done={booth ? booth.length - todo.length : 0} total={booth?.length || 1}>
             <b style={{ color: todo.length ? 'var(--s-warn)' : 'var(--s-ink)' }}>{booth ? todo.length || '✓' : '…'}</b>
@@ -191,8 +200,9 @@ export const SettingsPanel = ({
             <span className="sub">Booth check</span>
           </span>
         </button>
+        )}
         <div className="st-groups">
-          {GROUPS.map((g) => (
+          {groups.map((g) => (
             <div key={g.label} className="st-group">
               <p className={`st-group-label ${g.label === 'spirit' ? 'as-named' : ''}`}>{g.label}</p>
               {g.panes.map((p) => (
@@ -236,6 +246,7 @@ export const SettingsPanel = ({
         {pane === 'propresenter' && <ProPresenterSettings />}
         {pane === 'devices' && <DevicesPage />}
         {pane === 'planningcenter' && <PlanningCenterPage />}
+        {pane === 'role' && <RolePage />}
 
         {pane === 'bible' && (
           <div className="st-page">
