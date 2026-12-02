@@ -125,11 +125,11 @@ The three marked **Build first** (moment autopilot, worship voice cues and sermo
 **Phase 2: layers, messages, timers, stage (1.6.x)**
 - Layers: slide, media, announcements, props and messages, with clear groups.
 - ✅ 1.8.0 Messages (alerts) over any slide, for the room, the stream or the stage. ⏳ Props.
-- Several timers at once, counting up or down.
-- A stage layout editor, including the preacher's outline and notes.
+- 🟡 Several timers at once: ✅ 1.8.0 several countdowns, each on its own screen; ⏳ counting up, and a service clock.
+- A stage layout editor. ✅ 1.19.7 notes on the stage monitor, ✅ 1.19.21 the stage monitor redesigned; ⏳ the layout editor and the preacher's pace.
 
 **Phase 3: content in and out (1.7.x)**
-- Import from PowerPoint, Keynote and PDF, ProPresenter and EasyWorship files, and OpenLyrics.
+- ✅ 1.19.7 PowerPoint, Word and PDF (Add from a file). ⏳ Keynote, ProPresenter and EasyWorship files, and OpenLyrics.
 - A reflow editor, automatic splitting of long verses, and looping announcements and walk-in media.
 - Media transport controls and audio playlists.
 
@@ -143,8 +143,8 @@ The three marked **Build first** (moment autopilot, worship voice cues and sermo
 - ✅ Stream Deck through Bitfocus Companion (1.19.16, `docs/integrations/stream-deck.md`). Still to come: MIDI and OSC, and a phone remote.
 - NDI in and out, and recording and streaming.
 - DeckLink key and fill, which needs the owner's computer through Remote Control.
-- Planning Center.
+- ✅ 1.19.27 Planning Center.
 
 **Phase 6: team and trust (2.0)**
-- Undo everywhere, autosave and crash recovery, and the show-day check.
+- ✅ 1.13.0 the show-day check (the booth check). ⏳ Undo everywhere, autosave and crash recovery.
 - Several operators and roles, and multi-campus libraries.
