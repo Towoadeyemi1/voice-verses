@@ -203,10 +203,12 @@ const Pulpit = () => {
           {!practice && !connected && desktop?.booth && (
             <div className="rounded-2xl bg-muted/60 p-4 flex flex-wrap items-center gap-3" role="status" data-not-connected>
               <span className="min-w-0 flex-1">
-                <b className="block text-[16px]">{status?.paired ? 'Not connected to the booth right now' : 'Not connected to a booth yet'}</b>
-                <span className="block text-sm text-muted-foreground">Your notes are all here. Show works once this computer is connected to the booth.</span>
+                <b className="block text-[16px]">{!status?.paired ? 'Not connected to a booth yet' : status.reason === 'reconnecting' ? 'Reconnecting to the booth…' : 'Not connected to the booth right now'}</b>
+                <span className="block text-sm text-muted-foreground">
+                  {status?.paired && status.reason && status.reason !== 'reconnecting' ? `${status.problem} ` : ''}Your notes are all here. Show works again as soon as the booth answers.
+                </span>
               </span>
-              {!status?.paired && <Button onClick={() => window.dispatchEvent(new Event(CONNECT_BOOTH))}>Connect</Button>}
+              {(!status?.paired || status.reason === 'unpaired') && <Button onClick={() => window.dispatchEvent(new Event(CONNECT_BOOTH))}>Connect</Button>}
             </div>
           )}
           {problem && (

@@ -178,6 +178,19 @@ A *service package* holds everything one service needs: the order, songs with th
 
 `GET /api/v1/services/{id}/package` gives any service back as a package.
 
+### Sending the preacher's voice (1.19.32)
+
+```http
+POST /api/v1/audio
+Authorization: Bearer vv1_…   (paired with Control the screens)
+Content-Type: audio/L16; rate=16000; channels=1
+Transfer-Encoding: chunked
+
+<16 kHz mono 16-bit little-endian sound, sent as it is spoken>
+```
+
+One long request: the booth hears the sound while it lasts, if Settings → Listening is set to hear a device. One device at a time: when another starts, the first request is answered `{ "ok": true, "stopped": "Another device is sending its sound now." }` and should not start again by itself. Send about 100 ms at a time; drop sound rather than send it late. `GET /api/v1` gives the booth computer's name as `computer`.
+
 ### Sending a sermon in (1.19.30)
 
 ```http

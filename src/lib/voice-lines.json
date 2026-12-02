@@ -41,6 +41,11 @@
       "file": "040563a7.mp3",
       "ms": 2803
     },
+    "051cf625": {
+      "text": "Hold the camera up to the QR code on the booth’s screen.",
+      "file": "051cf625.mp3",
+      "ms": 2710
+    },
     "05575a75": {
       "text": "Press Add to put one in your sermon.",
       "file": "05575a75.mp3",
@@ -256,6 +261,11 @@
       "file": "513ffe79.mp3",
       "ms": 858
     },
+    "5477cecc": {
+      "text": "This computer finds the booth on the church Wi-Fi.",
+      "file": "5477cecc.mp3",
+      "ms": 2372
+    },
     "552c9989": {
       "text": "This is a short demo.",
       "file": "552c9989.mp3",
@@ -275,6 +285,11 @@
       "text": "The lower third is for the stream.",
       "file": "58556e72.mp3",
       "ms": 1416
+    },
+    "5b518207": {
+      "text": "It connects by itself.",
+      "file": "5b518207.mp3",
+      "ms": 1254
     },
     "5c76c190": {
       "text": "Make it a template, and it becomes your own starting order.",
@@ -526,11 +541,6 @@
       "file": "c18fc712.mp3",
       "ms": 2286
     },
-    "c286bc46": {
-      "text": "Then this computer only ever talks to that booth.",
-      "file": "c286bc46.mp3",
-      "ms": 2252
-    },
     "c42ef0e1": {
       "text": "Each verse is a slide.",
       "file": "c42ef0e1.mp3",
@@ -621,15 +631,15 @@
       "file": "d692e9d6.mp3",
       "ms": 1203
     },
+    "d7ca2926": {
+      "text": "No camera?",
+      "file": "d7ca2926.mp3",
+      "ms": 690
+    },
     "d821a251": {
       "text": "To add one from SongSelect, download its words, then press Add files.",
       "file": "d821a251.mp3",
       "ms": 3936
-    },
-    "d8b7777c": {
-      "text": "Voice Verses looks for the booth on the church Wi-Fi by itself.",
-      "file": "d8b7777c.mp3",
-      "ms": 3433
     },
     "d8f97447": {
       "text": "Once chosen, it reaches the booth by itself.",

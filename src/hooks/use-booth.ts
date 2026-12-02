@@ -45,3 +45,12 @@ function liveOf(data: unknown): LiveNow {
   const text = d.text ?? d.slide?.content;
   return { kind: d.kind ?? 'clear', reference: d.reference, text: text ? plainVerseText(text) : undefined, title: d.slide?.title, slideId: d.slide?.id };
 }
+
+/** Where the connection stands, in a few words */
+export function boothWords(status: BoothStatus | null): { label: string; tone: 'ok' | 'warn' | 'off'; why?: string } {
+  if (!status?.paired) return { label: 'Not connected to a booth yet', tone: 'off' };
+  if (status.connected) return { label: 'Connected to the booth', tone: 'ok' };
+  if (status.reason === 'reconnecting' || !status.reason) return { label: 'Reconnecting…', tone: 'warn', why: status.problem ?? undefined };
+  return { label: 'Not connected', tone: 'off', why: status.problem ?? undefined };
+}
+

@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import QRCode from 'qrcode';
+import { makePairLink } from '@/lib/pairLink';
 import { CalendarPlus, Code2, KeyRound, Network, ShieldCheck, Smartphone, Webhook } from 'lucide-react';
 import { toast } from 'sonner';
 import { desktop, type ApiScope, type ApiStatus } from '@/lib/desktop';
@@ -62,6 +64,20 @@ export function DevicesPage() {
     const t = setInterval(() => tick((n) => n + 1), 1000);
     return () => clearInterval(t);
   }, [pairing]);
+
+  // The code as a QR code: this booth's address, its fingerprint and the code (1.19.32)
+  const qrPairing = status?.pairing && status.pairing.expires > Date.now() ? status.pairing : null;
+  const qrAddress = status?.urls[0];
+  const link = qrPairing && qrAddress && status?.fingerprint ? makePairLink({ address: qrAddress, fingerprint: status.fingerprint, code: qrPairing.code }) : null;
+  const [qr, setQr] = useState<string | null>(null);
+  useEffect(() => {
+    if (!link) return setQr(null);
+    let live = true;
+    void QRCode.toDataURL(link, { errorCorrectionLevel: 'M', margin: 2, width: 440, color: { dark: '#111111', light: '#ffffff' } }).then((url) => live && setQr(url));
+    return () => {
+      live = false;
+    };
+  }, [link]);
 
   if (!api) {
     return (
@@ -153,11 +169,12 @@ export function DevicesPage() {
           <Section title="Pair a device" data-api-pair>
             {pairing ? (
               <List>
-                <div className="st-pair-code" data-api-code>
+                <div className={`st-pair-code ${qr ? 'with-qr' : ''}`} data-api-code>
+                  {qr && <img className="qr" src={qr} alt="QR code: scan it with the preacher’s iPad or laptop" data-api-qr />}
                   <span className="code" aria-label={`Pairing code ${pairing.code.split('').join(' ')}`}>
                     {pairing.code.slice(0, 3)} {pairing.code.slice(3)}
                   </span>
-                  <span className="t">Type this code in the other app.</span>
+                  <span className="t">{qr ? 'Scan the QR code with the preacher’s iPad or laptop, or type this code in the other app.' : 'Type this code in the other app.'}</span>
                   <span className="d">
                     It works once, for {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')} more. {allowed(pairing.scopes)}.
                   </span>

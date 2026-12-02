@@ -16,12 +16,15 @@ fs.mkdirSync(OUT, { recursive: true });
  * Starts the app with a fresh profile. `audio` is a WAV file the fake
  * microphone plays (see make-sermon-audio.py); it is played once.
  */
-async function launch(name, { audio, firstRun = false, keep = false } = {}) {
+async function launch(name, { audio, video, firstRun = false, keep = false } = {}) {
   const profile = path.join(OUT, `profile-${name}`);
   // keep: open the same computer again (its settings, certificate and paired devices)
   if (!keep) fs.rmSync(profile, { recursive: true, force: true });
   const args = ['--no-sandbox', `--user-data-dir=${profile}`];
-  if (audio) args.push('--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${audio}%noloop`);
+  if (audio || video) args.push('--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream');
+  if (audio) args.push(`--use-file-for-fake-audio-capture=${audio}%noloop`);
+  // video: a .y4m the fake camera shows (e.g. the booth's QR code)
+  if (video) args.push(`--use-file-for-fake-video-capture=${video}`);
   const app = await electron.launch({ executablePath: require(path.join(ROOT, 'node_modules/electron')), args: [...args, ROOT], env: { ...process.env, ELECTRON_LOAD_DIST: '1', VV_TEST_PLAIN_KEYS: '1' } });
   const win = await app.firstWindow();
   const errors = [];

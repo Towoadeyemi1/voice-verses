@@ -70,6 +70,8 @@
 .vvs .st-row + .st-row::before { content: ""; position: absolute; top: 0; right: 0; left: 58px; border-top: 1px solid var(--s-line); }
 .vvs .st-list.plain .st-row + .st-row::before { left: 16px; }
 .vvs .st-row .text { flex: 1; min-width: 0; }
+.vvs .st-radio { flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--s-ink-2); }
+.vvs .st-radio.on { box-shadow: inset 0 0 0 6px var(--s-accent); }
 .vvs .st-row .t { display: block; font-size: 14.5px; font-weight: 600; }
 .vvs .st-row .d { display: block; font-size: 13px; color: var(--s-ink-2); margin-top: 1px; }
 .vvs .st-row.dim .t, .vvs .st-row.dim .d { color: var(--s-ink-3); } /* quieter by colour, never by fading */
@@ -142,6 +144,12 @@
 .vvs .st-pair-code .t { font-size: 14.5px; font-weight: 600; }
 .vvs .st-pair-code .d { grid-column: 1; font-size: 13px; color: var(--s-ink-2); }
 .vvs .st-pair-code .st-btn { grid-column: 2; grid-row: 2 / span 2; }
+.vvs .st-pair-code.with-qr { grid-template-columns: 220px minmax(0, 1fr) auto; }
+.vvs .st-pair-code.with-qr .qr { grid-column: 1; grid-row: 1 / span 3; width: 220px; height: 220px; border-radius: 14px; background: #fff; }
+.vvs .st-pair-code.with-qr .code { grid-column: 2 / -1; }
+.vvs .st-pair-code.with-qr .t, .vvs .st-pair-code.with-qr .d { grid-column: 2; }
+.vvs .st-pair-code.with-qr .st-btn { grid-column: 3; }
+@media (max-width: 760px) { .vvs .st-pair-code.with-qr { grid-template-columns: minmax(0, 1fr) auto; } .vvs .st-pair-code.with-qr .qr { grid-row: auto; grid-column: 1 / -1; } .vvs .st-pair-code.with-qr .code { grid-column: 1 / -1; } .vvs .st-pair-code.with-qr .t, .vvs .st-pair-code.with-qr .d { grid-column: 1; } .vvs .st-pair-code.with-qr .st-btn { grid-column: 2; } }
 .vvs .st-hero.plain { background: var(--s-surface); }
 .vvs .st-glyph { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; background: var(--i-orange); color: #fff; box-shadow: var(--s-lift); }
 .vvs .st-glyph.off { background: var(--s-fill-2); color: var(--s-ink-2); box-shadow: none; }

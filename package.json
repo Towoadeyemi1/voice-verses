@@ -2,7 +2,7 @@
   "name": "voice-verses",
   "productName": "Voice Verses",
   "private": true,
-  "version": "1.19.31",
+  "version": "1.19.32",
   "description": "Voice-activated Bible verse projection system for church services",
   "author": "Voice Verses Team",
   "main": "electron/main.js",
@@ -24,7 +24,9 @@
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
+    "jsqr": "^1.4.0",
     "koffi": "2.9.1",
+    "qrcode": "^1.5.4",
     "sherpa-onnx-node": "^2.0.0"
   },
   "devDependencies": {
@@ -66,6 +68,7 @@
     "@tailwindcss/typography": "^0.5.16",
     "@tanstack/react-query": "^5.83.0",
     "@types/node": "^22.16.5",
+    "@types/qrcode": "^1.5.5",
     "@types/react": "^18.3.23",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react-swc": "^3.11.0",
@@ -171,7 +174,8 @@
       "notarize": false,
       "darkModeSupport": true,
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "Voice Verses listens to the sermon to detect and display Bible verses."
+        "NSMicrophoneUsageDescription": "Voice Verses listens to the sermon to detect and display Bible verses.",
+        "NSCameraUsageDescription": "Voice Verses uses the camera only to scan the booth’s pairing code."
       },
       "files": [
         "!node_modules/koffi/build/koffi/win32_*/**"

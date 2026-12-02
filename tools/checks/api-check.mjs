@@ -29,6 +29,7 @@ const check = (name, ok, detail = '') => {
 const dir = mkdtempSync(join(tmpdir(), 'vv-api-'));
 const store = join(dir, 'api-devices.json');
 const commands = [];
+const heard = [];
 let answerWith = (msg) => ({ ok: true, result: { live: { kind: 'verse', reference: msg.body.reference ?? '' } } });
 const spec = {
   openapi: JSON.parse(readFileSync(new URL('../../electron/api-spec/openapi.json', import.meta.url), 'utf8')),
@@ -38,6 +39,7 @@ await api.init({
   storePath: store,
   version: '9.9.9',
   spec,
+  onAudio: (m) => heard.push(m),
   sendCommand: (msg) => {
     commands.push(msg);
     setTimeout(() => api.reply(msg.id, answerWith(msg)), 5);
@@ -184,6 +186,46 @@ check('a device with write sends a package (larger than 64 KB is fine)', sent.st
 answerWith = () => ({ ok: false, status: 400, message: 'This isn’t a service package Voice Verses can read (service.date: Required).' });
 const bad = await call('/packages', { method: 'POST', key: writeKey, body: { package: '1.0' } });
 check('a broken package comes back with what is wrong', bad.status === 400 && /service\.date/.test(bad.json.error.message));
+
+// The preacher's voice from a paired device (1.19.32)
+{
+  const stream = (key) => {
+    const u = new URL(`${base}/audio`);
+    return https.request({ host: u.hostname, port: u.port, path: u.pathname, method: 'POST', rejectUnauthorized: false, headers: { authorization: `Bearer ${key}`, 'content-type': 'audio/L16; rate=16000', 'transfer-encoding': 'chunked' } });
+  };
+  const answerOf = (req) => new Promise((resolve) => req.on('response', (res) => { let t = ''; res.on('data', (c) => (t += c)); res.on('end', () => resolve({ status: res.statusCode, json: JSON.parse(t || 'null') })); }));
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  const ro = stream(readKey);
+  const roAnswer = answerOf(ro);
+  ro.end(Buffer.alloc(320));
+  check('a read-only device can’t send its sound', (await roAnswer).status === 403);
+  heard.length = 0;
+  const a = stream(controlKey);
+  const aAnswer = answerOf(a);
+  a.write(Buffer.from([1, 0, 2]));
+  await pause(60);
+  check('a device that may control sends its sound: the booth hears it start', heard[0]?.type === 'start' && heard[0].device === 'Stream Deck in the booth', JSON.stringify(heard[0]));
+  check('…and the booth says whose sound it is hearing', (await api.overview()).listeningTo === 'Stream Deck in the booth');
+  a.write(Buffer.from([0, 3, 0]));
+  await pause(60);
+  const pcm = Buffer.concat(heard.filter((m) => m.type === 'pcm').map((m) => m.pcm));
+  check('…whole samples only, in order, even when split mid-sample', pcm.length === 6 && pcm.equals(Buffer.from([1, 0, 2, 0, 3, 0])), [...pcm].join(','));
+  api.resetLimits();
+  const second = await api.startPairing(['control']);
+  const laptopKey = (await call('/pair', { method: 'POST', body: { code: second.pairing.code, name: 'Pastor’s laptop' } })).json.key;
+  const b = stream(laptopKey);
+  const bAnswer = answerOf(b);
+  b.write(Buffer.alloc(3200));
+  const aDone = await aAnswer;
+  check('a second device takes over; the first is told why', aDone.status === 200 && /Another device/.test(aDone.json?.stopped ?? ''), JSON.stringify(aDone));
+  await pause(60);
+  check('…and the booth hears the second', (await api.overview()).listeningTo === 'Pastor’s laptop');
+  b.end();
+  await bAnswer;
+  await pause(60);
+  check('the sound ends: the booth stops hearing it', heard.at(-1)?.type === 'stop' && (await api.overview()).listeningTo === null, JSON.stringify(heard.at(-1)));
+  check('…and What devices did says it sent its sound', (await api.overview()).activity.some((x) => x.action === 'Sent its sound'));
+}
 
 // Sermons from the pulpit (1.19.30)
 check('a device without write can’t send a sermon', (await call('/sermons', { method: 'POST', key: controlKey, body: { id: 's1' } })).status === 403);

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, CircleAlert, Loader2, RefreshCw } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { BoothCheckItem, needsAttention, runBoothCheck, runLiveChecks, LISTENING_FIX } from '@/lib/boothCheck';
+import { listeningTo } from '@/speech/remoteVoice';
 import { Mark } from '@/components/settings/kit';
 
 export type BoothFix = NonNullable<BoothCheckItem['fix']>;
@@ -131,7 +132,8 @@ export function Guardian({ listening, muted, lastSound, onFix }: { listening: bo
     const watch = async () => {
       const found = needsAttention(await runLiveChecks().catch(() => [])).filter((c) => c.state === 'problem');
       const { listening: on, muted: quiet, lastSound: last } = state.current;
-      if (on && !quiet && Date.now() - last() > SILENT_MS)
+      // Hearing the preacher's device: its own check says when its sound stops (1.19.32)
+      if (on && !quiet && Date.now() - last() > SILENT_MS && listeningTo()?.from !== 'device')
         found.unshift({
           id: 'silent',
           label: 'Microphone',
