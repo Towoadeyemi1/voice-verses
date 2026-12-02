@@ -61,7 +61,9 @@ const until = async (fn, ms = 10000) => {
   await bw.waitForTimeout(400);
   await shot(bw, 'sermons-1-booth-pair', [m(pane.getByRole('switch', { name: 'Allow it to control the screens' }), 1, 'tr'), m(send, 2, 'tr'), m(pane.locator('[data-api-pair-start]'), 3, 'tr')]);
   await pane.locator('[data-api-pair-start]').click();
-  await bw.waitForTimeout(600);
+  await bw.waitForTimeout(900);
+  await pane.locator('[data-api-code]').scrollIntoViewIfNeeded();
+  await shot(bw, 'sermons-1b-booth-qr', [m(pane.locator('[data-api-qr]'), 1, 'tl'), m(pane.locator('[data-api-code] .code'), 2, 'tr')]);
   const code = (await pane.locator('[data-api-code] .code').innerText()).replace(/\D/g, '');
 
   // The laptop: a new computer, for preparing and preaching
@@ -160,8 +162,34 @@ const until = async (fn, ms = 10000) => {
   await shot(win, 'sermons-9-paused', [m(win.locator('[data-paused-banner]'), 1, 'tl'), m(win.locator('[data-show="Romans 5:4"]'), 2, 'tr'), m(win.locator('[data-last-tap]'), 3, 'bl')]);
   await bw.evaluate(() => window.voiceVerses.api.setPaused(false));
 
-  if (missing.length) console.log('missing marks:', missing.join(', '));
+
+  // Listen with this computer: the same laptop again, with a microphone playing a sermon
   await lap.app.close();
+  const lap2 = await launch('guide-laptop', { keep: true, audio: process.env.SERMON_WAV || '/tmp/vv-e2e/sermon.wav' });
+  const w2 = lap2.win;
+  await lap2.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setBounds({ x: 0, y: 0, width: 1440, height: 900 }));
+  await w2.waitForTimeout(2500);
+  await until(async () => (await w2.locator('[data-booth-chip]').innerText()).includes('Connected'), 20000);
+  await w2.locator('[data-listen-chip]').click();
+  await until(async () => (await w2.locator('[data-listen-mic]').count()) > 0);
+  await w2.locator('[data-listen-switch]').click();
+  await until(async () => (await w2.locator('[data-listen-dialog]').innerText()).includes('The booth is receiving your voice'), 15000);
+  await until(async () => Number(await w2.locator('[data-listen-level]').getAttribute('aria-valuenow')) > 12, 20000);
+  const dlg = w2.locator('[data-listen-dialog]');
+  await shot(w2, 'sermons-10-listen', [m(dlg.locator('[data-listen-switch]'), 1, 'tl'), m(dlg.locator('[data-listen-mics]'), 2, 'tl'), m(dlg.locator('[data-listen-level]'), 3, 'bl'), m(w2.locator('[data-listen-chip]'), 4, 'bl')]);
+  // The booth hears it
+  await bw.locator('[data-guide="settings"]').click();
+  await bw.waitForTimeout(800);
+  await bw.locator('[data-pane="listening"]').click();
+  await bw.waitForTimeout(600);
+  await bw.locator('[data-listen-from-option="device"]').click();
+  await until(async () => (await bw.locator('[data-device-sound]').count()) > 0, 10000);
+  await bw.waitForTimeout(400);
+  await shot(bw, 'sermons-11-booth-source', [m(bw.locator('[data-listen-from-option="desk"]'), 1, 'tl'), m(bw.locator('[data-listen-from-option="device"]'), 2, 'tl'), m(bw.locator('[data-listen-from-option="desk-then-device"]'), 3, 'tl')]);
+  await bw.locator('[data-listen-from-option="desk"]').click();
+  await lap2.app.close();
+
+  if (missing.length) console.log('missing marks:', missing.join(', '));
   await booth.app.close();
   process.exit(missing.length ? 1 : 0);
 })().catch((e) => {

@@ -1,3 +1,4 @@
+import { hostname } from 'node:os';
 import { app, BrowserWindow, ipcMain, powerMonitor, shell, systemPreferences } from 'electron';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { dirname, join } from 'path';
@@ -153,6 +154,9 @@ handle('booth:status', () => booth.status());
 handle('booth:request', (path, options) => booth.request(String(path), options ?? {}));
 handle('booth:forget', () => booth.forget());
 handle('booth:wake', () => booth.wake());
+// Listen with this computer: the preacher's microphone to the booth (1.19.32)
+handle('booth:listen', (on) => booth.listen(Boolean(on)));
+listen('booth:audio', (bytes) => booth.sendAudio(bytes));
 // In the pulpit the screen stays on: a laptop that sleeps mid-sermon drops the booth (1.19.31)
 handle('booth:keep-awake', (on, event) => {
   const reason = `pulpit-${event.sender.id}`;
@@ -237,6 +241,7 @@ handle('mic:status', () =>
   process.platform === 'darwin' || process.platform === 'win32' ? systemPreferences.getMediaAccessStatus('microphone') : 'granted',
 );
 handle('mic:ask', async () => (process.platform === 'darwin' ? systemPreferences.askForMediaAccess('microphone').catch(() => false) : true));
+handle('camera:ask', async () => (process.platform === 'darwin' ? systemPreferences.askForMediaAccess('camera').catch(() => false) : true));
 handle('mic:open-settings', () => {
   if (process.platform === 'darwin') return shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone');
   if (process.platform === 'win32') return shell.openExternal('ms-settings:privacy-microphone');
@@ -271,6 +276,7 @@ app.whenReady().then(async () => {
   await api.init({
     storePath: join(app.getPath('userData'), 'api-devices.json'),
     version: app.getVersion(),
+    computerName: hostname().replace(/\.local$/i, ''),
     spec: { openapi: apiSpec('openapi.json'), asyncapi: apiSpec('asyncapi.json') },
     // Commands go to the operator's window, which answers through api:reply
     sendCommand: (message) => {
@@ -280,6 +286,10 @@ app.whenReady().then(async () => {
     },
     onChange: (detail) => {
       if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('api:changed', detail ?? {});
+    },
+    // The preacher's voice from a paired device, to the operator's listening (1.19.32)
+    onAudio: (message) => {
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('api:audio', message);
     },
   });
   // The pulpit's connection to the booth (1.19.30): only does anything once this computer is paired

@@ -7,6 +7,7 @@ import {
   SpeechEngineType,
 } from '../ISpeechProvider';
 import { channelCountOf, createChannelCapture, openMicrophone, explainMicrophoneError } from '../audioInput';
+import { deviceSound, loadListenFrom, onDeviceSound, setHearing, type ListenFrom } from '../remoteVoice';
 
 interface BuiltInProviderConfig {
   audioDeviceId: string | null;
@@ -23,6 +24,11 @@ interface BuiltInProviderCallbacks {
 
 const SAMPLE_RATE = 16000;
 const CHUNK = SAMPLE_RATE / 10; // send 100 ms at a time
+/** Desk then device: the desk counts as quiet below this level, for this long (1.19.32) */
+const QUIET_LEVEL = 3;
+const QUIET_MS = 10_000;
+/** …and is back when it has been above it for this long */
+const BACK_MS = 1_000;
 
 /**
  * Built-in on-device speech recognition (desktop app only).
@@ -39,6 +45,13 @@ export class BuiltInSpeechProvider implements ISpeechProvider {
   private buffer = new Float32Array(CHUNK);
   private buffered = 0;
   private connected = false;
+  /** Where the preacher's voice comes from (1.19.32): the desk, a paired device, or the desk then the device */
+  private from: ListenFrom = 'desk';
+  private hearing: 'desk' | 'device' = 'desk';
+  private deskLoudAt = Date.now();
+  private deskLoudSince = 0;
+  private stopDevice: (() => void) | null = null;
+  private muted = false;
 
   private transcriptCallback: TranscriptCallback;
   private volumeCallback: VolumeCallback;
@@ -78,6 +91,7 @@ export class BuiltInSpeechProvider implements ISpeechProvider {
   }
 
   setMicrophoneMuted(muted: boolean): void {
+    this.muted = muted;
     this.stream?.getAudioTracks().forEach((track) => {
       track.enabled = !muted;
     });
@@ -92,6 +106,17 @@ export class BuiltInSpeechProvider implements ISpeechProvider {
       // Loads the model on first use (a few seconds)
       this.session = await desktop.speech.start('live');
 
+      this.from = loadListenFrom();
+      this.hearing = this.from === 'device' ? 'device' : 'desk';
+      this.deskLoudAt = Date.now();
+      if (this.from !== 'desk') this.stopDevice = onDeviceSound((frame) => this.deviceFrame(frame));
+      this.announce();
+      if (this.from === 'device') {
+        // Only the device: no microphone on this computer
+        this.connected = true;
+        return;
+      }
+
       this.stream = await openMicrophone({ deviceId: this.config.audioDeviceId, deviceName: this.config.audioDeviceName, channel: this.config.audioChannel });
 
       // The browser resamples the microphone to the model's 16 kHz
@@ -103,13 +128,46 @@ export class BuiltInSpeechProvider implements ISpeechProvider {
         channelCountOf(this.stream),
         this.config.audioChannel ?? 0,
       );
-      capture.port.onmessage = (e: MessageEvent<Float32Array>) => this.handleFrame(e.data);
+      capture.port.onmessage = (e: MessageEvent<Float32Array>) => this.deskFrame(e.data);
 
       this.connected = true;
     } catch (error) {
       this.disconnect();
       throw new Error(error instanceof DOMException ? explainMicrophoneError(error) : error instanceof Error ? error.message : 'Could not start built-in speech recognition');
     }
+  }
+
+  private announce(): void {
+    setHearing({ from: this.hearing, device: this.hearing === 'device' ? deviceSound().device : null });
+  }
+
+  /** The desk's sound: heard unless the device has taken over (desk then device, after 10 s of quiet) */
+  private deskFrame(frame: Float32Array): void {
+    if (this.from === 'desk-then-device') {
+      const now = Date.now();
+      let sum = 0;
+      for (let i = 0; i < frame.length; i++) sum += frame[i] * frame[i];
+      const loud = Math.sqrt(sum / frame.length) * 1000 >= QUIET_LEVEL;
+      if (loud) {
+        this.deskLoudAt = now;
+        this.deskLoudSince ||= now;
+      } else this.deskLoudSince = 0;
+      if (this.hearing === 'desk' && now - this.deskLoudAt > QUIET_MS && deviceSound().flowing) {
+        this.hearing = 'device';
+        this.announce();
+      } else if (this.hearing === 'device' && (this.deskLoudSince && now - this.deskLoudSince >= BACK_MS || !deviceSound().flowing)) {
+        this.hearing = 'desk';
+        this.announce();
+      }
+    }
+    if (this.hearing === 'desk') this.handleFrame(frame);
+  }
+
+  /** The paired device's sound (the preacher's own microphone) */
+  private deviceFrame(frame: Float32Array): void {
+    if (this.hearing !== 'device' || this.muted) return;
+    this.announce();
+    this.handleFrame(frame);
   }
 
   private handleFrame(frame: Float32Array): void {
@@ -146,6 +204,9 @@ export class BuiltInSpeechProvider implements ISpeechProvider {
   }
 
   disconnect(): void {
+    this.stopDevice?.();
+    this.stopDevice = null;
+    setHearing(null);
     if (this.session !== null) desktop?.speech.stop(this.session);
     this.session = null;
     this.unsubscribe?.();

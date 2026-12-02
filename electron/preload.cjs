@@ -43,6 +43,8 @@ contextBridge.exposeInMainWorld('voiceVerses', {
     },
   },
   // The pulpit's connection to the booth (1.19.30)
+  // The camera, for scanning the booth's QR code (1.19.32)
+  camera: { ask: () => invoke('camera:ask') },
   booth: {
     find: () => invoke('booth:find'),
     lookAt: (address) => invoke('booth:lookAt', address),
@@ -51,6 +53,8 @@ contextBridge.exposeInMainWorld('voiceVerses', {
     request: (path, options) => invoke('booth:request', path, options),
     forget: () => invoke('booth:forget'),
     wake: () => invoke('booth:wake'),
+    listen: (on) => invoke('booth:listen', on),
+    audio: (bytes) => ipcRenderer.send('booth:audio', bytes),
     keepAwake: (on) => invoke('booth:keep-awake', on),
     onState: (callback) => {
       const listener = (_event, s) => callback(s);
@@ -153,6 +157,12 @@ contextBridge.exposeInMainWorld('voiceVerses', {
       const listener = (_event, detail) => callback(detail);
       ipcRenderer.on('api:changed', listener);
       return () => ipcRenderer.removeListener('api:changed', listener);
+    },
+    // The preacher's voice from a paired device (1.19.32)
+    onAudio: (callback) => {
+      const listener = (_event, message) => callback(message);
+      ipcRenderer.on('api:audio', listener);
+      return () => ipcRenderer.removeListener('api:audio', listener);
     },
   },
   library: {

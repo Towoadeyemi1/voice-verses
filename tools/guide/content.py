@@ -763,6 +763,14 @@ SERMONS = {
             ],
         },
         {
+            "img": "sermons-1b-booth-qr",
+            "caption": "In the booth: the code to scan",
+            "steps": [
+                "The QR code: the preacher’s laptop or iPad scans it with its camera and is connected, with nothing to type. It holds this booth’s address and fingerprint, so it only ever connects to this booth.",
+                "The same code to type, for a computer without a camera. It works once, for five minutes.",
+            ],
+        },
+        {
             "img": "sermons-2-role",
             "caption": "On the preacher’s laptop: the first time",
             "steps": [
@@ -773,7 +781,7 @@ SERMONS = {
             "img": "sermons-3-connect",
             "caption": "Connect to the booth, once",
             "steps": [
-                "The booth, found on the church Wi-Fi by itself.",
+                "With a camera, Connect starts by scanning: hold the camera up to the QR code on the booth’s screen, and it connects by itself. **Type the code instead** gives this way. The booth, found on the church Wi-Fi by itself.",
                 "Its fingerprint: check it is the same as on the booth’s screen (Settings → Other apps and devices). Then the laptop only ever talks to that booth.",
                 "Not in the list? Some church Wi-Fi keeps computers from finding each other: **Type its address**, as the booth shows it (like 192.168.1.20:47101).",
                 "The pairing code from the booth.",
@@ -833,6 +841,25 @@ SERMONS = {
             ],
         },
         {
+            "img": "sermons-10-listen",
+            "caption": "Listen with this computer: a microphone on the preacher",
+            "steps": [
+                "**Listen with this computer**: your voice goes to the booth, which finds the verses as you read them, with the same rule as always.",
+                "The microphone. Best: a clip-on microphone on the preacher, wired or wireless (a kit whose receiver plugs into the computer’s USB or USB-C port). The computer’s own microphone works, but hears the room too. **Hearing you** shows which one hears you.",
+                "How loud you are: say a few words; the bar should reach the middle.",
+                "The chip in the top bar says whether the booth is hearing you: Listening: <microphone>, reconnecting…, or Off. Keep the computer plugged in. Nothing is recorded or kept.",
+            ],
+        },
+        {
+            "img": "sermons-11-booth-source",
+            "caption": "In the booth: where the preacher’s voice comes from",
+            "steps": [
+                "**The desk**: recommended when the preacher’s microphone goes to the desk (the fewest things to fail).",
+                "**The preacher’s laptop or iPad**: for a preacher whose microphone isn’t on the desk. **Hearing the preacher** shows it is arriving. The live screen then says **Listening to Pastor’s laptop**.",
+                "**The desk, and the device if the desk goes quiet**: switches by itself after 10 seconds of quiet on the desk, and back. If the device’s sound stops during the service, the booth check says so.",
+            ],
+        },
+        {
             "img": "sermons-9-paused",
             "caption": "When the booth has paused devices",
             "steps": [
@@ -848,7 +875,7 @@ SERMONS = {
         "A scripture the booth’s Bible doesn’t know is named under the sermon, so it can be fixed before Sunday.",
         "Not connected (no Wi-Fi, or the booth’s Voice Verses is closed)? The pulpit says so plainly and Show is off; your notes are all still there.",
         "**Practise** in the pulpit rehearses a sermon: Show works on this computer only, and nothing reaches the booth. Training has three lessons for the preacher: write a sermon, preach from the pulpit, connect to the booth.",
-        "If the Wi-Fi drops, the laptop notices within seconds and reconnects by itself as soon as the booth answers, also when the laptop wakes. In the pulpit its screen stays on.",
+        "If the Wi-Fi drops, the laptop notices within seconds and reconnects by itself as soon as the booth answers, also when the laptop wakes. In the pulpit its screen stays on. The chip at the top says **Connected to the booth**, **Reconnecting…** or **Not connected** with why; click it when connected for when the booth was last heard and how fast a tap reaches the screens.",
         "Settings → **What this computer is for** switches between **In the booth** and **Preparing and preaching**, shows the booth this laptop is connected to with its fingerprint, and **Forget this booth**.",
     ],
 }
@@ -1003,6 +1030,8 @@ FEATURES = [
     ("Preparing and preaching: a laptop for sermons, connected to the booth", "sermons"),
     ("Writing a sermon: points, words to say, scriptures, pictures; verses that go with it", "sermons"),
     ("In the pulpit: Show from the pulpit; taps wait in Next while the booth pauses devices", "sermons"),
+    ("Connect by scanning the booth’s QR code; the connection in words", "sermons"),
+    ("Listen with this computer: a microphone on the preacher; where the booth hears the preacher from", "sermons"),
     ("Features and presets", "settings"),
     ("Microphone, desk channel and sound check", "settings"),
     ("Speech engines: on this computer, browser, OpenAI", "settings"),

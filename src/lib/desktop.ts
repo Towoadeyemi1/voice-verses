@@ -102,6 +102,8 @@ export interface ApiOverview {
   listening: number;
   /** Control from devices paused by the booth (1.19.29) */
   paused?: boolean;
+  /** The device whose sound the booth is receiving now (1.19.32) */
+  listeningTo?: string | null;
   /** A key stops working after this many days unused; 0 = never */
   keyLifetimeDays?: number;
   activity?: ApiActivity[];
@@ -136,6 +138,14 @@ export interface BoothStatus {
   short?: string;
   /** This computer's name in the booth */
   device?: string;
+  /** Why it isn't connected (1.19.32) */
+  reason?: 'reconnecting' | 'not-found' | 'no-network' | 'unpaired' | null;
+  /** When it connected (ISO), when the booth was last heard (ms), and a request's last round trip (ms) */
+  since?: string | null;
+  lastHeard?: number | null;
+  rtt?: number | null;
+  /** Listen with this computer: off, sending, reconnecting, or refused by the booth (1.19.32) */
+  listen?: { state: 'off' | 'sending' | 'reconnecting' | 'refused'; problem: string | null };
 }
 export interface ApiCommand {
   id: string;
@@ -226,6 +236,8 @@ export interface DesktopBridge {
     onProgress(callback: (progress: { key: string; pct: number }) => void): () => void;
   };
   /** The pulpit's connection to the booth (1.19.30; missing before) */
+  /** The camera, for scanning the booth's QR code */
+  camera?: { ask(): Promise<boolean> };
   booth?: {
     find(): Promise<FoundBooth[]>;
     /** A booth at an address typed in (where the Wi-Fi doesn't let computers find each other) */
@@ -236,6 +248,10 @@ export interface DesktopBridge {
     forget(): Promise<BoothStatus>;
     /** Look for the booth now (the network came back) */
     wake(): Promise<void>;
+    /** Listen with this computer: send the preacher's microphone to the booth (1.19.32) */
+    listen(on: boolean): Promise<BoothStatus['listen']>;
+    /** 100 ms of sound, 16 kHz mono 16-bit */
+    audio(bytes: Uint8Array): void;
     /** Keep the screen on (In the pulpit) */
     keepAwake(on: boolean): Promise<void>;
     onState(callback: (s: BoothStatus) => void): () => void;
@@ -342,6 +358,8 @@ export interface DesktopBridge {
     reply(id: string, answer: ApiAnswer): Promise<void>;
     onCommand(callback: (message: ApiCommand) => void): () => void;
     onChange(callback: (detail: { paired?: string; paused?: boolean }) => void): () => void;
+    /** The preacher's voice from a paired device: 16 kHz mono 16-bit samples (1.19.32) */
+    onAudio(callback: (message: { type: 'start' | 'pcm' | 'stop'; device: string; pcm?: Uint8Array }) => void): () => void;
   };
   library: {
     getFolder(): Promise<string | null>;

@@ -1579,6 +1579,73 @@
      }
     }
    }
+  },
+  "/audio": {
+   "post": {
+    "summary": "Send the preacher's voice",
+    "tags": [
+     "Live"
+    ],
+    "security": [
+     {
+      "key": [
+       "control"
+      ]
+     }
+    ],
+    "description": "One long request of 16 kHz mono 16-bit little-endian sound (audio/L16; rate=16000), sent as it is spoken (chunked). The booth listens to it while it lasts, if Settings → Listening is set to hear a device; detection's rule is the same as for the desk. One device at a time: a new one takes over, and the earlier request is answered with why (1.19.32).",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "audio/L16": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The sound ended, or another device took over.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "type": "boolean"
+          },
+          "stopped": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not paired.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "This device isn't allowed to control the screens.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {

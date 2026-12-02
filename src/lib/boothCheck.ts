@@ -10,6 +10,7 @@ import { connectionOf, loadProPresenterSettings } from '@/lib/proPresenter';
 import { BibleParser } from '@/lib/bibleParser';
 import { hasSecret } from '@/lib/secrets';
 import { loadSpeechSettings } from '@/speech/SpeechProviderFactory';
+import { deviceSound, listeningTo, loadListenFrom } from '@/speech/remoteVoice';
 import type { Pane } from '@/components/SettingsPanel';
 
 export type CheckState = 'ok' | 'warn' | 'problem';
@@ -257,15 +258,39 @@ function serviceCheck(service: { name: string } | null | undefined, today: boole
 }
 
 /** Every check, in the order a volunteer would walk the booth. */
+/**
+ * The preacher's device (1.19.32): while listening to it, its sound must keep coming. Watched during the
+ * service too; with the desk set up as well, listening goes on with the desk.
+ */
+function deviceSoundCheck(): BoothCheckItem | null {
+  const from = loadListenFrom();
+  if (from === 'desk') return null;
+  const sound = deviceSound();
+  const name = sound.name ?? 'The preacher’s device';
+  const fix: BoothFixInfo = { label: 'Listening settings', pane: 'listening', target: '[data-listen-from]', say: 'Choose where the preacher’s voice comes from.' };
+  if (!listeningTo()) return { id: 'device-sound', label: 'The preacher’s device', state: 'ok', detail: 'Listening hears the preacher’s device when it sends its sound.', live: true };
+  if (sound.flowing) return { id: 'device-sound', label: 'The preacher’s device', state: 'ok', detail: `Hearing ${name}.`, live: true };
+  return {
+    id: 'device-sound',
+    label: 'The preacher’s device',
+    state: from === 'device' ? 'problem' : 'warn',
+    detail: `${name} stopped sending sound.${from === 'desk-then-device' ? ' Listening goes on with the desk.' : ' On the preacher’s computer, check Listen with this computer is on and it is connected.'}`,
+    fix,
+    live: true,
+  };
+}
+
 export async function runBoothCheck(context: { service?: { name: string } | null; serviceIsToday?: boolean }): Promise<BoothCheckItem[]> {
   const [mic, speech, screens, proPresenter] = await Promise.all([microphoneChecks(), speechCheck(), screenChecks(), proPresenterCheck()]);
-  return [...mic, speech, ...screens, ...(proPresenter ? [proPresenter] : []), bibleCheck(), serviceCheck(context.service, !!context.serviceIsToday)];
+  const device = deviceSoundCheck();
+  return [...mic, speech, ...(device ? [device] : []), ...screens, ...(proPresenter ? [proPresenter] : []), bibleCheck(), serviceCheck(context.service, !!context.serviceIsToday)];
 }
 
 /** Only what can stop during a service: screens, DeckLink ports and ProPresenter. */
 export async function runLiveChecks(): Promise<BoothCheckItem[]> {
   const [screens, proPresenter] = await Promise.all([screenChecks(), proPresenterCheck()]);
-  return [...screens, ...(proPresenter ? [proPresenter] : [])].filter((c) => c.live);
+  const device = deviceSoundCheck();
+  return [...screens, ...(proPresenter ? [proPresenter] : []), ...(device ? [device] : [])].filter((c) => c.live);
 }
 
 export const needsAttention = (items: BoothCheckItem[]) => items.filter((c) => c.state !== 'ok');

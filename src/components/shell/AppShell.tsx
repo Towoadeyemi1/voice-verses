@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { BookOpenText, CalendarDays, GraduationCap, Images, MonitorUp, Palette, Presentation, Radio, Settings } from 'lucide-react';
 import { loadRole } from '@/lib/role';
 import { BoothChip } from '@/components/pulpit/BoothChip';
+import { ListenControl } from '@/components/pulpit/ListenControl';
 import { CountdownControl } from '../CountdownControl';
 import { AlertControl } from '../AlertControl';
 import { showLogo } from '@/lib/showLogo';
@@ -80,7 +81,10 @@ export const AppShell = ({
 
         <div className="flex items-center justify-end gap-1.5">
           {pulpit ? (
-            <BoothChip />
+            <>
+              <ListenControl />
+              <BoothChip />
+            </>
           ) : (
             <>
               <AlertControl className="h-9 hidden md:flex" />

@@ -43,8 +43,14 @@ export const LIFETIMES = [30, 90, 180, 0];
 
 let storePath = null;
 let appVersion = '';
+/** This computer's name, as Bonjour already announces it (1.19.32): a paired pulpit shows it */
+let computerName = '';
 let sendCommand = null; // (message) => boolean: delivers a command to the operator's window
 let onChange = () => {};
+/** The preacher's voice from a paired device (1.19.32): ({ type: 'start'|'pcm'|'stop', device, pcm? }) => void */
+let onAudio = () => {};
+/** The device whose sound the booth is receiving now: { device, end } (one at a time) */
+let audioFrom = null;
 let spec = { openapi: null, asyncapi: null };
 
 let devices = []; // { id, name, scopes, hash, createdAt, lastUsed, lastAction, secure, webhooks: [{ id, url, types, secret, createdAt, failures, paused }] }
@@ -67,8 +73,10 @@ const hookQueues = new Map(); // webhook id → Promise chain
 export function init(options) {
   storePath = options.storePath;
   appVersion = options.version ?? '';
+  computerName = String(options.computerName ?? '').slice(0, 60);
   sendCommand = options.sendCommand ?? null;
   onChange = options.onChange ?? (() => {});
+  onAudio = options.onAudio ?? (() => {});
   spec = options.spec ?? spec;
   loaded = load();
   return loaded;
@@ -121,6 +129,7 @@ export async function overview() {
     devices: devices.map(publicDevice),
     listening: streams.size,
     paused: Boolean(settings.paused),
+    listeningTo: audioFrom?.device ?? null,
     keyLifetimeDays: settings.keyLifetimeDays,
     activity: activity.slice(-100).reverse(),
     secure,
@@ -453,7 +462,7 @@ export async function handle(req, res, pathname) {
     // Open to all: what this is, and how to use it
     if (path === '/api' || path === '/api/v1') {
       if (method !== 'GET') return problem(res, 405, 'method', 'Use GET.');
-      return json(res, 200, { name: 'Voice Verses', version: appVersion, api: '1', pairing: Boolean(pairing && pairing.expires > Date.now()), secure: secure ? { port: secure.port, fingerprint: secure.fingerprint } : null, docs: { openapi: '/api/v1/openapi.json', asyncapi: '/api/v1/asyncapi.json' } });
+      return json(res, 200, { name: 'Voice Verses', version: appVersion, api: '1', computer: computerName || null, pairing: Boolean(pairing && pairing.expires > Date.now()), secure: secure ? { port: secure.port, fingerprint: secure.fingerprint } : null, docs: { openapi: '/api/v1/openapi.json', asyncapi: '/api/v1/asyncapi.json' } });
     }
     if (path === '/api/v1/openapi.json' || path === '/api/v1/asyncapi.json') {
       const doc = path.endsWith('openapi.json') ? spec.openapi : spec.asyncapi;
@@ -498,6 +507,48 @@ export async function handle(req, res, pathname) {
         onChange();
       }
       return answer.ok ? json(res, answer.result?.created ? 201 : 200, answer.result) : problem(res, answer.status ?? 400, 'not_used', answer.message);
+    }
+    // The preacher's voice from a paired device (1.19.32, approved mock-up docs/design/pulpit-connection.html):
+    // a long POST of 16 kHz mono 16-bit sound, passed to the booth's listening while it lasts. One
+    // device at a time: a new one takes over. Whether the booth listens to it is the booth's choice
+    // (Settings → Listening); detection's rule is the same as for the desk.
+    if (path === '/api/v1/audio') {
+      if (method !== 'POST') return problem(res, 405, 'method', 'Use POST, with the sound as 16 kHz mono 16-bit (audio/L16; rate=16000).');
+      if (!may('control')) return forbid('control');
+      audioFrom?.end('Another device is sending its sound now.');
+      req.socket.setTimeout(0);
+      let ended = false;
+      let odd = null;
+      const me = {
+        device: device.name,
+        end: (why) => {
+          if (ended) return;
+          ended = true;
+          if (audioFrom === me) audioFrom = null;
+          onAudio({ type: 'stop', device: device.name });
+          onChange();
+          if (res.writableEnded) return;
+          // The answer first, then the line is closed (the device stops sending)
+          res.setHeader('connection', 'close');
+          res.on('finish', () => setTimeout(() => req.destroy(), 200));
+          json(res, 200, { ok: true, stopped: why ?? 'Stopped.' });
+        },
+      };
+      audioFrom = me;
+      remember(device, 'Sent its sound', 'for listening');
+      void save();
+      onAudio({ type: 'start', device: device.name });
+      onChange();
+      req.on('data', (chunk) => {
+        if (ended) return;
+        let buf = odd ? Buffer.concat([odd, chunk]) : chunk;
+        odd = buf.length % 2 ? buf.subarray(buf.length - 1) : null;
+        if (odd) buf = buf.subarray(0, buf.length - 1);
+        if (buf.length) onAudio({ type: 'pcm', device: device.name, pcm: buf });
+      });
+      req.on('end', () => me.end('Finished.'));
+      req.on('close', () => me.end());
+      return;
     }
     // A sermon from the pulpit (1.19.30): into the sermon part of the services it is for
     if (path === '/api/v1/sermons') {

@@ -21,6 +21,7 @@ import { MovesPage } from './settings/MovesPage';
 import { DevicesPage } from './settings/DevicesPage';
 import { PlanningCenterPage } from './settings/PlanningCenterPage';
 import { RolePage } from './settings/RolePage';
+import { ListenFromSection } from './settings/ListenFromSection';
 import { loadRole } from '@/lib/role';
 import { showMeTheFix } from '@/lib/fixGuide';
 import { UpdatesSection } from './settings/UpdatesSection';
@@ -102,7 +103,7 @@ const saveSetting = (change: Record<string, unknown>) => {
 
 /** Which sidebar item a booth check problem belongs to */
 const paneOf = (id: string): Pane | null =>
-  id.startsWith('mic') || id === 'speech' ? 'listening' : id.startsWith('screen') || id.startsWith('sdi-') || id.startsWith('ndi-') ? 'screens' : id === 'propresenter' ? 'propresenter' : id === 'bible' ? 'bible' : null;
+  id.startsWith('mic') || id === 'speech' || id === 'device-sound' ? 'listening' : id.startsWith('screen') || id.startsWith('sdi-') || id.startsWith('ndi-') ? 'screens' : id === 'propresenter' ? 'propresenter' : id === 'bible' ? 'bible' : null;
 
 /**
  * Settings (docs/design/settings-redesign.html): the booth check at the top, the
@@ -263,6 +264,7 @@ export const SettingsPanel = ({
 
         {pane === 'listening' && (
           <div className="st-page">
+            <ListenFromSection />
             <Section title="Microphone">
               <MicrophoneSettings />
             </Section>

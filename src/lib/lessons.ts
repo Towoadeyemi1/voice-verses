@@ -296,8 +296,8 @@ const preach: GuideStep[] = [
 
 const connectBooth: GuideStep[] = [
   { target: '[data-booth-chip]', say: 'Up here: whether this computer is connected to the booth. Press it to connect.', click: true, done: () => !!document.querySelector('[data-connect-booth]'), route: '/sermons' },
-  { target: '[data-connect-booth]', say: 'Voice Verses looks for the booth on the church Wi-Fi by itself.', watchOnly: true },
-  { target: '[data-connect-booth]', say: 'Check that its fingerprint matches the one on the booth’s screen. Then this computer only ever talks to that booth.', watchOnly: true },
+  { target: '[data-connect-booth]', say: 'Hold the camera up to the QR code on the booth’s screen. It connects by itself.', watchOnly: true },
+  { target: '[data-connect-booth]', say: 'No camera? This computer finds the booth on the church Wi-Fi. Check that its fingerprint matches the one on the booth’s screen.', watchOnly: true },
   { target: '[data-connect-booth]', say: 'In the booth, Other apps and devices shows a pairing code. Type it here, then press Connect.', why: 'In the booth, Control the screens and Send in services must both be on.', watchOnly: true },
   { target: '[data-connect-booth]', say: 'Not in the list? Some church Wi-Fi hides computers from each other. Type the address the booth shows.', watchOnly: true, key: 'Escape' },
   { say: 'You connect once. After that, this computer finds the booth by itself, even when its address changes.', watchOnly: true },
@@ -390,7 +390,7 @@ export const LESSONS: LessonCard[] = [
       onEnd: () => void deleteSermon(PRACTICE_SERMON_ID),
     },
   },
-  { group: 'preaching', lesson: { id: 'connect-booth', title: 'Connect to the booth', desc: 'Once, with the code shown in the booth. After that it finds the booth by itself.', steps: connectBooth, minutes: 1 } },
+  { group: 'preaching', lesson: { id: 'connect-booth', title: 'Connect to the booth', desc: 'Once, by scanning the code on the booth’s screen. After that it finds the booth by itself.', steps: connectBooth, minutes: 1 } },
 ];
 
 /** Lessons still to come, shown so the team knows what Training will cover */
