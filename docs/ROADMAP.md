@@ -91,6 +91,33 @@ The rule from `CLAUDE.md` still holds for all of them: **never act confidently o
 
 The three marked **Build first** (moment autopilot, worship voice cues and sermon points on cue) use the listening that already exists, work fully offline, and are what a volunteer would notice in the first five minutes of a service. They can ship together as one release, before or alongside Phase 1 below.
 
+## What churches need most (ranked 2 Dec 2026)
+
+Ranked by what helps the most churches the most, not by what is easiest to build. The owner's own requests marked ★.
+
+**1. Build next**
+1. ★ **After the service, the sermon goes everywhere.** Voice Verses already hears the preacher and knows every verse, point and quote with its time. From the booth's own sound: the sermon recorded and trimmed (from the first words to the closing prayer), a **podcast episode** (to Apple Podcasts, Spotify and YouTube, through the church's podcast feed), the transcript, a summary, every verse used, the points, chapters by point, quote cards and short clips for social media, questions for small groups and a five-day devotional. Reviewed by the pastor before anything is published.
+2. ★ **Every member's phone.** During the service, by a QR code on the screen, on the church Wi-Fi with no internet: the verse in their own translation and language, the song words in large print, the sermon points, their own notes and highlights, giving and the connect card at the right moment. Afterwards: the sermon, the podcast and their notes, in the church's own app (sent to it) or on a page Voice Verses makes for churches without one.
+3. **Captions and translation, in many languages.** On the stream and on phones; listening and Bibles in more languages (Yoruba, Igbo, Hausa, Pidgin, French, Spanish, Portuguese and more). Needed to sell around the world and for the hard of hearing.
+4. **CCLI reporting done for the church.** Every song shown is counted; the report is ready to send. A legal duty that takes hours by hand.
+5. **Never lose a service.** Autosave, crash recovery (back to the same slide within seconds) and undo everywhere.
+6. **spirit runs the order of service** (1.20.0, mock-up waiting) with Help from AI (1.21.0).
+
+**2. Strong for many churches**
+7. Switching made easy: open ProPresenter and EasyWorship libraries and files (the first thing a church asks when it changes app).
+8. A phone remote for the operator (the one-person booth, or the worship leader running their own words).
+9. Bilingual and interpreted services, side by side.
+10. The second service on autopilot, from what the first one learned.
+11. The preacher's pace on the stage monitor, and a stage layout editor.
+12. Layers and props (the speaker's name, a logo bug), a count-up timer and a service clock.
+13. Announcement and walk-in loops, video controls, audio playlists.
+14. The church app both ways (the CCCG Dashboard: services in, the sermon out).
+
+**3. Later**
+15. Bible maps, word studies and family trees on cue; the record of everything shown; practice with scores; light mode.
+
+**Not worth building:** streaming, cameras and NDI input (OBS, vMix and the switcher already do these well), MIDI and OSC (rare in churches; Stream Deck covers it), overlays timed to the stream delay, several operators with roles (only the largest churches).
+
 ## Plan (each phase ships as releases; record each in OWNER_REQUESTS.md)
 
 **Next (owner, 4 Nov 2026: "most features optional; ProPresenter and screens simpler")**
