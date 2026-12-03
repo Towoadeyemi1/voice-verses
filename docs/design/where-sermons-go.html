@@ -580,6 +580,19 @@ body { background: var(--f-page); }
 :root[data-theme="light"] .ws-num { color: #8a5a06; }
 :root[data-theme="light"] .ws-ok, :root[data-theme="light"] .f-pill.next { color: #0f6b2c; }
 :root[data-theme="light"] .f-pill.accent, :root[data-theme="light"] .f-btn.soft { color: #8a5a06; }
+.ws-strip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr); gap: 4px; }
+.ws-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ws-rec .f-pill { justify-self: end; }
+.ws-seg2 { border-radius: 10px; padding: 8px 10px; min-height: 52px; display: grid; align-content: center; gap: 2px; font-size: 13px; background: var(--f-fill-2); }
+.ws-seg2 b { font-size: 13.5px; } .ws-seg2 span { color: var(--f-ink-2); }
+.ws-seg2.sermon { background: var(--f-accent-soft); }
+.ws-wave { height: 44px; border-radius: 10px; background: repeating-linear-gradient(90deg, var(--f-ink-3) 0 2px, transparent 2px 5px); -webkit-mask: linear-gradient(#000 0 0) center/100% 60% no-repeat; mask: radial-gradient(60% 50% at 50% 50%, #000 60%, rgba(0,0,0,.35)); }
+.ws-slot { background: var(--f-surface); border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
+.ws-slot h4 { font-size: 16px; }
+.ws-rec { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.ws-play { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--f-fill-2); color: var(--f-ink); display: grid; place-items: center; cursor: pointer; }
+@media (max-width: 600px) { .ws-strip { grid-template-columns: minmax(0, 1fr); } .ws-rec { grid-template-columns: auto minmax(0, 1fr); } .ws-rec .f-pill { grid-column: 1 / -1; justify-self: start; } }
+@media (max-width: 860px) { .ws-two { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) { .ws-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .ws-seg { display: grid; width: 100%; } .ws-seg button { justify-content: flex-start; min-height: 40px; } .ws-chip { flex-wrap: wrap; gap: 2px 8px; padding: 6px 12px; } }
 </style>
@@ -597,7 +610,13 @@ body { background: var(--f-page); }
         <div class="ws-ep">
           <div style="display:flex;gap:14px;align-items:center"><span class="ws-cover" aria-hidden="true">G</span><span><b style="font-size:17px;display:block">Hope that holds</b><span class="f-hint">Pastor Tunde · 41 min · Sunday Celebration</span></span></div>
           <p class="m-0 f-hint" style="margin:0">Hope is not a feeling we wait for; it is an anchor God has already set. From Hebrews 6 and Romans 5, what it means to be held when the storm doesn’t stop…</p>
-          <div class="f-list plain"><div class="f-row" style="min-height:48px"><span class="text"><span class="t">7 chapters</span><span class="d">0:00 Opening · 3:10 Hebrews 6:19 · 9:42 Point 1: Hope holds us …</span></span></div><div class="f-row" style="min-height:48px"><span class="text"><span class="t">The sound, 38 MB</span><span class="d">MP3, as every podcast app plays it</span></span></div></div>
+          <div class="ws-strip" aria-label="What the episode is made of">
+            <div class="ws-seg2"><b>Welcome</b><span>0:18</span></div>
+            <div class="ws-seg2 sermon"><b>The sermon</b><span>Trimmed to the preaching alone · 41:02</span></div>
+            <div class="ws-seg2"><b>Closing</b><span>0:25</span></div>
+          </div>
+          <label class="f-hint" style="display:flex;align-items:center;gap:10px"><button class="f-switch" role="switch" aria-checked="true" aria-label="Add the church’s welcome and closing"></button>Add the church’s welcome and closing to this one</label>
+          <div class="f-list plain"><div class="f-row" style="min-height:48px"><span class="text"><span class="t">7 chapters</span><span class="d">0:00 Opening · 3:10 Hebrews 6:19 · 9:42 Point 1: Hope holds us …</span></span></div><div class="f-row" style="min-height:48px"><span class="text"><span class="t">The sound, 39 MB, 41:45</span><span class="d">MP3, as every podcast app plays it; chapters moved on by the welcome’s 18 seconds</span></span></div></div>
         </div>
         <div style="display:grid;gap:12px">
           <div class="f-list">
@@ -723,6 +742,33 @@ body { background: var(--f-page); }
     </div>
   </div></div>
 
+  <!-- 6 Before and after every sermon -->
+  <div data-in="f" class="cm-mac"><div class="sp-screen" style="min-height:0">
+    <div class="sp-top"><span class="title">Voice Verses · Settings · Podcast · Before and after every sermon</span></div>
+    <div class="sp-main">
+      <div><h2 class="sp-h">Before and after every sermon</h2><p class="sp-sub">A short recording your church adds to every sermon: a welcome at the start, and where to find you at the end. The podcast stays the sermon; nothing else from the service goes in.</p></div>
+      <div class="ws-grid ws-two">
+        <div class="ws-slot"><h4>At the start</h4>
+          <div class="ws-rec"><button class="ws-play" aria-label="Play the welcome">▶</button><span><b style="display:block">Welcome to Grace Chapel</b><span class="f-hint">0:18 · welcome.mp3</span></span><span class="f-pill">Fades into the sermon</span></div>
+          <div class="ws-wave" aria-hidden="true"></div>
+          <div class="sp-row"><button class="f-btn soft">Choose another file</button><button class="f-btn soft">Record one here</button><button class="f-btn ghost">Take it off</button></div>
+        </div>
+        <div class="ws-slot"><h4>At the end</h4>
+          <div class="ws-rec"><button class="ws-play" aria-label="Play the closing">▶</button><span><b style="display:block">Find us online and give</b><span class="f-hint">0:25 · closing.mp3</span></span><span class="f-pill">After a short pause</span></div>
+          <div class="ws-wave" aria-hidden="true"></div>
+          <div class="sp-row"><button class="f-btn soft">Choose another file</button><button class="f-btn soft">Record one here</button><button class="f-btn ghost">Take it off</button></div>
+        </div>
+      </div>
+      <div class="f-list">
+        <div class="ws-dest"><span class="ws-check" aria-label="Ticked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><span class="t">Grace Chapel Sermons and Buzzsprout</span><span class="d">Main church and North campus: this welcome and closing</span></span><span class="f-pill accent">Both</span></div>
+        <div class="ws-dest"><span class="ws-check" aria-label="Ticked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><span class="t">Youth Nights</span><span class="d">The youth church’s own welcome; no closing</span></span><span class="f-pill accent">Start only</span></div>
+        <div class="ws-dest"><span class="ws-check" aria-label="Ticked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><span class="t">The saved file</span><span class="d">The same welcome and closing, so the download is the finished episode</span></span><span class="f-pill accent">Both</span></div>
+        <div class="ws-dest"><span class="ws-check off" aria-label="Not ticked"></span><span><span class="t">Village outreach</span><span class="d">The sermon alone, as it was preached</span></span><span class="f-pill">Neither</span></div>
+      </div>
+      <p class="f-hint" style="margin:0">Each podcast has its own, or none. You can leave them off any one sermon when you send it. Record one here with the booth’s microphone, or choose a file (MP3, M4A or WAV).</p>
+    </div>
+  </div></div>
+
 <section class="sp-how">
   <div class="f-page" style="max-width:none">
     <section class="f-section">
@@ -731,6 +777,7 @@ body { background: var(--f-page); }
         <div class="f-row"><span class="text"><span class="t">Any podcast, ours, or a download (1, 3)</span><span class="d">Hosts that let other apps send episodes get it straight away, as a draft or published: Buzzsprout, Transistor, Podbean, Captivate, Spreaker, Podigee. Hosts that don’t (Spotify for Creators, and any other) get it made ready in a few copy-and-paste steps. Every church can also just save the file.</span></span></div>
         <div class="f-row"><span class="text"><span class="t">Branches (2)</span><span class="d">The admin sets, once, where each branch’s sermons go: one podcast for the whole church, each branch its own, or some of each. A branch can send to several places or none, and a branch’s sermon can wait for the main church to approve it.</span></span></div>
         <div class="f-row"><span class="text"><span class="t">Our podcast (4)</span><span class="d">For churches with no podcast: Voice Verses Online keeps the podcast and its feed (part of the Church plan), listed on Apple Podcasts, Spotify, YouTube Music and Amazon Music, and in the church’s app and website by its link. Churches can bring their old episodes over.</span></span></div>
+        <div class="f-row"><span class="text"><span class="t">The sermon, with your welcome and closing (1, 6)</span><span class="d">The podcast is the sermon: Voice Verses trims the recording to the preaching alone. A church can add the same short welcome before it and a closing after it, chosen per podcast, to the podcast and the saved file alike; the chapters move to match. Leave them off any one sermon with one switch.</span></span></div>
         <div class="f-row"><span class="text"><span class="t">Safe by default</span><span class="d">Nothing is sent until someone presses Send. Keys stay on the booth computer and go only to their own host. With no internet it is saved and sent later.</span></span></div>
       </div>
     </section>
@@ -739,7 +786,7 @@ body { background: var(--f-page); }
 </div>
 
 <div class="bp-demo" role="toolbar" aria-label="Mock-up controls">
-  <span class="grp"><button data-state="a" aria-pressed="true">1 Send</button><button data-state="b">2 Branches</button><button data-state="c">3 Add a place</button><button data-state="d">4 Our podcast</button><button data-state="e">5 Any other host</button></span>
+  <span class="grp"><button data-state="a" aria-pressed="true">1 Send</button><button data-state="b">2 Branches</button><button data-state="c">3 Add a place</button><button data-state="d">4 Our podcast</button><button data-state="e">5 Any other host</button><button data-state="f">6 Before and after</button></span>
   <span class="grp"><button data-theme-set="dark" aria-pressed="true">Dark</button><button data-theme-set="light">Light</button></span>
 </div>
 </div>
