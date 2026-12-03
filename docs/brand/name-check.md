@@ -41,3 +41,21 @@ The owner asked Claude to do the trademark and name search. This is a first chec
 1. Search the three registers above in a browser (about ten minutes), or ask a trademark attorney for a clearance search in classes 9 and 42 (software).
 2. Buy **gospelverses.app** and **gospelverses.church** (and getgospelverses.com) now: they are cheap, and someone could take them once the name is public. Optionally ask the owner of gospelverses.com whether it is for sale.
 3. If it is clear, file the logo (not only the words) as a trademark in classes 9 and 42.
+
+## The owner only uses a name whose .com is free (3 Dec 2026)
+
+Registry lookups of .com addresses, 3 Dec 2026:
+
+| Address | |
+| --- | --- |
+| gospelverses.com | Taken (January 2020, no website) |
+| gospelverse.com | Taken (August 2021) |
+| voiceverses.com | Taken (June 2023): the app's present name has no .com either |
+| graceverses.com, godverses.com, goodverses.com, goldenverses.com, gloryverse.com, graceverse.com | Taken |
+| gospelvoice.com, gospelview.com, gospelvision.com, gospelvue.com, gospelvox.com, gospelslides.com | Taken |
+| **gloryverses.com** | Appears free. Keeps the approved logo exactly (gold G, the long V) |
+| gloriousverses.com, greatverses.com, gladverses.com, givenverses.com, glorifyverses.com | Appear free (all start with G, so the logo still works) |
+| gospelvista.com, gospelversion.com, gospelscreens.com | Appear free |
+
+No app, trademark or software called "Glory Verses" was found in a web search (the nearest: "Glory: Devotional & Prayer", an AI devotional app from Glory.ai).
+

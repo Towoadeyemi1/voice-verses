@@ -752,3 +752,7 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 
 (3 Dec 2026.) ✅ First check done (`docs/brand/name-check.md`): no "Gospel Verses" trademark, app or church software found; the closest risk is "VERSES" / a stylised "V VERSES" registered in the US for software services (Verses Technologies); "gospel verses" is also an everyday phrase, so the logo is easier to protect than the words. gospelverses.com is taken (since 2020, no site); .app, .church, .org, .net and getgospelverses.com appear free. ⏳ Not checkable from here: the USPTO, UK and EU registers' own searches; the owner (or an attorney) confirms before buying anything.
 
+## "I won't use what I can't get on .com"
+
+(3 Dec 2026.) ✅ Checked .com addresses (`docs/brand/name-check.md`): gospelverses.com and gospelverse.com are taken (and so is voiceverses.com, the present name). Free: **gloryverses.com** (keeps the approved logo exactly: gold G, long V), gloriousverses.com, greatverses.com, gladverses.com, givenverses.com, glorifyverses.com. 💬 Two ways offered: ask the owner of gospelverses.com (registered 2020, no website) through a domain broker whether it is for sale, or take Glory Verses. Waiting for the owner.
+
