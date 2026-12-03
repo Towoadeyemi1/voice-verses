@@ -697,3 +697,7 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 ## "The run sheet is fine. For the others is that the absolute best and winning design you can come up with?"
 
 (3 Dec 2026.) ✅ The run sheet approved (`docs/design/church-online.html`, screens 1 and 2). ⏳ The others redesigned around one winning idea each, mock-ups first: the Sunday week (the sermon's timeline becomes the members' week), members' phones (notes that write themselves; the same experience for churches with or without an app), the Sunday board (every team fills its part of one board), and the download page (try it in the browser).
+
+## "What do I need to do now to start putting it out for sale?"
+
+(3 Dec 2026.) 💬 Answered with the steps in order (also in `docs/PLAN.md` → "Getting ready to sell on a page"): sell what is built now and add the members' week as updates; this week the owner decides who sells it and from which country, secures the name and web address, and confirms prices; Claude drafts the terms, privacy and refund pages and builds the download page, the plans in the app and the licence service; then the owner opens Paddle (it checks the page and policies), GitHub's public download repository and Cloudflare, and starts the Apple Developer membership (organisation) and a Windows signing certificate; then a launch release. Waiting for: who sells it and where, the web address, prices, yes to the designs.
