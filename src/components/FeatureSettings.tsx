@@ -8,6 +8,7 @@ import {
   Check,
   CircleHelp,
   ListOrdered,
+  Mic,
   Music,
   PenLine,
   Quote,
@@ -46,6 +47,7 @@ const ICONS: Record<FeatureId, LucideIcon> = {
   partCountdowns: Timer,
   momentAutopilot: Sparkles,
   sermonPoints: ListOrdered,
+  recordSermon: Mic,
   boothCheck: ShieldCheck,
   guardian: AlertTriangle,
 };

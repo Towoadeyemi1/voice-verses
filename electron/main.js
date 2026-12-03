@@ -1,5 +1,5 @@
 import { hostname } from 'node:os';
-import { app, BrowserWindow, ipcMain, powerMonitor, shell, systemPreferences } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, powerMonitor, protocol, shell, systemPreferences } from 'electron';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { dirname, join } from 'path';
 import * as secrets from './secrets.js';
@@ -17,6 +17,7 @@ import * as freeBibles from './freeBibles.js';
 import * as planningCenter from './planningCenter.js';
 import * as booth from './booth.js';
 import * as speech from './speech/index.js';
+import * as recordings from './recordings.js';
 import { checkForUpdates, downloadInstaller, initUpdates, installUpdate, updateState } from './updates.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -40,6 +41,9 @@ const webPreferences = {
   // processing and redraws are slowed right down
   backgroundThrottling: false,
 };
+
+// The sermon's recordings play in the app's own audio player, which can jump to any time (1.19.34)
+protocol.registerSchemesAsPrivileged([{ scheme: recordings.SCHEME, privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true } }]);
 
 // The same for windows the system considers hidden or covered
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
@@ -188,6 +192,53 @@ handle('linked:write', (files) => linkedText.write(files && typeof files === 'ob
 handle('linked:check', () => linkedText.check());
 handle('linked:reveal', () => linkedText.reveal());
 
+// After the service (1.19.34): the sermon's sound as it is heard, the words and what went up, kept on this computer
+handle('recordings:start', (options, event) => {
+  const id = recordings.start(options ?? {});
+  // The window closed or reloaded mid-recording: finish it, so it is kept whole
+  const sender = event.sender;
+  const finish = () => {
+    sender.off('destroyed', finish);
+    sender.off('did-navigate', finish);
+    recordingWatchers.delete(id);
+    recordings.stop(id);
+  };
+  sender.once('destroyed', finish);
+  sender.once('did-navigate', finish);
+  recordingWatchers.set(id, finish);
+  return id;
+});
+/** id → how to finish it: stopped once, whichever comes first (Stop listening, the window closing) */
+const recordingWatchers = new Map();
+listen('recordings:append', (id, samples) => recordings.append(id, samples));
+handle('recordings:stop', (id) => {
+  const meta = recordings.stop(id);
+  recordingWatchers.get(id)?.();
+  return meta;
+});
+handle('recordings:save-session', (id, session) => recordings.saveSession(id, session));
+handle('recordings:list', () => recordings.list());
+handle('recordings:get', (id) => recordings.get(id));
+handle('recordings:peaks', (id, count) => recordings.peaks(id, count));
+handle('recordings:keep', (id, on) => recordings.keep(id, on));
+handle('recordings:remove', (id) => recordings.remove(id));
+handle('recordings:clip', (id, from, to) => {
+  const bytes = recordings.clip(id, from, to);
+  if (bytes.length > 64 * 1024 * 1024) throw new Error('That is too long to open here; save a copy instead');
+  return bytes;
+});
+// Saves a copy where the operator chooses: the sound between two times, or bytes made in the window (an M4A, notes, a transcript)
+handle('recordings:save-copy', async (request, event) => {
+  const name = String(request?.name ?? 'Sermon').replace(/[\\/:*?"<>|]/g, '-').slice(0, 120);
+  const owner = BrowserWindow.fromWebContents(event.sender) ?? undefined;
+  const { canceled, filePath } = await dialog.showSaveDialog(owner, { defaultPath: join(app.getPath('documents'), name) });
+  if (canceled || !filePath) return null;
+  const bytes = request?.bytes ? Buffer.from(request.bytes) : recordings.clip(request.id, request.from, request.to);
+  const { writeFileSync } = await import('node:fs');
+  writeFileSync(filePath, bytes);
+  return filePath;
+});
+
 handle('network:configure', (options) => network.configure(options ?? {}));
 handle('network:status', () => network.status());
 handle('network:has-media', (id) => network.hasMedia(id));
@@ -272,6 +323,8 @@ function apiSpec(name) {
 }
 
 app.whenReady().then(async () => {
+  recordings.init(join(app.getPath('userData'), 'recordings'));
+  protocol.handle(recordings.SCHEME, (request) => recordings.respond(request));
   await library.initLibrary();
   await api.init({
     storePath: join(app.getPath('userData'), 'api-devices.json'),
@@ -309,6 +362,8 @@ app.whenReady().then(async () => {
   ndi.initNdi(createAppWindow);
   initUpdates();
 });
+
+app.on('before-quit', () => recordings.stopAll());
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {

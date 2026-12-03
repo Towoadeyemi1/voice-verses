@@ -90,6 +90,20 @@ contextBridge.exposeInMainWorld('voiceVerses', {
       return () => ipcRenderer.removeListener('speech:event', listener);
     },
   },
+  // After the service (1.19.34): the sermon's sound, the words heard and what went up, kept on this computer
+  recordings: {
+    start: (options) => invoke('recordings:start', options ?? {}),
+    append: (id, samples) => ipcRenderer.send('recordings:append', id, samples),
+    stop: (id) => invoke('recordings:stop', id),
+    saveSession: (id, session) => invoke('recordings:save-session', id, session),
+    list: () => invoke('recordings:list'),
+    get: (id) => invoke('recordings:get', id),
+    peaks: (id, count) => invoke('recordings:peaks', id, count),
+    keep: (id, on) => invoke('recordings:keep', id, on),
+    remove: (id) => invoke('recordings:remove', id),
+    clip: (id, from, to) => invoke('recordings:clip', id, from, to),
+    saveCopy: (request) => invoke('recordings:save-copy', request),
+  },
   proPresenter: {
     status: (connection) => invoke('propresenter:status', connection),
     themes: (connection) => invoke('propresenter:themes', connection),

@@ -19,7 +19,8 @@ export type FeatureId =
   | 'guardian'
   | 'boothCheck'
   | 'momentAutopilot'
-  | 'sermonPoints';
+  | 'sermonPoints'
+  | 'recordSermon';
 
 export type FeatureGroup = 'Scripture' | 'Worship' | 'The service' | 'Safety';
 
@@ -126,6 +127,14 @@ export const FEATURES: FeatureInfo[] = [
     title: 'Sermon points on cue',
     description: '"Point number two…", "write this down…": the preacher’s words become a point slide, waiting in Next for Take.',
     recommended: false,
+  },
+  {
+    id: 'recordSermon',
+    group: 'The service',
+    title: 'Keep the sermon for After the service',
+    description:
+      'While Voice Verses listens, it keeps the sound it hears and every sentence with its time, on this computer only, for the podcast, notes and transcript. Kept 30 days.',
+    recommended: true,
   },
   {
     id: 'boothCheck',
