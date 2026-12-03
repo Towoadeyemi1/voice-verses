@@ -748,3 +748,7 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 
 (3 Dec 2026.) ✅ The logo approved: Gospel Verses on one line, the long V, the G and V gold. ✅ Drawn as finished, outlined artwork in `docs/brand/` (on dark, on light, one colour, the mark alone, the app icon for Mac and Windows, the browser tab), made by `tools/brand/`. ⏳ Putting the new name and icon into the app waits for the owner's trademark search.
 
+## "Please do that for me" (the trademark and name search)
+
+(3 Dec 2026.) ✅ First check done (`docs/brand/name-check.md`): no "Gospel Verses" trademark, app or church software found; the closest risk is "VERSES" / a stylised "V VERSES" registered in the US for software services (Verses Technologies); "gospel verses" is also an everyday phrase, so the logo is easier to protect than the words. gospelverses.com is taken (since 2020, no site); .app, .church, .org, .net and getgospelverses.com appear free. ⏳ Not checkable from here: the USPTO, UK and EU registers' own searches; the owner (or an attorney) confirms before buying anything.
+
