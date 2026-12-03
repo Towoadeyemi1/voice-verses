@@ -285,6 +285,24 @@ export interface DesktopBridge {
     stop(session: number): void;
     onEvent(callback: (event: SpeechWorkerEvent) => void): () => void;
   };
+  /** After the service (1.19.34): recordings kept on this computer */
+  recordings: {
+    start(options: { rate: number; service?: string; serviceId?: string; source?: string }): Promise<string>;
+    /** 16-bit samples */
+    append(id: string, samples: Int16Array): void;
+    stop(id: string): Promise<RecordingMeta | null>;
+    saveSession(id: string, session: unknown): Promise<void>;
+    list(): Promise<RecordingMeta[]>;
+    get(id: string): Promise<{ meta: RecordingMeta; session: unknown }>;
+    /** How loud along its length, 0 to 1 */
+    peaks(id: string, count: number): Promise<number[]>;
+    keep(id: string, on: boolean): Promise<void>;
+    remove(id: string): Promise<void>;
+    /** The sound between two times (seconds) as WAV bytes (up to 64 MB) */
+    clip(id: string, from: number, to: number): Promise<Uint8Array>;
+    /** Asks where, then saves: the sound between two times, or the bytes given. The path, or null if cancelled */
+    saveCopy(request: { name: string; id?: string; from?: number; to?: number; bytes?: Uint8Array }): Promise<string | null>;
+  };
   proPresenter: {
     status(connection: ProPresenterConnection): Promise<ProPresenterStatus>;
     themes(connection: ProPresenterConnection): Promise<ProPresenterThemeSlide[]>;
@@ -377,6 +395,23 @@ declare global {
   interface Window {
     voiceVerses?: DesktopBridge;
   }
+}
+
+export interface RecordingMeta {
+  id: string;
+  startedAt: string;
+  endedAt?: string;
+  sampleRate: number;
+  service: string;
+  serviceId: string;
+  source: string;
+  seconds: number;
+  open: boolean;
+  keep: boolean;
+  recording?: boolean;
+  repaired?: boolean;
+  size?: number;
+  hasSession?: boolean;
 }
 
 export const desktop: DesktopBridge | null =

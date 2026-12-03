@@ -84,6 +84,7 @@ import { NowPane, Step } from './live/NowPane';
 import { SuggestionBar, LiveSuggestion } from './live/SuggestionBar';
 import { ScreensColumn } from './live/ScreensColumn';
 import { loadLiveView, saveLiveView, type LiveView } from '@/lib/liveView';
+import { markRecording, recordingService } from '@/speech/sermonRecording';
 import { buildRunSheet, saveRunSheet } from '@/lib/runSheet';
 import { CommandPalette, PaletteAction } from './live/CommandPalette';
 
@@ -360,11 +361,11 @@ export const LiveWorkspace = () => {
   };
 
   /** The part of a service a slide belongs to (any service in the library). */
-  const partOf = (slideId: string): { service: Service; item: ServiceSubsection } | null => {
+  const partOf = (slideId: string): { service: Service; item: ServiceSubsection; section: string } | null => {
     for (const svc of services) {
       for (const sec of svc.sections) {
         const item = sec.subsections.find((it) => it.slides.some((sl) => sl.id === slideId));
-        if (item) return { service: svc, item };
+        if (item) return { service: svc, item, section: sec.name };
       }
     }
     return null;
@@ -386,6 +387,7 @@ export const LiveWorkspace = () => {
         if (name) learn((st) => recordTiming(st, serviceType(service), name, (Date.now() - before.at) / 60_000));
       }
       setLivePart({ id: part.id, at: Date.now() });
+      markRecording({ kind: 'part', title: part.name, section: owner?.section, id: part.id });
       movedOn.current = null;
     }
     if (partCountdown.current && partCountdown.current.itemId !== part?.id) {
@@ -886,6 +888,8 @@ export const LiveWorkspace = () => {
 
   /** "Point number two…": the sermon's own point slide if it has one, else a point slide made from the words, in Next. */
   const sermonPoint = (p: SermonPoint & { cueId?: string }) => {
+    // Kept with the sermon for its notes, whatever spirit does with it
+    markRecording({ kind: 'point', title: p.number !== null ? `Point ${p.number}` : 'Write this down', detail: p.text });
     const mode = spiritMode(p.cueId);
     if (mode === 'off' || mode === 'learning' || !p.cueId) return;
     const slides = (service?.sections ?? []).flatMap((section) => section.subsections.flatMap((item) => item.slides));
@@ -1696,6 +1700,7 @@ export const LiveWorkspace = () => {
   useEffect(() => {
     if (!practising()) saveRunSheet(buildRunSheet(service, livePart));
   }, [service, livePart]);
+  useEffect(() => recordingService(service?.name ?? '', service?.id ?? ''), [service?.name, service?.id]);
   const timedPart = livePart ? parts.find((p) => p.item.id === livePart.id) : undefined;
   const [tick, setTick] = useState(() => Date.now());
   useEffect(() => {

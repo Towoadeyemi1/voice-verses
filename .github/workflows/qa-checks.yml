@@ -152,6 +152,9 @@ jobs:
           npx esbuild tools/checks/run-sheet-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/run-sheet-check.cjs --log-level=error
           node /tmp/run-sheet-check.cjs
 
+      - name: "CHECK 19: The sermon is kept as it is heard, repaired after a crash, and gone after 30 days"
+        run: node tools/checks/recordings-check.mjs
+
       - name: QA Summary
         if: success()
         run: |

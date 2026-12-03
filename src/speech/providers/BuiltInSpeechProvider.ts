@@ -8,6 +8,7 @@ import {
 } from '../ISpeechProvider';
 import { channelCountOf, createChannelCapture, openMicrophone, explainMicrophoneError } from '../audioInput';
 import { deviceSound, loadListenFrom, onDeviceSound, setHearing, type ListenFrom } from '../remoteVoice';
+import { RECORD_RATE, SermonRecording } from '../sermonRecording';
 
 interface BuiltInProviderConfig {
   audioDeviceId: string | null;
@@ -52,6 +53,11 @@ export class BuiltInSpeechProvider implements ISpeechProvider {
   private deskLoudSince = 0;
   private stopDevice: (() => void) | null = null;
   private muted = false;
+  /** The sermon kept for After the service (1.19.34): what the engine hears, at 32 kHz */
+  private recording: SermonRecording | null = null;
+  private recordContext: AudioContext | null = null;
+  /** Seconds of sound sent to the engine, to line its sentences up with the recording */
+  private sentSamples = 0;
 
   private transcriptCallback: TranscriptCallback;
   private volumeCallback: VolumeCallback;
@@ -111,6 +117,8 @@ export class BuiltInSpeechProvider implements ISpeechProvider {
       this.deskLoudAt = Date.now();
       if (this.from !== 'desk') this.stopDevice = onDeviceSound((frame) => this.deviceFrame(frame));
       this.announce();
+      this.sentSamples = 0;
+      this.recording = await SermonRecording.begin(this.from === 'device' ? 'device' : 'desk');
       if (this.from === 'device') {
         // Only the device: no microphone on this computer
         this.connected = true;
@@ -129,6 +137,15 @@ export class BuiltInSpeechProvider implements ISpeechProvider {
         this.config.audioChannel ?? 0,
       );
       capture.port.onmessage = (e: MessageEvent<Float32Array>) => this.deskFrame(e.data);
+
+      // The same input again at the recording's rate, for a clearer sermon than the engine needs
+      if (this.recording) {
+        this.recordContext = new AudioContext({ sampleRate: RECORD_RATE });
+        const keep = await createChannelCapture(this.recordContext, this.recordContext.createMediaStreamSource(this.stream), channelCountOf(this.stream), this.config.audioChannel ?? 0);
+        keep.port.onmessage = (e: MessageEvent<Float32Array>) => {
+          if (this.hearing === 'desk') this.recording?.push(e.data);
+        };
+      }
 
       this.connected = true;
     } catch (error) {
@@ -167,6 +184,7 @@ export class BuiltInSpeechProvider implements ISpeechProvider {
   private deviceFrame(frame: Float32Array): void {
     if (this.hearing !== 'device' || this.muted) return;
     this.announce();
+    this.recording?.push16k(frame);
     this.handleFrame(frame);
   }
 
@@ -183,6 +201,7 @@ export class BuiltInSpeechProvider implements ISpeechProvider {
       offset += n;
       if (this.buffered === CHUNK && this.session !== null) {
         desktop!.speech.sendAudio(this.session, this.buffer.slice());
+        this.sentSamples += CHUNK;
         this.buffered = 0;
       }
     }
@@ -196,6 +215,11 @@ export class BuiltInSpeechProvider implements ISpeechProvider {
         break;
       case 'final':
         this.transcriptCallback?.(event.text, true);
+        if (this.recording) {
+          // The engine's clock (sound sent to it) against the recording's
+          const offset = this.recording.now() - this.sentSamples / SAMPLE_RATE;
+          this.recording.line(event.text, event.start + offset, event.end + offset);
+        }
         break;
       case 'error':
         this.errorCallback?.(new Error(event.message));
@@ -204,6 +228,10 @@ export class BuiltInSpeechProvider implements ISpeechProvider {
   }
 
   disconnect(): void {
+    void this.recording?.end();
+    this.recording = null;
+    this.recordContext?.close().catch(() => {});
+    this.recordContext = null;
     this.stopDevice?.();
     this.stopDevice = null;
     setHearing(null);
