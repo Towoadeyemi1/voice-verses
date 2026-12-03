@@ -5,6 +5,7 @@ import { ConfidenceScreen, loadConfidenceSettings } from '@/components/Confidenc
 import { useLive } from '@/hooks/use-live';
 import { usePreviewStage } from '@/hooks/use-screen-shape';
 import type { ScreenOutput } from '@/lib/desktop';
+import { RunSheetScreen, useRunSheet } from '@/components/RunSheetScreen';
 
 /** Shown when nothing is on screen, so each preview still shows its look (KJV, public domain). */
 const SAMPLE: Live = {
@@ -20,12 +21,19 @@ export function OutputPreview({ output, className = '' }: { output: ScreenOutput
   const projector = usePreviewStage('projection');
   const stream = usePreviewStage('stream');
   const shown = live ?? SAMPLE;
+  const runSheet = useRunSheet();
 
   if (!output)
     return (
       <span className={`st-screen grid place-items-center aspect-video text-[11px] font-semibold text-white/70 ${className}`} aria-label="Shows nothing">
         Nothing
       </span>
+    );
+  if (output === 'runSheet')
+    return (
+      <ScaledStage className={`st-screen aspect-video bg-black ${className}`}>
+        <RunSheetScreen sheet={runSheet.sheet} now={runSheet.now} />
+      </ScaledStage>
     );
   if (output === 'confidence')
     return (

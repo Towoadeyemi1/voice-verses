@@ -3,6 +3,7 @@ import { Slide } from '@/types/service';
 import type { Countdown } from '@/lib/countdown';
 import type { ScreenAlert } from '@/lib/alerts';
 import { isNetworkViewer, NetworkSnapshot } from '@/lib/networkView';
+import { saveRunSheet } from '@/lib/runSheet';
 import { saveAssignments, saveTemplates } from '@/lib/templates';
 import { BibleParser } from '@/lib/bibleParser';
 import { loadTeams, saveTeams, setActiveTeam, setTeamsFollowMonths, teamsFollowMonths } from '@/lib/colorTeams';
@@ -205,6 +206,7 @@ class SyncService {
         }
         if (team && teamsFollowMonths()) setTeamsFollowMonths(false);
         if (state.shapes && JSON.stringify(loadShapes()) !== JSON.stringify(state.shapes)) saveShapes(state.shapes);
+        if (state.runSheet !== undefined) saveRunSheet(state.runSheet);
         window.dispatchEvent(new StorageEvent('storage'));
       } catch {
         // Storage full: keep showing with what is there

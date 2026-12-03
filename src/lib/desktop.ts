@@ -176,7 +176,7 @@ export interface DisplayInfo {
 /** The files Voice Verses writes for ProPresenter's linked text */
 export type LinkedFile = 'verse.txt' | 'reference.txt' | 'verse-and-reference.txt';
 
-export type ScreenOutput = 'projection' | 'confidence' | 'lowerThird';
+export type ScreenOutput = 'projection' | 'confidence' | 'lowerThird' | 'runSheet';
 /** Which display each output is shown on; null for off */
 export type ScreenConfig = Record<ScreenOutput, number | null>;
 

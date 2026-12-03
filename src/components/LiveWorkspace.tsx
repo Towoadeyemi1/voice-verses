@@ -84,6 +84,7 @@ import { NowPane, Step } from './live/NowPane';
 import { SuggestionBar, LiveSuggestion } from './live/SuggestionBar';
 import { ScreensColumn } from './live/ScreensColumn';
 import { loadLiveView, saveLiveView, type LiveView } from '@/lib/liveView';
+import { buildRunSheet, saveRunSheet } from '@/lib/runSheet';
 import { CommandPalette, PaletteAction } from './live/CommandPalette';
 
 /** What is loaded in the middle: a chapter of the Bible, or slides (a song, a service item). */
@@ -1691,6 +1692,10 @@ export const LiveWorkspace = () => {
   // ---- Moving on by time ------------------------------------------------------------
 
   const parts = useMemo(() => timelineParts(service), [service]);
+  // The run sheet on any screen follows the part on air (never while practising: the room never sees practice)
+  useEffect(() => {
+    if (!practising()) saveRunSheet(buildRunSheet(service, livePart));
+  }, [service, livePart]);
   const timedPart = livePart ? parts.find((p) => p.item.id === livePart.id) : undefined;
   const [tick, setTick] = useState(() => Date.now());
   useEffect(() => {

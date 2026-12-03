@@ -1,8 +1,9 @@
-import { MonitorPlay, Monitor, TvMinimalPlay } from 'lucide-react';
+import { MonitorPlay, Monitor, TvMinimalPlay, ListOrdered } from 'lucide-react';
 
 const OUTPUTS = [
   { route: '#/projection', label: 'Projector', description: 'The main screen', icon: MonitorPlay },
-  { route: '#/confidence', label: 'Confidence monitor', description: 'For the preacher or stage', icon: Monitor },
+  { route: '#/confidence', label: 'Stage monitor', description: 'For the preacher or stage', icon: Monitor },
+  { route: '#/run-sheet', label: 'Run sheet', description: 'The order of service, what is on air and what is next: backstage, the foyer or a phone', icon: ListOrdered },
   { route: '#/lower-third', label: 'Lower third (green)', description: 'For keying over the camera', icon: TvMinimalPlay },
   { route: '#/lower-third?transparent=1', label: 'Lower third (see-through)', description: 'For OBS or vMix browser sources', icon: TvMinimalPlay },
 ];

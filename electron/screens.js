@@ -12,6 +12,7 @@ export const OUTPUTS = {
   projection: { route: '/projection', title: 'Voice Verses – Projector', background: '#000000' },
   confidence: { route: '/confidence', title: 'Voice Verses – Confidence monitor', background: '#000000' },
   lowerThird: { route: '/lower-third', title: 'Voice Verses – Lower third', background: '#00FF00' },
+  runSheet: { route: '/run-sheet', title: 'Voice Verses – Run sheet', background: '#0b0a0d' },
 };
 
 const configFile = () => join(app.getPath('userData'), 'screens.json');

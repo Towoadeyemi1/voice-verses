@@ -11,7 +11,7 @@ export interface OutputRoute {
 }
 
 export const ROUTE_OUTPUTS: ScreenOutput[] = ['projection', 'lowerThird', 'confidence'];
-export const ROUTE_NAMES: Record<ScreenOutput, string> = { projection: 'Projector', lowerThird: 'Stream lower third', confidence: 'Stage monitor' };
+export const ROUTE_NAMES: Record<ScreenOutput, string> = { projection: 'Projector', lowerThird: 'Stream lower third', confidence: 'Stage monitor', runSheet: 'Run sheet' };
 
 const CHECK_MS = 5000;
 

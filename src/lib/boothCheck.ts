@@ -57,7 +57,7 @@ export interface BoothCheckItem {
   live?: boolean;
 }
 
-const OUTPUT_NAMES: Record<ScreenOutput, string> = { projection: 'Projector', confidence: 'Stage monitor', lowerThird: 'Lower third' };
+const OUTPUT_NAMES: Record<ScreenOutput, string> = { projection: 'Projector', confidence: 'Stage monitor', lowerThird: 'Lower third', runSheet: 'Run sheet' };
 
 const withTimeout = <T,>(promise: Promise<T>, ms: number): Promise<T> =>
   Promise.race([promise, new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))]);
