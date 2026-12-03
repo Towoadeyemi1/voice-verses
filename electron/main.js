@@ -233,9 +233,10 @@ handle('recordings:save-copy', async (request, event) => {
   const owner = BrowserWindow.fromWebContents(event.sender) ?? undefined;
   const { canceled, filePath } = await dialog.showSaveDialog(owner, { defaultPath: join(app.getPath('documents'), name) });
   if (canceled || !filePath) return null;
-  const bytes = request?.bytes ? Buffer.from(request.bytes) : recordings.clip(request.id, request.from, request.to);
-  const { writeFileSync } = await import('node:fs');
-  writeFileSync(filePath, bytes);
+  if (request?.bytes) {
+    const { writeFileSync } = await import('node:fs');
+    writeFileSync(filePath, Buffer.from(request.bytes));
+  } else recordings.saveClip(request.id, request.from, request.to, filePath);
   return filePath;
 });
 

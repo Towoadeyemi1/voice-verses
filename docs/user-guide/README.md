@@ -18,12 +18,13 @@ How to use every part of Voice Verses, step by step. The numbers in each picture
 - [11. ProPresenter: three ways to connect](#propresenter)
 - [12. Other apps and devices](#devices)
 - [13. Sermons and the pulpit](#sermons)
-- [14. Settings, page by page](#settings)
-- [15. spirit: let it run the service](#spirit)
-- [16. Plan your services](#planning)
-- [17. Media, the Screens page and Presenter](#pages)
-- [18. Training](#training)
-- [19. What the room sees](#room)
+- [14. After the service](#after)
+- [15. Settings, page by page](#settings)
+- [16. spirit: let it run the service](#spirit)
+- [17. Plan your services](#planning)
+- [18. Media, the Screens page and Presenter](#pages)
+- [19. Training](#training)
+- [20. What the room sees](#room)
 - [Keyboard](#keyboard)
 - [When something goes wrong](#trouble)
 - [Every feature, and where to find it](#features)
@@ -637,9 +638,47 @@ The preacher can write the sermon in Voice Verses on their own laptop: its point
 - If the Wi-Fi drops, the laptop notices within seconds and reconnects by itself as soon as the booth answers, also when the laptop wakes. In the pulpit its screen stays on. The chip at the top says **Connected to the booth**, **Reconnecting…** or **Not connected** with why; click it when connected for when the booth was last heard and how fast a tap reaches the screens.
 - Settings → **What this computer is for** switches between **In the booth** and **Preparing and preaching**, shows the booth this laptop is connected to with its fingerprint, and **Forget this booth**.
 
+<a id="after"></a>
+
+## 14. After the service
+
+While Voice Verses listens, it keeps the sermon on this computer: the sound, every sentence it heard with its time, and when each part, verse, song and point went up. After the service, open **After the service** from the page bar to make the podcast episode, the notes and the transcript from it. Nothing leaves the computer until you save a copy. Recordings are kept 30 days. (Switch it off in Settings → Features → **Keep the sermon for After the service**. Nothing is kept while you practise.)
+
+### The sermon, trimmed by itself
+
+![The sermon, trimmed by itself](img/after-1-recording.jpg)
+
+1. **After the service** in the page bar.
+2. Each sermon kept, newest first, with its service, how long it is and how many days it is kept.
+3. The two gold handles mark the sermon: Voice Verses finds it from when the sermon’s part began to when the next part began, and says why above. Drag either end to change it (or click a handle and use the arrow keys: a second at a time, ten with Shift).
+4. **Find the sermon again** puts the handles back; **Use all of it** takes the whole recording.
+5. **Play** plays the sermon between the handles. Click anywhere on the recording to hear it from there.
+6. **Keep after 30 days** keeps this one for good. **Remove** asks once before it removes it.
+
+### The podcast episode and the notes
+
+![The podcast episode and the notes](img/after-2-episode.jpg)
+
+1. The episode’s **title** and **description**, written from what went on the screens. Change them as you like; they are kept with the recording.
+2. **Chapters** by the sermon’s points (or its scriptures), for podcast apps. Click one to hear it.
+3. **Save the sound** saves the sermon between the handles as a WAV file, which podcast hosts take as it is.
+4. **Save the notes** saves the points and every scripture with its words, for the bulletin, the church app or small groups.
+
+### The transcript
+
+![The transcript](img/after-3-transcript.jpg)
+
+1. Every sentence heard in the sermon, with its time from the start of the sermon. Click one to hear it.
+2. **Save as text**, or **Save as subtitles** (an SRT file) for a video of the sermon.
+
+**Good to know**
+
+- Voice Verses keeps what it listens to: the desk, or the preacher’s laptop when the booth listens to it. With listening in the cloud, nothing is kept.
+- A recording shorter than 20 seconds isn’t kept. If the computer stops in the middle, the recording is mended the next time you open this page.
+
 <a id="settings"></a>
 
-## 14. Settings, page by page
+## 15. Settings, page by page
 
 Open Settings with the gear. Everything saves as you change it; there is no Save button to forget. Screens and ProPresenter have their own sections above.
 
@@ -716,7 +755,7 @@ Open Settings with the gear. Everything saves as you change it; there is no Save
 
 <a id="spirit"></a>
 
-## 15. spirit: let it run the service
+## 16. spirit: let it run the service
 
 spirit learns how your church runs its service, gets the next thing ready, and earns your trust one move at a time. It never puts a verse up that wasn’t said.
 
@@ -764,7 +803,7 @@ spirit learns how your church runs its service, gets the next thing ready, and e
 
 <a id="planning"></a>
 
-## 16. Plan your services
+## 17. Plan your services
 
 Open **Services** from the page bar (or the service name on the live screen).
 
@@ -828,7 +867,7 @@ Open **Services** from the page bar (or the service name on the live screen).
 
 <a id="pages"></a>
 
-## 17. Media, the Screens page and Presenter
+## 18. Media, the Screens page and Presenter
 
 ### Media
 
@@ -858,7 +897,7 @@ Every slide of the service by section. Click one to show it; **Start presenting*
 
 <a id="training"></a>
 
-## 18. Training
+## 19. Training
 
 Short lessons on the real screens, in practice: nothing reaches the projector, the stream, the stage or ProPresenter. Each lesson and the demo first asks whether to play the guide’s voice. During a service the guide is never heard.
 
@@ -896,7 +935,7 @@ Short lessons on the real screens, in practice: nothing reaches the projector, t
 
 <a id="room"></a>
 
-## 19. What the room sees
+## 20. What the room sees
 
 ### The projector
 
@@ -995,28 +1034,29 @@ The verse on a green key colour for the stream switcher. Over NDI it goes see-th
 | In the pulpit: Show from the pulpit; taps wait in Next while the booth pauses devices | [13. Sermons and the pulpit](#sermons) |
 | Connect by scanning the booth’s QR code; the connection in words | [13. Sermons and the pulpit](#sermons) |
 | Listen with this computer: a microphone on the preacher; where the booth hears the preacher from | [13. Sermons and the pulpit](#sermons) |
-| Features and presets | [14. Settings, page by page](#settings) |
-| Microphone, desk channel and sound check | [14. Settings, page by page](#settings) |
-| Speech engines: on this computer, browser, OpenAI | [14. Settings, page by page](#settings) |
-| Test with a recording | [14. Settings, page by page](#settings) |
-| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [14. Settings, page by page](#settings) |
-| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [14. Settings, page by page](#settings) |
-| CCLI licence number | [14. Settings, page by page](#settings) |
-| Church logo | [14. Settings, page by page](#settings) |
-| Library folder and backup across computers | [14. Settings, page by page](#settings) |
-| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [14. Settings, page by page](#settings) |
-| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [15. spirit: let it run the service](#spirit) |
-| Moments on cue and sermon points | [15. spirit: let it run the service](#spirit) |
-| Services: calendar, new, import, save to a file, copy for next Sunday | [16. Plan your services](#planning) |
-| Service templates, ready-made orders, types of service | [16. Plan your services](#planning) |
-| The service editor: parts, slides, timers, reorder | [16. Plan your services](#planning) |
-| Make slides with AI | [16. Plan your services](#planning) |
-| Add from a file: PDF, PowerPoint, Word or text sermon notes | [16. Plan your services](#planning) |
-| Notes on the stage monitor (a slide’s or its part’s) | [16. Plan your services](#planning) |
-| Media: pictures, videos, SongSelect import, lyrics | [17. Media, the Screens page and Presenter](#pages) |
-| Presenter | [17. Media, the Screens page and Presenter](#pages) |
-| Training: Show me, Let me try, practice | [18. Training](#training) |
-| What the projector, stage and stream show | [19. What the room sees](#room) |
+| Features and presets | [15. Settings, page by page](#settings) |
+| Microphone, desk channel and sound check | [15. Settings, page by page](#settings) |
+| Speech engines: on this computer, browser, OpenAI | [15. Settings, page by page](#settings) |
+| Test with a recording | [15. Settings, page by page](#settings) |
+| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [15. Settings, page by page](#settings) |
+| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [15. Settings, page by page](#settings) |
+| CCLI licence number | [15. Settings, page by page](#settings) |
+| Church logo | [15. Settings, page by page](#settings) |
+| Library folder and backup across computers | [15. Settings, page by page](#settings) |
+| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [15. Settings, page by page](#settings) |
+| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [16. spirit: let it run the service](#spirit) |
+| Moments on cue and sermon points | [16. spirit: let it run the service](#spirit) |
+| Services: calendar, new, import, save to a file, copy for next Sunday | [17. Plan your services](#planning) |
+| Service templates, ready-made orders, types of service | [17. Plan your services](#planning) |
+| The service editor: parts, slides, timers, reorder | [17. Plan your services](#planning) |
+| Make slides with AI | [17. Plan your services](#planning) |
+| Add from a file: PDF, PowerPoint, Word or text sermon notes | [17. Plan your services](#planning) |
+| Notes on the stage monitor (a slide’s or its part’s) | [17. Plan your services](#planning) |
+| Media: pictures, videos, SongSelect import, lyrics | [18. Media, the Screens page and Presenter](#pages) |
+| Presenter | [18. Media, the Screens page and Presenter](#pages) |
+| Training: Show me, Let me try, practice | [19. Training](#training) |
+| After the service: the sermon kept, trimmed, the podcast episode, notes and transcript | [14. After the service](#after) |
+| What the projector, stage and stream show | [20. What the room sees](#room) |
 | Keyboard | [Keyboard](#keyboard) |
 | When something goes wrong | [When something goes wrong](#trouble) |
 

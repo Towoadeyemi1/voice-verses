@@ -54,6 +54,11 @@ check('a clip of 20 seconds is 20 seconds of sound', c.readUInt32LE(40) === 20 *
 check('…from the right place (loud from its first moment)', Math.abs(c.readInt16LE(44 + 2 * 100)) > 1000 || Math.abs(c.readInt16LE(44 + 2 * 40)) > 1000);
 check('a clip past the end stops at the end', rec.clip(id, 35, 999).readUInt32LE(40) === 5 * RATE * 2);
 
+const saved = join(root, 'saved.wav');
+const savedSeconds = rec.saveClip(id, 10, 30, saved);
+const savedBytes = readFileSync(saved);
+check('a copy saved to a file is the same as the clip', savedSeconds === 20 && savedBytes.equals(c));
+
 // Ranges for the app's player
 const full = await rec.respond(new Request(`vv-recording://audio/${id}`));
 check('the player gets the whole file', full.status === 200 && Number(full.headers.get('content-length')) === wav.length);
