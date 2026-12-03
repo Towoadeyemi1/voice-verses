@@ -681,3 +681,7 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 - ⚠ **Lost request, recorded now:** break each Sunday service's teaching into a **weekly devotional for members** (a reading for each day of the week, from that Sunday's sermon), on their phones. Made in an earlier part of this conversation and never written here.
 - ⏳ Recovering every message the owner typed since 25 Oct 2026 from the session's history, to find any other request that was never written down; each will be added here with its date.
 - ⏳ "We have to move fast": the mock-up of **After the service** (podcast, devotional, notes, clips) and **every member's phone** is being made now.
+
+## "I want a full list of features in a way we will implement them. What do I do to start preparing for placing it for sales on a page?"
+
+(3 Dec 2026.) ✅ `docs/PLAN.md`: every feature in the order to build it (six stages: ready to sell, every member, around the world, the service runs itself, on the screens, more), what is not being built, what is built, what only the owner can do, and the owner's checklist for selling on a page (who sells it, the name and web address, support email, prices, terms, privacy and refunds, proof from churches and a film, the accounts in order, signing later). Requests recovered from earlier messages are added to it as they are found.
