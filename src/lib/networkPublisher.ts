@@ -7,6 +7,7 @@ import { indexedDBService } from '@/lib/indexedDBService';
 import { ServiceStorage } from '@/lib/serviceStorage';
 import { BibleParser } from '@/lib/bibleParser';
 import type { NetworkSnapshot } from '@/lib/networkView';
+import { loadRunSheet, RUN_SHEET_CHANGED } from '@/lib/runSheet';
 
 /**
  * Operator side of network outputs (desktop app): keeps the built-in server
@@ -46,6 +47,7 @@ function snapshot(): NetworkSnapshot {
     bibleVersion: BibleParser.getVersion(),
     colorTeam: activeTeam(),
     shapes: loadShapes(),
+    runSheet: loadRunSheet(),
   };
 }
 
@@ -109,6 +111,7 @@ export function startNetworkPublisher(): void {
   window.addEventListener(TEMPLATES_CHANGED, schedule);
   window.addEventListener(TEAM_CHANGED, schedule);
   window.addEventListener(SHAPES_CHANGED, schedule);
+  window.addEventListener(RUN_SHEET_CHANGED, schedule);
   window.addEventListener('storage', schedule);
   const settings = loadNetworkSettings();
   if (settings.enabled) configureNetwork(settings).catch(() => {});

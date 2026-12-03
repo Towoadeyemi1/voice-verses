@@ -147,6 +147,11 @@ jobs:
           npx esbuild tools/checks/sermon-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/sermon-check.cjs --log-level=error
           node /tmp/sermon-check.cjs
 
+      - name: "CHECK 18: The run sheet shows what is on air, next, done, and how far behind"
+        run: |
+          npx esbuild tools/checks/run-sheet-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/run-sheet-check.cjs --log-level=error
+          node /tmp/run-sheet-check.cjs
+
       - name: QA Summary
         if: success()
         run: |

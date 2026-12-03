@@ -18,8 +18,9 @@ const OUTPUTS: { output: ScreenOutput; label: string; note: string; path: string
   { output: 'projection', label: 'Projector', note: 'for the room', path: '#/projection' },
   { output: 'lowerThird', label: 'Lower third', note: 'for the stream', path: '#/lower-third' },
   { output: 'confidence', label: 'Stage monitor', note: 'for the platform', path: '#/confidence' },
+  { output: 'runSheet', label: 'Run sheet', note: 'for the team', path: '#/run-sheet' },
 ];
-const NAME: Record<ScreenOutput, string> = { projection: 'Projector', lowerThird: 'Lower third', confidence: 'Stage monitor' };
+const NAME: Record<ScreenOutput, string> = { projection: 'Projector', lowerThird: 'Lower third', confidence: 'Stage monitor', runSheet: 'Run sheet' };
 /** Outputs drawn from looks have a shape; the stage monitor fills any screen by itself. */
 const SHAPED: Partial<Record<ScreenOutput, Output>> = { projection: 'projection', lowerThird: 'stream' };
 const NOTHING = 'nothing';

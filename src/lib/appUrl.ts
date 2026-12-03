@@ -11,7 +11,7 @@ export function appUrl(route: string): string {
 }
 
 /** Routes shown on congregation-facing screens: no operator UI, sync or notices there. */
-const DISPLAY_ROUTES = /^\/(projection|lower-third|confidence)\b/;
+const DISPLAY_ROUTES = /^\/(projection|lower-third|confidence|run-sheet)\b/;
 
 export function isDisplayRoute(path: string): boolean {
   return DISPLAY_ROUTES.test(path);

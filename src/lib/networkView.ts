@@ -4,6 +4,7 @@ import type { ScreenAlert } from '@/lib/alerts';
 import type { Assignments, Output, Template } from '@/lib/templates';
 import type { ColorTeam } from '@/lib/colorTeams';
 import type { ScreenShape } from '@/lib/screenShapes';
+import type { RunSheet } from '@/lib/runSheet';
 
 declare global {
   interface Window {
@@ -31,6 +32,8 @@ export interface NetworkSnapshot {
   colorTeam?: ColorTeam;
   /** Screen shapes set on the operator's computer */
   shapes?: Partial<Record<Output, ScreenShape>>;
+  /** The order of service for the run sheet (1.19.33; older apps don't send it) */
+  runSheet?: RunSheet | null;
 }
 
 /** Where a viewer loads a picture or video from. */

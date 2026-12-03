@@ -135,6 +135,7 @@ The checks in `tools/speech-eval/detector-check.ts` cover all of the above and r
 | Projector | `/projection` | Live content in its look; video slides full screen with sound; pictures as they are; a countdown full screen or in the corner; the logo |
 | Lower third | `/lower-third` | The stream look on a key colour (green by default); `?transparent=1` for OBS/vMix browser sources |
 | Confidence / stage | `/confidence` | Current verse or slide, what is coming next, the clock and the countdown; its own settings |
+| Run sheet | `/run-sheet` | The order of service for the team (1.19.33): ON AIR on the part now with its time left, parts done, NEXT, the service clock, when it ends and how far ahead or behind; a phone layout under 720px wide |
 
 - **Shared state:** `syncService` uses BroadcastChannel plus the localStorage keys `voice-verses-live` and `voice-verses-countdown`, so a window opened later catches up.
 - **Settings → Screens** (desktop, `electron/screens.js`):
@@ -154,6 +155,13 @@ The checks in `tools/speech-eval/detector-check.ts` cover all of the above and r
   - `/media/:id` serves media with Range support.
   - Viewer pages are flagged with `window.__VOICE_VERSES_NETWORK__`.
 - **SDI:** a DeckLink port directly (below), or an HDMI-to-SDI converter on a spare video output.
+
+- **The run sheet** (1.19.33, D46, approved mock-up `docs/design/church-online.html` screens 1 and 2; `lib/runSheet.ts`, `components/RunSheetScreen.tsx`, `pages/RunSheet.tsx`, CI CHECK 18 `tools/checks/run-sheet-check.ts`, `tools/e2e/run-sheet.cjs`):
+  - The live screen writes the run sheet (key `voice-verses-run-sheet`) whenever the service or the part on air changes, never while practising. The part on air is the part whose slide last went live (the same one moving on by time follows). Each part's planned start and length come from the timeline (its timer, else a typical length for its kind).
+  - **On a big screen**, drawn at 1920×1080 and fitted to any shape, always dark: ON AIR (red, with words) and the part's name, what it holds (its songs, "2 slides, 1 video", its readings, else its section; never its own name again), a ring with the time left of its planned length (amber, "+1:20 over its 5:00" when over), the service clock, Ends at (the planned end moved by how late it is running), and "● n min behind" (amber) / "ahead" (green) / "On time". On the right, the service's name and start, then up to 7 parts: the last two done ("✓ done", grey with a bar, never faded), ON AIR, NEXT (green, with words), then later parts and "and n more". Before the service: "STARTS AT 10:00" and the first part as NEXT.
+  - **Ahead or behind:** when the part on air went live against its planned start on the service's day, plus any time it has run over. More than two hours off is a rehearsal or a sample, and shows neither.
+  - **On a phone** (any window under 720px wide): ON AIR with its time left, NEXT, then every part with its time, done and ON AIR marked, and when it ends.
+  - **Where it shows:** Settings → Screens → Shows … Run sheet (a fourth output, `runSheet` in `electron/screens.js`, so a display, a DeckLink port or NDI can carry it too), and any browser through network outputs: the start page offers Run sheet, or `http://<booth>:47100/#/run-sheet` (the snapshot carries `runSheet`).
 - **Settings → Screens and outputs** (1.14.0, `components/ScreenSettings.tsx`; also on the Screens page). Network is part of it.
   - **The room:** a picture of every display (this computer drawn as a laptop, others as monitors, numbered), each DeckLink port (a box with SDI connectors), "NDI on the network" (1.15.0; its panel has a switch per output) and "On the network", each showing what it shows through the real renderer (`settings/OutputPreview.tsx`; a sample KJV verse when nothing is live; the lower third over a dark stand-in, not its key colour). A display an output was set to but that isn't connected shows as "Not connected". **Identify screens** puts a big number and name on every display for 4 seconds (`screens:identify`).
   - **The chosen screen:** Shows Projector | Lower third | Stage monitor | Nothing (one output per screen or port; choosing moves it there); for a port, the video format, Show test colours and "Sending · format · n pictures a second" or why not; Show its number. A warning when an output would cover the screen you work on. For the network: Share on/off, port, every address with Copy, how many devices watch.
@@ -598,6 +606,7 @@ Base components: buttons default to white on graphite, with neutral hovers; dele
 | `voice-verses-click-mode` | `live` or `next`: what picking a slide does (1.9.0) |
 | `voice-verses-live-view` | `one` or `all`: what Live shows on the live screen (1.19.12) |
 | `voice-verses-live-view-big` | Which output is big with Every screen (`projection`, `lowerThird`, `confidence`) |
+| `voice-verses-run-sheet` | The run sheet the live screen writes for the run sheet window and network viewers: the service's name, start and day, its parts (name, section, what each holds, planned start and length), the part on air and when it went on air (1.19.33) |
 | `voice-verses-planning-center` | Planning Center (1.19.27): `connected` (church, person), `types` (id, name, on, as, next), `mode` (`auto`/`choose`), `lastChecked`, `problem`, `available` plans, `waiting` and `changed` changes by service, `removed` plan times, `songWords` (words chosen per Planning Center song, 1.19.28). The key itself is in the desktop app's locked store |
 | `voice-verses-features` | Each smart feature on or off, e.g. `{"quotes": true, "stories": false}` (1.13.0); missing ones follow Recommended |
 | `voice-verses-auto-advance` | `on` or `off`: the service moves on by time (1.9.0) |

@@ -8,6 +8,7 @@ import Index from "./pages/Index";
 import Projection from "./pages/Projection";
 import LowerThird from "./pages/LowerThird";
 import Confidence from "./pages/Confidence";
+import RunSheet from "./pages/RunSheet";
 import DisplayManager from "./pages/DisplayManager";
 import Settings from "./pages/Settings";
 import Install from "./pages/Install";
@@ -98,6 +99,7 @@ const App = () => {
             <Route path="/projection" element={<Projection />} />
             <Route path="/lower-third" element={<LowerThird />} />
             <Route path="/confidence" element={<Confidence />} />
+            <Route path="/run-sheet" element={<RunSheet />} />
             <Route path="/display-manager" element={<DisplayManager />} />
             <Route path="/service-planner" element={<ServicePlanner />} />
             <Route path="/service-builder/:serviceId" element={<ServiceBuilder />} />
