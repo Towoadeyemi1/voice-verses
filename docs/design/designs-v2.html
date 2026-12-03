@@ -1,0 +1,105 @@
+<title>Voice Verses Designs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Newsreader:opsz,wght@6..72,500&display=swap">
+<style>
+/* Layout: a quiet gallery of four proposals, each the same shape: the idea, the picture, the way in. */
+:root {
+  --bg: #efebe5; --card: #f7f4ef; --ink: #1d1b20; --ink-2: #5d5862; --line: rgba(40,30,50,.10);
+  --accent: #8a5a06; --ok: #146c33;
+  --ui: Figtree, -apple-system, "Segoe UI", system-ui, sans-serif; --read: Newsreader, "Iowan Old Style", Georgia, serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0e0d10; --card: #1a181d; --ink: #f4f1f6; --ink-2: #b2abb7; --line: rgba(255,245,255,.08); --accent: #f0b54a; --ok: #30d158; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #0e0d10; --card: #1a181d; --ink: #f4f1f6; --ink-2: #b2abb7; --line: rgba(255,245,255,.08); --accent: #f0b54a; --ok: #30d158; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font-family: var(--ui); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 40px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 40px; }
+header { display: grid; gap: 10px; }
+h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; }
+header p { margin: 0; color: var(--ink-2); max-width: 64ch; font-size: 17px; }
+.approved { display: inline-flex; gap: 8px; align-items: center; justify-self: start; padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--ok) 16%, transparent); font-size: 14px; font-weight: 650; }
+section { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: center; padding-top: 32px; border-top: 1px solid var(--line); }
+.eyebrow { font-size: 12.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); }
+h2 { margin: 6px 0 10px; font-size: 26px; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+.idea { font-family: var(--read); font-size: 21px; line-height: 1.4; margin: 0 0 12px; }
+section ul { margin: 0 0 16px; padding-left: 18px; color: var(--ink-2); display: grid; gap: 6px; font-size: 15px; }
+.open { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; background: var(--ink); color: var(--bg); font-weight: 700; text-decoration: none; }
+.open:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+figure { margin: 0; }
+figure img { display: block; width: 100%; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.28), 0 0 0 1px var(--line); }
+figcaption { margin-top: 8px; font-size: 13.5px; color: var(--ink-2); }
+footer { color: var(--ink-2); font-size: 14.5px; border-top: 1px solid var(--line); padding-top: 24px; }
+@media (max-width: 820px) { section { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="approved">✓ The run sheet: approved</span>
+    <h1>Four redesigns, each built around one idea</h1>
+    <p>The first drafts listed features. These are built around the moment that makes a church choose Voice Verses. Open any of them to tap through, in light or dark.</p>
+  </header>
+
+  <section>
+    <div>
+      <span class="eyebrow">For the preacher, after the service</span>
+      <h2>The Sunday week</h2>
+      <p class="idea">The sermon’s own timeline turns into the members’ week.</p>
+      <ul>
+        <li>The sermon laid out by its points, with every verse pinned where it was read</li>
+        <li>Seven days beneath it: the podcast on Sunday, a devotional each morning</li>
+        <li>Every sentence plays the moment it came from; every verse checked against the Bible</li>
+        <li>One button: Publish the week</li>
+      </ul>
+      <a class="open" href="sunday-week.html">Open the Sunday week</a>
+    </div>
+    <figure><img src="sunday-week/a.jpg" alt="The Sunday week: the sermon timeline, the seven days, and Tuesday's devotional being checked"></figure>
+  </section>
+
+  <section>
+    <div>
+      <span class="eyebrow">For every member</span>
+      <h2>Members’ phones</h2>
+      <p class="idea">Notes that write themselves during the service, and Sunday becomes seven mornings.</p>
+      <ul>
+        <li>In the service: each point and verse appears as it is preached; members add their own thoughts</li>
+        <li>All week: the devotional each morning, with Pastor’s own voice for that moment</li>
+        <li>No church app? The church gets its own page that installs like one, or WhatsApp every morning</li>
+        <li>In each member’s own language and Bible, with live captions</li>
+      </ul>
+      <a class="open" href="members.html">Open members’ phones</a>
+    </div>
+    <figure><img src="members/a.jpg" alt="Three phones: live notes in the service, Tuesday's devotional, and the sermon by its points"></figure>
+  </section>
+
+  <section>
+    <div>
+      <span class="eyebrow">For every team</span>
+      <h2>The Sunday board</h2>
+      <p class="idea">One board for each service, and every team fills its own part from home.</p>
+      <ul>
+        <li>The service’s parts side by side, each with who’s responsible and whether it’s ready</li>
+        <li>New songs and slides outlined until the booth accepts them</li>
+        <li>Reminders go to the person, by WhatsApp, before the deadline</li>
+        <li>The same parts drive the run sheet on Sunday</li>
+      </ul>
+      <a class="open" href="sunday-board.html">Open the Sunday board</a>
+    </div>
+    <figure><img src="sunday-board/a.jpg" alt="The Sunday board: Countdown, Welcome, Worship, Announcements and Offering, each with its team and status"></figure>
+  </section>
+
+  <section>
+    <div>
+      <span class="eyebrow">For selling it</span>
+      <h2>The download page</h2>
+      <p class="idea">Visitors say a verse and watch it appear, before they download anything.</p>
+      <ul>
+        <li>A live try-it box in the browser: the strongest proof there is</li>
+        <li>Four reasons to choose it: the booth, the pulpit, every member, every team</li>
+        <li>Why churches switch, set against other kinds of app</li>
+        <li>Prices for the visitor’s country, with a free plan and a 30-day trial</li>
+      </ul>
+      <a class="open" href="download-page.html">Open the download page</a>
+    </div>
+    <figure><img src="download-page/a.jpg" alt="The download page: the headline, the try-it box, four reasons, a comparison table and prices"></figure>
+  </section>
+
+  <footer>Prices and church names in these designs are examples to decide. Scripture is the KJV (and Louis Segond in French); hymns are in the public domain.</footer>
+</div>
