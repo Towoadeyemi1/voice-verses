@@ -725,3 +725,9 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 - ✅ **Go:** build the coming features before selling, in order: the run sheet, After the service, the members' week, members' phones, teams from home.
 - ✅ **Yes to Voice Verses Online** (D46): the small online service the booth syncs with when it has internet, for members' phones, teams from home and remote run sheet viewers.
 - ⏳ **Logo:** the gold line liked; show the same logo with a forward slash (Gospel/Verses) beside the backslash.
+
+## "Which do you think is best out of all the logos? For the forward slash, the gospel is higher, the Verses is lower"
+
+(3 Dec 2026.)
+- ✅ **Forward slash redrawn:** Gospel stays higher and Verses lower, with the gold line running between them (`docs/design/gospel-verses-logo.html`, the comparison at the top).
+- 💬 **Claude's pick:** A (the Bible-cover italic G, the gold line, Verses in the app's own type) with the forward slash: it reads at every size down to a tab icon, the line never crowds the V, and a rising line reads as hope. D (the gold blackletter G) second. Waiting for the owner's choice.
