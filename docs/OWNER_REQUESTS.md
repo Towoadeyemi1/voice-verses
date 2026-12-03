@@ -740,3 +740,7 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 
 (3 Dec 2026.) ✅ Redrawn (`docs/design/gospel-verses-logo.html`): every G is gold (the line gold too; in the app icons the G is gold and the line light); the gold line is long, its top end level with the very top of Gospel (the top of the G) and its bottom end level with the foot of Verses, which sits wholly below Gospel. Laid out from each font's real letter shapes so the line never touches a letter. Both slashes in every style, on dark and light. ⏳ Waiting for the owner's choice.
 
+## "Gospel is not at the very top!!! Anyway ditch the line or forward slash, and just make the first line in "V" that looks like a back slash stylishly longer, and give me one example first, with Gosple and verse on the same line"
+
+(3 Dec 2026.) ✅ One example (`docs/design/gospel-verses-logo.html`, which now holds only this): Gospel Verses on one line in the Bible-cover italic, no separate line; the V drawn by hand so its first stroke, the one that falls like a backslash, rises long and tapering high above the name; the G and the V gold. App icon: the gold G and the long V. ⏳ Waiting for the owner's yes or changes.
+
