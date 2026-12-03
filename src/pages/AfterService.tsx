@@ -8,6 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { Empty, Loading, Problem } from '@/components/states';
 import { Waveform } from '@/components/after-service/Waveform';
 import { WriteWithAi } from '@/components/after-service/WriteWithAi';
+import { SendEpisode } from '@/components/after-service/SendEpisode';
 import { devotionalText, questionsText, type SermonSource } from '@/ai/sermonWriter';
 import { desktop, type RecordingMeta } from '@/lib/desktop';
 import { loadFeatures } from '@/lib/features';
@@ -29,6 +30,12 @@ import {
 } from '@/lib/afterService';
 
 const KEEP_DAYS = 30;
+/** "2026-12-06 Sunday Celebration - Hope that holds", or "2026-12-06 Sunday Celebration, Sunday 6 December" when the title already names the service */
+const episodeFileName = (named: { service: string; startedAt: string }, title: string) => {
+  const t = title.trim() || 'Sermon';
+  const full = fileName(named, t, 'mp3').replace(/\.mp3$/, '');
+  return named.service && t.includes(named.service) ? `${full.slice(0, 10)} ${t}` : full;
+};
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 const time = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 const daysLeft = (iso: string) => Math.max(0, KEEP_DAYS - Math.floor((Date.now() - Date.parse(iso)) / 86_400_000));
@@ -331,14 +338,14 @@ function RecordingReview({ meta, onChanged }: { meta: RecordingMeta; onChanged: 
               </div>
             )}
             <div className="flex flex-wrap gap-2 pt-1">
-              <Button onClick={() => void saveSound()} data-save-sound>
-                Save the sound
+              <Button variant="secondary" onClick={() => void saveSound()} data-save-sound>
+                Save the sound as WAV
               </Button>
               <Button variant="secondary" onClick={() => void saveText('The description', fileName(named, 'description', 'txt'), `${review.title}\n\n${review.description}\n`)}>
                 Save the title and description
               </Button>
             </div>
-            <p className="m-0 text-[13px] text-muted-foreground">The sound is saved as a WAV file, which podcast hosts take as it is.</p>
+            <p className="m-0 text-[13px] text-muted-foreground">The finished episode, as an MP3 with the chapters inside it, is made in Send the episode below.</p>
           </div>
         </Section>
 
@@ -383,6 +390,16 @@ function RecordingReview({ meta, onChanged }: { meta: RecordingMeta; onChanged: 
           )}
         </Section>
       </div>
+
+      <SendEpisode
+        recordingId={meta.id}
+        trim={trim}
+        review={review}
+        chapters={chapterList}
+        baseName={episodeFileName(named, review.title)}
+        date={fileName(named, '', '').slice(0, 10)}
+        onReview={(change) => setReview((r) => (r ? { ...r, ...change } : r))}
+      />
 
       <WriteWithAi
         source={source}

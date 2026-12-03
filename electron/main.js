@@ -1,7 +1,7 @@
 import { hostname } from 'node:os';
 import { app, BrowserWindow, dialog, ipcMain, powerMonitor, protocol, shell, systemPreferences } from 'electron';
 import { fileURLToPath, pathToFileURL } from 'url';
-import { dirname, join } from 'path';
+import { dirname, isAbsolute, join } from 'path';
 import * as secrets from './secrets.js';
 import * as library from './library.js';
 import * as proPresenter from './propresenter.js';
@@ -18,6 +18,7 @@ import * as planningCenter from './planningCenter.js';
 import * as booth from './booth.js';
 import * as speech from './speech/index.js';
 import * as recordings from './recordings.js';
+import * as episode from './episode.js';
 import { checkForUpdates, downloadInstaller, initUpdates, installUpdate, updateState } from './updates.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -240,6 +241,71 @@ handle('recordings:save-copy', async (request, event) => {
   return filePath;
 });
 
+// Where sermons go (1.19.37, approved mock-up docs/design/where-sermons-go.html): the finished
+// episode (the sermon, with the church's welcome and closing), made here as an MP3 and saved where
+// the church keeps its sermons
+handle('podcast:sounds', () => episode.listSounds());
+handle('podcast:add-sound', (sound) => episode.addSound({ name: String(sound?.name ?? ''), wav: sound?.wav }));
+handle('podcast:rename-sound', (id, name) => episode.renameSound(id, String(name ?? '')));
+handle('podcast:remove-sound', (id) => episode.removeSound(id));
+/** Episodes made in this run: only these can be saved or shown */
+const madeEpisodes = new Set();
+const savedEpisodes = new Set();
+handle('podcast:make', async (request, event) => {
+  const sender = event.sender;
+  const made = await episode.make(
+    {
+      recording: recordings.audioOf(request?.id),
+      from: Number(request?.from) || 0,
+      to: Number(request?.to),
+      start: String(request?.start ?? ''),
+      end: String(request?.end ?? ''),
+      title: String(request?.title ?? '').slice(0, 300),
+      artist: String(request?.artist ?? '').slice(0, 200),
+      date: String(request?.date ?? '').slice(0, 10),
+      chapters: Array.isArray(request?.chapters) ? request.chapters.slice(0, 200) : [],
+    },
+    (fraction) => !sender.isDestroyed() && sender.send('podcast:progress', { id: request?.id, fraction }),
+  );
+  madeEpisodes.add(made.file);
+  return made;
+});
+const sermonsFolder = () => join(app.getPath('music'), 'Sermons');
+const safeName = (name) => String(name ?? 'Sermon').replace(/[\\/:*?"<>|]/g, '-').trim().slice(0, 150) || 'Sermon';
+handle('podcast:default-folder', () => sermonsFolder());
+handle('podcast:choose-folder', async (event) => {
+  const owner = BrowserWindow.fromWebContents(event.sender) ?? undefined;
+  const { canceled, filePaths } = await dialog.showOpenDialog(owner, { properties: ['openDirectory', 'createDirectory'], defaultPath: sermonsFolder() });
+  return canceled || !filePaths[0] ? null : filePaths[0];
+});
+// Saved straight into the church's folder (no question each Sunday), or where the operator chooses
+handle('podcast:save', (request) => {
+  if (!madeEpisodes.has(request?.file)) throw new Error('Make the episode again, then save it');
+  const folder = request?.folder ? String(request.folder) : sermonsFolder();
+  if (!isAbsolute(folder)) throw new Error('Choose the folder again in Settings → Podcast');
+  const dest = episode.copyTo(request.file, join(folder, `${safeName(request?.name)}.mp3`));
+  savedEpisodes.add(dest);
+  return dest;
+});
+handle('podcast:save-as', async (request, event) => {
+  if (!madeEpisodes.has(request?.file)) throw new Error('Make the episode again, then save it');
+  const owner = BrowserWindow.fromWebContents(event.sender) ?? undefined;
+  const { canceled, filePath } = await dialog.showSaveDialog(owner, { defaultPath: join(sermonsFolder(), `${safeName(request?.name)}.mp3`), filters: [{ name: 'MP3 sound', extensions: ['mp3'] }] });
+  if (canceled || !filePath) return null;
+  const dest = episode.copyTo(request.file, filePath);
+  savedEpisodes.add(dest);
+  return dest;
+});
+handle('podcast:show-file', (path) => {
+  if (savedEpisodes.has(path)) shell.showItemInFolder(path);
+});
+// A host's own upload page, in the browser (https only)
+handle('podcast:open-page', (url) => {
+  const u = new URL(String(url));
+  if (u.protocol !== 'https:') throw new Error('Only https pages open from here');
+  return shell.openExternal(u.toString());
+});
+
 handle('network:configure', (options) => network.configure(options ?? {}));
 handle('network:status', () => network.status());
 handle('network:has-media', (id) => network.hasMedia(id));
@@ -325,7 +391,17 @@ function apiSpec(name) {
 
 app.whenReady().then(async () => {
   recordings.init(join(app.getPath('userData'), 'recordings'));
-  protocol.handle(recordings.SCHEME, (request) => recordings.respond(request));
+  episode.init(join(app.getPath('userData'), 'podcast'));
+  // vv-recording://audio/<id> is a sermon; vv-recording://sound/<id> a welcome or closing recording
+  protocol.handle(recordings.SCHEME, (request) => {
+    const url = new URL(request.url);
+    if (url.hostname !== 'sound') return recordings.respond(request);
+    try {
+      return new Response(episode.soundBytes(url.pathname.replace(/^\//, '')), { headers: { 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store' } });
+    } catch {
+      return new Response('Not found', { status: 404 });
+    }
+  });
   await library.initLibrary();
   await api.init({
     storePath: join(app.getPath('userData'), 'api-devices.json'),

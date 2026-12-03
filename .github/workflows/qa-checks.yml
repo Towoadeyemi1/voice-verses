@@ -165,6 +165,9 @@ jobs:
           npx esbuild tools/checks/sermon-writer-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/sermon-writer-check.cjs --log-level=error
           node /tmp/sermon-writer-check.cjs
 
+      - name: "CHECK 22: The podcast episode: the welcome, the sermon and the closing in order, its chapters moved on, an MP3 with its tag"
+        run: node tools/checks/episode-check.mjs
+
       - name: QA Summary
         if: success()
         run: |

@@ -904,8 +904,31 @@ AFTER = {
             "steps": [
                 "The episode’s **title** and **description**, written from what went on the screens. Change them as you like; they are kept with the recording.",
                 "**Chapters** by the sermon’s points (or its scriptures), for podcast apps. Click one to hear it.",
-                "**Save the sound** saves the sermon between the handles as a WAV file, which podcast hosts take as it is.",
+                "**Save the sound as WAV** saves the sermon between the handles as it was recorded. For the podcast, use **Send the episode** below.",
                 "**Save the notes** saves the points and every scripture with its words, for the bulletin, the church app or small groups.",
+            ],
+        },
+        {
+            "img": "after-5-send",
+            "caption": "Send the episode",
+            "steps": [
+                "**Change where sermons go** opens Settings → Podcast.",
+                "What the episode is made of: the church’s **welcome**, **the sermon** between the handles, and the **closing**.",
+                "Switch off **Add the church’s welcome and closing to this one** to send this sermon alone.",
+                "The places it goes, ticked as this computer usually does. Untick one to leave it out this time.",
+                "**Send to … places** makes the episode (an MP3 with its title, the church’s name and its chapters inside) and sends it. **✓ Saved** shows where it went; the folder button shows the file.",
+                "A host that takes no episodes from other apps, like Spotify for Creators, shows **Get it ready**. **Save it somewhere else…** saves one more copy where you choose.",
+            ],
+        },
+        {
+            "img": "after-6-ready",
+            "caption": "Get it ready for Spotify for Creators, or any other host",
+            "steps": [
+                "The episode is already saved, ready to upload. **Show the file** finds it.",
+                "**Copy** the title, then paste it into the host’s title box.",
+                "**Copy** the description, with the chapters as the episode has them.",
+                "**Open** goes to the host’s upload page in your browser.",
+                "When it’s up, **I’ve put it up**. The page then says **✓ Put up**, kept with the sermon.",
             ],
         },
         {
@@ -927,9 +950,31 @@ AFTER = {
                 "**Save as text**, or **Save as subtitles** (an SRT file) for a video of the sermon.",
             ],
         },
+        {
+            "img": "after-7-podcast",
+            "caption": "Settings → Podcast: the welcome and closing",
+            "steps": [
+                "**Podcast**, under After the service in Settings.",
+                "**Your church’s name**, written inside every episode so podcast apps show who it is from.",
+                "The welcome and closing recordings. Play one, rename it, or **Take it off**.",
+                "**Choose a file**: an MP3, M4A or WAV. Silence at either end is trimmed.",
+                "**Record one here** records it with this computer’s microphone. **Stop and keep it** when you’re done.",
+            ],
+        },
+        {
+            "img": "after-8-places",
+            "caption": "Settings → Podcast: where sermons go",
+            "steps": [
+                "**This computer**: the folder the episode is saved in (Music › Sermons first; **Change folder**).",
+                "**At the start** and **At the end**: the welcome and closing this place puts around the sermon, or Nothing.",
+                "A host made ready, with its own welcome and closing. **Ticked each time** decides whether it is ticked when you send.",
+                "**Add Spotify for Creators**, **Add another host** or **Add another folder**.",
+            ],
+        },
     ],
     "points": [
         "**Settings → Listening → AI** is where you choose the AI. Voice Verses uses it only for what you ask; recognising described verses during the service is a separate switch there.",
+        "Sending straight to Buzzsprout, Transistor, Podbean and Podigee is coming next; until then, use **Get it ready** for any host.",
         "Voice Verses keeps what it listens to: the desk, or the preacher’s laptop when the booth listens to it. With listening in the cloud, nothing is kept.",
         "A recording shorter than 20 seconds isn’t kept. If the computer stops in the middle, the recording is mended the next time you open this page.",
     ],
