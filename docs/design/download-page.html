@@ -6,7 +6,7 @@
 <title>Download Page</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500&family=Playfair+Display:ital,wght@1,700;1,900&display=swap" rel="stylesheet">
 <style>
 /*
  * Foundation design kit (from Voice Verses, 26 Nov 2026). Drop this file into any web app
@@ -637,6 +637,33 @@ body { background: var(--f-page); }
 .price { grid-template-columns: repeat(3, minmax(0,1fr)); }
 :root[data-theme="light"] .lp-hero p { color: #4a4550; }
 @media (max-width: 1000px) { .price { grid-template-columns: minmax(0,1fr); } }
+
+/* A picture beside every feature (owner, 3 Dec 2026) */
+.feat { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--f-line); }
+.feat:last-child { border-bottom: 0; }
+.feat.flip .feat-text { order: 2; }
+.feat-text { display: grid; gap: 10px; }
+.feat-text h3 { margin: 0; font-size: 23px; line-height: 1.2; letter-spacing: -.015em; }
+.feat-text p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--f-ink-2); }
+.feat-text q { display: block; quotes: none; padding-left: 12px; border-left: 3px solid var(--f-accent); font-family: var(--f-read); font-size: 17px; line-height: 1.45; color: var(--f-ink); }
+.shot { margin: 0; border-radius: 14px; overflow: hidden; background: #0b0a0d; box-shadow: 0 14px 40px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.07); }
+.shot img { display: block; width: 100%; height: auto; }
+.grp { gap: 0; margin-top: 18px; }
+.grp-head { margin-bottom: 6px; }
+.explain { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: center; border-radius: 18px; padding: 24px; margin: 6px 0 8px; background: radial-gradient(60% 120% at 0% 0%, rgba(20,184,166,.16), transparent 70%), var(--f-surface); }
+.explain-text { display: grid; gap: 10px; }
+.explain h3 { margin: 0; font-size: 28px; letter-spacing: -.02em; }
+.explain p { margin: 0; font-size: 16.5px; line-height: 1.6; color: var(--f-ink-2); }
+.steps3 { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+.steps3 li { display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; counter-increment: s; }
+.steps3 li::before { content: counter(s); grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+.steps3 b { font-size: 16.5px; } .steps3 span { font-size: 15px; color: var(--f-ink-2); line-height: 1.5; }
+.brand { display: inline-flex; align-items: baseline; color: var(--f-ink); font-family: "Playfair Display", serif; font-style: italic; font-weight: 700; font-size: 21px; line-height: 1; white-space: nowrap; padding-bottom: 8px; }
+.brand .g { font-size: 2em; font-weight: 900; line-height: .8; }
+.brand .sl { display: inline-block; width: 2px; height: 1.9em; background: var(--f-accent); transform: translateY(.45em) rotate(-24deg); margin: 0 .2em 0 .28em; align-self: flex-end; }
+.brand .v { font-family: var(--f-ui); font-style: normal; font-weight: 800; font-size: .9em; transform: translateY(.62em); margin-left: -.14em; }
+:root[data-theme="light"] .brand .sl { background: #9a6a0a; }
+@media (max-width: 900px) { .feat, .explain { grid-template-columns: minmax(0,1fr); } .feat.flip .feat-text { order: 0; } }
 </style>
 </head>
 <body>
@@ -644,12 +671,12 @@ body { background: var(--f-page); }
 <div class="sp-wrap">
 
 <div data-in="a" class="lp">
-  <div class="lp-nav"><b><span class="tm-av g-worship" style="width:30px;height:30px;font-size:14px;border-radius:9px">V</span>Voice Verses</b><span>How it works</span><span>Everything it does</span><span>Prices</span><span>Questions</span><span>Guide</span><button class="f-btn primary">Download free</button></div>
+  <div class="lp-nav"><b><span class="brand" aria-label="Gospel Verses"><span class="g">G</span>ospel<span class="sl"></span><span class="v">Verses</span></span></b><span>How it works</span><span>Everything it does</span><span>spirit</span><span>Training</span><span>Prices</span><span>Questions</span><span>Guide</span><button class="f-btn primary">Download free</button></div>
   <div class="lp-hero">
     <div style="display:grid;gap:20px">
       <span class="chip" style="justify-self:start;position:relative">Coming next: the sermon becomes your members’ week</span>
       <h1>The verse is on the screen before the preacher finishes saying it.</h1>
-      <p>Voice Verses listens, finds every verse read, quoted or told, and runs the whole service: songs, slides, the stage and the stream. And it never puts a wrong verse on the screen.</p>
+      <p>Gospel Verses listens, finds every verse read, quoted or told, and runs the whole service: songs, slides, the stage and the stream. And it never puts a wrong verse on the screen.</p>
       <div class="lp-cta"><button class="f-btn primary">Download for Mac</button><button class="f-btn">Download for Windows</button></div>
       <span class="f-hint" style="position:relative">Free to start. Works without the internet. Priced for your country.</span>
     </div>
@@ -659,91 +686,141 @@ body { background: var(--f-page); }
       <div class="screen"><span>For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.<small>John 3:16 · KJV · found in 0.6 s from the words alone</small></span></div>
     </div>
   </div>
-  <div class="sec" id="sunday"><div class="sec-head"><span class="h-eyebrow">How it works</span><h2>A Sunday with Voice Verses</h2><p>One volunteer in the booth, one laptop on the pulpit, and the app doing the hard part.</p></div>
+  <div class="sec" id="sunday"><div class="sec-head"><span class="h-eyebrow">How it works</span><h2>A Sunday with Gospel Verses</h2><p>One volunteer in the booth, one laptop on the pulpit, and the app doing the hard part.</p></div>
     <ol class="day">
-      <li><time>Saturday</time><b>The sermon is already in the booth.</b><span>Pastor wrote it at home in Voice Verses: three points and eight verses. Each verse has become a slide, in the right place in the service, before anyone arrives.</span></li>
+      <li><time>Saturday</time><b>The sermon is already in the booth.</b><span>Pastor wrote it at home in Gospel Verses: three points and eight verses. Each verse has become a slide, in the right place in the service, before anyone arrives.</span></li>
       <li><time>9:40</time><b>The booth checks itself.</b><span>The check light turns green: projector, stream, stage monitor and microphone are all working. If one isn’t, it says which, in plain words, and shows the volunteer the one button that fixes it.</span></li>
       <li><time>10:05</time><b>The words follow the singers.</b><span>The worship leader calls “one more time on the chorus”, and the chorus is already on the screen. Nobody in the booth had to find it.</span></li>
       <li><time>10:40</time><b>The verse is up before the sentence ends.</b><span>“Turn with me to Romans 8:28.” The verse is on the projector, the livestream and the stage monitor in under a second. As Pastor reads on, verses 29 and 30 follow, one by one.</span></li>
-      <li><time>10:52</time><b>It recognises a verse with no reference.</b><span>Pastor quotes “be still, and know that I am God” from memory. Voice Verses offers Psalm 46:10, 97% sure, with a preview. The volunteer presses Space and it’s up.</span></li>
+      <li><time>10:52</time><b>It recognises a verse with no reference.</b><span>Pastor quotes “be still, and know that I am God” from memory. Gospel Verses offers Psalm 46:10, 97% sure, with a preview. The volunteer presses Space and it’s up.</span></li>
       <li><time>11:15</time><b>The preacher moves the screens.</b><span>On the pulpit laptop, Pastor taps “Next point”. The point appears on screen and on the stage monitor, and the booth sees it happen.</span></li>
       <li class="soon"><time>Monday</time><b>Sunday becomes the members’ week.</b><span>The podcast episode is up, and every member gets a short devotional from the sermon each morning, on their phone, in their own language. <em class="tag soon">Coming soon</em></span></li>
     </ol>
   </div>
 
-  <div class="sec" id="features"><div class="sec-head"><span class="h-eyebrow">Everything it does</span><h2>Built for the booth, the pulpit and the whole church</h2><p>Each feature below is in the app today unless it says <em class="tag soon">Coming soon</em>. Coming features arrive as free updates on the paid plan.</p></div>
-
+  <div class="sec" id="features"><div class="sec-head"><span class="h-eyebrow">Everything it does</span><h2>Built for the booth, the pulpit and the whole church</h2><p>Every picture below is the real app. Each feature is in the app today unless it says <em class="tag soon">Coming soon</em>.</p></div>
     <div class="grp"><div class="grp-head g-response"><b>Scripture</b><span>Every verse, the moment it’s said</span></div>
+      <div class="feat">
+        <div class="feat-text"><h3>Said aloud, it’s on the screen</h3><p>When the preacher says “John 3:16”, “John chapter three, verse sixteen” or just “verse 5” after naming the chapter, the verse is on the screen before they finish the sentence. It understands the many ways people actually say a reference.</p><q>“Turn with me to John 3:16” → John 3:16 on every screen, in under a second.</q></div>
+        <figure class="shot"><img src="download-page/f-said.jpg" alt="The live screen: John 3:16 on the projector, outlined in red as Live, and verse 17 waiting in green as Next" loading="lazy"></figure>
+      </div>
+      <div class="feat flip">
+        <div class="feat-text"><h3>Quoted with no reference, it still knows</h3><p>Preachers often quote from memory, or retell a story, without saying where it is in the Bible. Gospel Verses recognises the words and offers the verse with how sure it is, and a preview. The volunteer puts it up with one key.</p><q>“…while we were yet sinners, Christ died for us…” → “Sounds like Romans 5:8”, 98% sure.</q></div>
+        <figure class="shot"><img src="download-page/f-quoted.jpg" alt="A suggestion at the bottom of the live screen: Sounds like Romans 5:8, 98, with Show now and Use buttons" loading="lazy"></figure>
+      </div>
+      <div class="feat">
+        <div class="feat-text"><h3>It follows the reading, verse by verse</h3><p>When the preacher reads a passage aloud, the words light up as they are read, and each verse goes up as they reach it. It waits while they stop to explain. Nobody has to keep pressing Next or guess where they are.</p><q>John 3 read aloud: verse 16 is Live, verse 17 is already waiting in Next.</q></div>
+        <figure class="shot"><img src="download-page/f-reading.jpg" alt="John 3:16 with the words lighting up as the preacher reads, and the next verse waiting" loading="lazy"></figure>
+      </div>
       <div class="cards">
-        <article><h3>Said aloud, it’s on the screen</h3><p>When the preacher says “John 3:16”, “John chapter three, verse sixteen” or just “verse 5” after naming the chapter, the verse is on the screen before they finish the sentence. It understands the many ways people actually say a reference.</p><q>“Turn with me to Romans 8:28” → Romans 8:28, in under a second.</q></article>
-        <article><h3>Quoted with no reference, it still knows</h3><p>Preachers often quote from memory, or retell a story, without saying where it is in the Bible. Voice Verses recognises the words and the story, and offers the verse with how sure it is and a preview. The volunteer puts it up with one key.</p><q>“…the man waiting by the pool for the water to move…” → John 5, offered.</q></article>
-        <article><h3>Never a wrong verse on the screen</h3><p>A verse goes up by itself only when the reference was said outright, or when the match is at least 99% certain. Anything less waits as a suggestion in the booth. The congregation only ever sees the right verse.</p><q>A near match is shown to the volunteer, never to the room.</q></article>
-        <article><h3>It follows the reading, verse by verse</h3><p>When the preacher reads a passage aloud, each verse goes up as they reach it, and it waits while they stop to explain. Nobody has to keep pressing Next or guess where they are.</p><q>Psalm 23, read aloud: six verses, six slides, on time.</q></article>
+        <article><h3>Never a wrong verse on the screen</h3><p>A verse goes up by itself only when the reference was said outright, or when the match is at least 99% certain. Anything less waits as a suggestion in the booth, like the one above. The congregation only ever sees the right verse.</p><q>A near match is shown to the volunteer, never to the room.</q></article>
         <article><h3>Works with no internet</h3><p>Listening happens on the computer itself, not in the cloud. If the church Wi-Fi drops in the middle of the sermon, nothing changes. It runs on older Macs and on Windows.</p><q>The Wi-Fi drops; the verses keep coming.</q></article>
-        <article><h3>The Bible your church reads</h3><p>King James, World English and American Standard are included. Add six more free translations in one click (such as the Berean Standard Bible and the Geneva Bible), a Bible file in any language, or NKJV, NIV, ESV and NLT through their official services. Switch translation during the service, or show two side by side.</p><q>KJV on the screen, a second Bible beside it for visitors.</q></article>
+        <article><h3>The Bible your church reads</h3><p>King James, World English and American Standard are included. Add six more free translations in one click, a Bible file in any language, or NKJV, NIV, ESV and NLT through their official services. Switch translation during the service, or show two side by side.</p><q>KJV on the screen, a second Bible beside it for visitors.</q></article>
       </div>
     </div>
-
     <div class="grp"><div class="grp-head g-worship"><b>Songs, slides and the order of service</b><span>Runs the whole service, not just the verses</span></div>
+      <div class="feat">
+        <div class="feat-text"><h3>PowerPoint, PDF, pictures and videos</h3><p>Add a PowerPoint, PDF or Word file and its pages become slides. Any Bible references written in it are found and turned into verse slides for you. Pictures, videos, countdowns and announcements sit in the same order.</p><q>The youth team’s PowerPoint, ready in one step.</q></div>
+        <figure class="shot"><img src="download-page/f-file.jpg" alt="Add from a file: the pages of a document, with the references found in it" loading="lazy"></figure>
+      </div>
       <div class="cards">
-        <article><h3>Songs that follow the singers</h3><p>Bring in songs from SongSelect under your CCLI licence, with every writer and copyright credited, or type your own. During worship it listens: when the leader calls the chorus or the bridge, those words are already there. If the leader starts singing something new, it offers to capture it.</p><q>“Let’s go back to the bridge” → the bridge is up.</q></article>
-        <article><h3>The order of service, ready made</h3><p>Choose the kind of service (Sunday, communion, children’s, midweek) and a ready-made order appears, or it comes straight from Planning Center. Countdowns start by themselves, and when a part runs to time it asks before moving on: “Has the sermon started?”</p><q>Plans from Planning Center arrive by themselves on Sunday morning.</q></article>
-        <article><h3>PowerPoint, PDF, pictures and videos</h3><p>Add a PowerPoint, PDF or Word file and its pages become slides. Any Bible references written in it are found and turned into verse slides for you. Pictures, videos, countdowns and announcements sit in the same order.</p><q>The youth team’s PowerPoint, ready in one step.</q></article>
-        <article><h3>Messages over anything</h3><p>Put a short message over whatever is on the screen without taking it down: a parking notice, or a call for a parent to come to the children’s room.</p><q>“Parent of child 14, please come to the nursery.”</q></article>
+        <article><h3>Songs that follow the singers</h3><p>Bring in songs from SongSelect under your CCLI licence, with every writer and copyright credited, or type your own. During worship it listens: when the leader calls the chorus or the bridge, those words are already there.</p><q>“Let’s sing that again” → the verse is back up.</q></article>
+        <article><h3>The order of service, ready made</h3><p>Choose the kind of service (Sunday, communion, children’s, midweek) and a ready-made order appears, or it comes straight from Planning Center. Countdowns start by themselves, and when a part runs to time it asks before moving on: “Has the sermon started?”</p><q>Sunday’s plan from Planning Center, there by itself.</q></article>
+        <article><h3>Messages over anything</h3><p>Put a short message over whatever is on the screen without taking it down: a call for a parent to come to the nursery, or a car with its lights on.</p><q>“Parent of child 42, please come to the nursery.”</q></article>
         <article><h3>Beautiful without a designer</h3><p>Moving backgrounds, 17 transition styles and 40 ready-made looks. The preview in the booth is drawn exactly as the room sees it, so there are no surprises on the big screen.</p><q>What you see is exactly what the room sees.</q></article>
       </div>
     </div>
-
     <div class="grp"><div class="grp-head g-word"><b>Screens</b><span>Every screen, set up once</span></div>
+      <div class="feat">
+        <div class="feat-text"><h3>A stage monitor the preacher can read</h3><p>The stage TV shows the preacher what the room sees now, in words as large as they fit, with what comes next along the bottom and the time. It scales itself to any TV on the platform.</p><q>NOW: John 3:16. NEXT: John 3:17.</q></div>
+        <figure class="shot"><img src="download-page/f-stage.jpg" alt="The stage monitor: NOW John 3:16 in large letters, NEXT John 3:17 along the bottom, and the time" loading="lazy"></figure>
+      </div>
       <div class="cards">
-        <article><h3>Projector, stream and stage together</h3><p>One press puts the verse on the main screen, as a see-through lower third over the livestream camera, and on the stage monitor, which shows the preacher what’s on now and what’s next in large words that fit any TV.</p><q>Three outputs, one press.</q></article>
-        <article><h3>No dragging windows around</h3><p>Tell it once which screen is the projector and which is the stage TV. “Identify screens” numbers each one. From then on, every output opens in the right place by itself, every Sunday.</p><q>Plug in, and each screen is where it belongs.</q></article>
-        <article><h3>Professional video: SDI and NDI</h3><p>Send straight to a video switcher through a Blackmagic DeckLink card, or across the network to your streaming computer with NDI. No extra converter software is needed.</p><q>The lower third goes straight into the stream.</q></article>
-        <article><h3>Keep ProPresenter if you want to</h3><p>Already using ProPresenter? Voice Verses can find it on the network and send the verses into it, so you can try Voice Verses next Sunday without changing anything else.</p><q>Try it alongside, then decide.</q></article>
-        <article><h3>Every screen at a glance</h3><p>One view in the booth shows every output live, side by side, so the volunteer always knows what each screen is showing.</p><q>Projector, stream and stage, all in view.</q></article>
+        <article><h3>Projector, stream and stage together</h3><p>One press puts the verse on the main screen, as a see-through lower third over the livestream camera, and on the stage monitor. The stage monitor shows the preacher what’s on now and what’s next, in large words that fit any TV.</p><q>Three outputs, one press.</q></article>
+        <article><h3>No dragging windows around</h3><p>Tell it once which screen is the projector and which is the stage TV. “Identify screens” puts a big number on each one. From then on, every output opens in the right place by itself, every Sunday.</p><q>Plug in, and each screen is where it belongs.</q></article>
+        <article><h3>Professional video: SDI and NDI</h3><p>Send straight to a video switcher through a Blackmagic DeckLink card, or across the network to your streaming computer with NDI. No extra software to set up.</p><q>The lower third goes straight into the stream.</q></article>
+        <article><h3>Keep ProPresenter if you want to</h3><p>Already using ProPresenter? Gospel Verses finds it on the network and sends the verses into it, as a slide, a picture or a message. You can try it next Sunday without changing anything else.</p><q>Try it alongside, then decide.</q></article>
       </div>
     </div>
-
-    <div class="grp"><div class="grp-head g-prayer"><b>spirit</b><span>An assistant that learns how your church runs</span></div>
-      <div class="cards">
-        <article><h3>It learns by watching</h3><p>spirit watches how your volunteer runs a service, and starts offering the next move: the next song, the sermon’s next point, the closing slide. It learns your church’s habits, not a generic script.</p><q>“Put up the next point?” It was right.</q></article>
-        <article><h3>It earns your trust, one job at a time</h3><p>Every job starts as a suggestion the volunteer accepts. After 10 right in a row, you can let spirit do that one job by itself. Press “Not this” to teach it, or press P to pause it at any moment.</p><q>Hands-free for the countdown; still asking for songs.</q></article>
-        <article><h3>Always one step ahead</h3><p>While the preacher speaks, spirit fills Next with what is most likely to come: the next verse in the reading, or the point they are about to reach. The volunteer only has to press Space.</p><q>Next is ready before it’s needed.</q></article>
+    <div class="grp" id="spirit"><div class="grp-head g-prayer"><b>spirit</b><span>An assistant that learns how your church runs</span></div>
+    <div class="explain">
+      <div class="explain-text">
+        <span class="h-eyebrow">Only in Gospel Verses</span>
+        <h3>What is spirit?</h3>
+        <p>spirit is an assistant built into Gospel Verses. Think of it as a second volunteer sitting beside yours. It listens to the service, watches what your volunteer does, and gets the next thing ready before it’s needed. It never takes over: it starts by suggesting, earns your trust one job at a time, and pauses the moment anyone presses P.</p>
+        <ol class="steps3">
+          <li><b>It listens and watches</b><span>The preacher’s words, the worship leader’s cues, and every button your volunteer presses.</span></li>
+          <li><b>It gets the next thing ready</b><span>The next song, the prayer slide, the sermon’s next point or the offering, waiting in Next.</span></li>
+          <li><b>It earns your trust</b><span>Right 10 times in a row, and you can let it do that job by itself. After each service it shows how it did.</span></li>
+        </ol>
       </div>
+      <figure class="shot"><img src="download-page/f-spirit.jpg" alt="How spirit runs: spirit is learning your service, with Off, Ready in Next and Hands-free" loading="lazy"></figure>
     </div>
 
+      <div class="cards">
+        <article><h3>It gets the next thing ready</h3><p>While the service runs, spirit listens and watches. When the worship leader says “let us pray”, the prayer slide is ready. When a song reaches its last slide, the next song is waiting in Next. The volunteer just presses Take.</p><q>“Blessed Assurance is ready in Next”, before anyone looked for it.</q></article>
+        <article><h3>You decide how much it does</h3><p>Each job spirit can do has its own setting: off, ready in Next for the volunteer to Take, or hands-free once it has earned it. It only goes hands-free after it has been right 10 times in a row, with a 3-second countdown you can stop.</p><q>Hands-free for the countdown; still asking for songs.</q></article>
+        <article><h3>“Not this” teaches it</h3><p>If spirit gets something wrong, press “Not this” and say why: wrong part, not now, or never for these words. It remembers, and does better next Sunday.</p><q>Corrected once, remembered for good.</q></article>
+        <article><h3>It learns your church’s own words</h3><p>Every church says things its own way. Teach spirit a phrase once, “as the ushers make their way”, and it gets the offering ready whenever it hears it. It also learns by watching what your volunteer does.</p><q>“As the ushers make their way” → the offering slide is ready.</q></article>
+      </div>
+    </div>
     <div class="grp"><div class="grp-head g-close"><b>For the preacher</b><span>Prepare at home, preach with confidence</span></div>
+      <div class="feat">
+        <div class="feat-text"><h3>Show from the pulpit</h3><p>A laptop or tablet on the pulpit shows what’s on the screens and lets the preacher tap to show the next point or verse. It connects once by scanning the QR code on the booth’s screen.</p><q>The preacher’s pace, not the booth’s guess.</q></div>
+        <figure class="shot"><img src="download-page/f-pulpit.jpg" alt="The pulpit screen: what is on the screens now, and the sermon’s points and verses to show" loading="lazy"></figure>
+      </div>
       <div class="cards">
-        <article><h3>Write it at home, it’s in the booth</h3><p>Write the sermon’s points, verses and notes in Voice Verses on any computer. The verses become slides in the right place, and every change reaches the booth as you make it, even on Sunday morning.</p><q>No more emailing slides at midnight.</q></article>
-        <article><h3>Show from the pulpit</h3><p>A laptop or tablet on the pulpit shows what’s on the screens and lets the preacher tap to show the next point or verse. It connects by scanning the QR code on the booth’s screen, and keeps the connection steady.</p><q>The preacher’s pace, not the booth’s guess.</q></article>
+        <article><h3>Write it at home, it’s in the booth</h3><p>Write the sermon’s points, verses and notes on any computer. The verses become slides in the right place, and every change reaches the booth as you make it, even on Sunday morning.</p><q>No more emailing slides at midnight.</q></article>
         <article><h3>Their own microphone</h3><p>Clip a microphone to the pulpit laptop, and the booth can listen through it. That helps when the sound desk is far away or hard to reach. The booth warns if that sound stops.</p><q>Clear sound, wherever the booth is.</q></article>
-        <article><h3>Practice without the room seeing</h3><p>Lessons for preachers, and a practice mode that never reaches the screens, so a guest speaker can learn it in ten minutes.</p><q>Ready before the guest speaker’s first Sunday.</q></article>
       </div>
     </div>
-
-    <div class="grp"><div class="grp-head g-giving"><b>For volunteers</b><span>Easy on their very first Sunday</span></div>
+    <div class="grp" id="training"><div class="grp-head g-word"><b>Training, built in</b><span>Volunteers and preachers learn inside the app, in minutes</span></div>
+      <div class="feat">
+        <div class="feat-text"><h3>Show me: a guide that points and speaks</h3><p>In “Show me”, a pointer moves to each button, lights it up and explains it in a calm, recorded voice, with the words on screen too. It shows the real app, not a video.</p><q>“Red is Live. It is what the room sees right now.”</q></div>
+        <figure class="shot"><img src="download-page/f-showme.jpg" alt="Show me: the guide lights up Live and explains it, step 2 of 10" loading="lazy"></figure>
+      </div>
       <div class="cards">
-        <article><h3>Set up the booth in minutes</h3><p>On a new computer, Voice Verses finds the screens, the microphone and ProPresenter, and walks through each step with pictures. No technician needed.</p><q>From download to ready in one sitting.</q></article>
-        <article><h3>A check light that tells you the truth</h3><p>Green when everything is ready. If the microphone goes quiet or a screen disconnects during the service, it says so in plain words and shows the one button that fixes it, or fixes it for you.</p><q>“The stage TV is unplugged.” Not an error code.</q></article>
-        <article><h3>Training with a voice</h3><p>Short lessons point to each button, explain it aloud, and let the volunteer try it themselves. A practice mode lets them press anything without it reaching the room.</p><q>New volunteers learn by doing, not by watching.</q></article>
+        <article><h3>Lessons for everyone, inside the app</h3><p>The Training page has short lessons for each person: volunteers (Your first Sunday, When something goes wrong), whoever sets up the booth (Screens and outputs), planners (Songs and slides, Plan a service from a template, Teach spirit a cue) and preachers (Write a sermon, Preach from the pulpit). Each takes one to five minutes.</p><q>A new volunteer is ready in a quarter of an hour.</q></article>
+        <article><h3>Let me try: learn by doing</h3><p>In “Let me try”, the volunteer does each step themselves while the guide waits, watches and helps. Everything works for real, but nothing reaches the projector, stream, stage or ProPresenter: a band along the bottom says Practice.</p><q>Press anything; the room never sees it.</q></article>
+        <article><h3>Watch the demo</h3><p>A two-minute sermon and a hymn play through the real listening engine, and every step is pointed out and explained aloud: the verse heard, the reading followed, the suggestion offered.</p><q>See exactly what happens on a Sunday, before your first one.</q></article>
+      </div>
+    </div>
+    <div class="grp"><div class="grp-head g-giving"><b>For volunteers</b><span>Easy on their very first Sunday</span></div>
+      <div class="feat">
+        <div class="feat-text"><h3>Show me the fix</h3><p>Every problem comes with “Show me the fix”: it opens the right place, lights up the one control to change, and explains it. For the microphone it can do it for you.</p><q>“Choose the input the preacher is on.” Do it for me.</q></div>
+        <figure class="shot"><img src="download-page/f-fix.jpg" alt="Show me the fix: the microphone input lit up, with Do it for me" loading="lazy"></figure>
+      </div>
+      <div class="cards">
+        <article><h3>Set up the booth in minutes</h3><p>On a new computer, Gospel Verses finds the preacher’s microphone, the screens and ProPresenter by itself, and asks you to confirm each one. No technician needed.</p><q>From download to ready in one sitting.</q></article>
+        <article><h3>A check light that tells you the truth</h3><p>Before the service, one light shows whether everything is ready: microphone, listening, projector, Bible and today’s service. If something goes wrong during the service, it says so in plain words.</p><q>“Microphone: the preacher’s channel, sound coming in.” ✓</q></article>
         <article><h3>Buttons and remotes</h3><p>Use a Stream Deck, or let a phone or tablet control the service with a pairing code. One switch in the booth pauses every remote device at once.</p><q>The worship leader moves their own slides.</q></article>
       </div>
     </div>
-
     <div class="grp"><div class="grp-head g-notices"><b>For the whole church</b><span>Sunday becomes the members’ week <em class="tag soon on-colour">Coming soon</em></span></div>
+      <div class="feat">
+        <div class="feat-text"><h3>The podcast, automatically <em class="tag soon">Coming soon</em></h3><p>The sermon is recorded from the booth’s own sound, trimmed to the preaching, and sent to your podcast (such as Buzzsprout) with its title, summary and verses. Nobody has to edit audio.</p><q>Sunday’s sermon, published by Sunday afternoon.</q></div>
+        <figure class="shot"><img src="download-page/m-week.jpg" alt="The Sunday week: the sermon laid out by its points, and the seven days it becomes" loading="lazy"></figure>
+      </div>
+      <div class="feat flip">
+        <div class="feat-text"><h3>A devotional every morning <em class="tag soon">Coming soon</em></h3><p>The sermon becomes seven short devotionals: a verse, a thought and a question for each day, with a moment of the preacher’s own voice. The pastor reads and approves them before anything is sent.</p><q>Tuesday: two minutes with Romans 5, “Hope does not put us to shame”.</q></div>
+        <figure class="shot"><img src="download-page/m-phones.jpg" alt="Members’ phones: live notes in the service, Tuesday’s devotional, and the sermon by its points" loading="lazy"></figure>
+      </div>
+      <div class="feat">
+        <div class="feat-text"><h3>Every team adds its part from home <em class="tag soon">Coming soon</em></h3><p>The choir adds its songs, the announcements team its slides, the media team its videos, each from their own phone or laptop. The booth sees what’s ready and what isn’t, and reminders go out before the deadline.</p><q>No more USB sticks on Sunday morning.</q></div>
+        <figure class="shot"><img src="download-page/m-board.jpg" alt="The Sunday board: each part of the service with its team and whether it is ready" loading="lazy"></figure>
+      </div>
+      <div class="feat flip">
+        <div class="feat-text"><h3>The run sheet on any big screen <em class="tag soon">Coming soon</em></h3><p>The order of service on a TV backstage or in the foyer: what’s ON AIR, its countdown, what’s next and who’s on, and each part burned off as it ends.</p><q>Everyone knows where the service is.</q></div>
+        <figure class="shot"><img src="download-page/m-runsheet.jpg" alt="The run sheet: ON AIR on the sermon with its countdown, what is next, and parts done" loading="lazy"></figure>
+      </div>
       <div class="cards">
-        <article><h3>The podcast, automatically</h3><p>The sermon is recorded from the booth’s own sound, trimmed to the preaching, and sent to your podcast (such as Buzzsprout) with its title, summary and verses. Nobody has to edit audio.</p><q>Sunday’s sermon, published by Sunday afternoon.</q></article>
-        <article><h3>A devotional every morning</h3><p>The sermon becomes seven short devotionals: a verse, a thought and a question for each day, with a moment of the preacher’s own voice. The pastor reads and approves them before anything is sent.</p><q>Tuesday: two minutes with Psalm 46, “Be still”.</q></article>
-        <article><h3>Notes that write themselves</h3><p>During the service, members’ phones show each point and verse as it’s preached, in their own Bible and language, with room for their own thoughts.</p><q>Nobody misses the reference again.</q></article>
-        <article><h3>No church app? No problem</h3><p>Churches without an app get their own page that installs on any phone like an app, or the devotional by WhatsApp or email each morning.</p><q>Every member reached, app or not.</q></article>
-        <article><h3>Every team adds its part from home</h3><p>The choir adds its songs, the announcements team its slides, the media team its videos, each from their own phone or laptop. The booth sees what’s ready and what isn’t, and reminders go out before the deadline.</p><q>No more USB sticks on Sunday morning.</q></article>
-        <article><h3>The run sheet on any big screen</h3><p>The order of service on a TV backstage or in the foyer: what’s ON AIR, its countdown, what’s next and who’s on, and each part burned off as it ends.</p><q>Everyone knows where the service is.</q></article>
+        <article><h3>Notes that write themselves <em class="tag soon">Coming soon</em></h3><p>During the service, members’ phones show each point and verse as it’s preached, in their own Bible and language, with room for their own thoughts. Churches without an app get their own page that installs like one, or the devotional by WhatsApp.</p><q>Nobody misses the reference again.</q></article>
       </div>
     </div>
   </div>
 
   <div class="sec"><div class="sec-head"><span class="h-eyebrow">Compared</span><h2>Why churches switch</h2></div>
-    <table class="cmp"><tr><th></th><th>Voice Verses</th><th>Verse-finding apps</th><th>Presentation apps</th></tr>
+    <table class="cmp"><tr><th></th><th>Gospel Verses</th><th>Verse-finding apps</th><th>Presentation apps</th></tr>
       <tr><td>Finds verses said, quoted or told, with no internet</td><td class="y">✓ Yes</td><td>Some</td><td class="n">No</td></tr>
       <tr><td>Never puts up a verse unless it is certain</td><td class="y">✓ Yes</td><td>Rarely</td><td class="n">No</td></tr>
       <tr><td>Follows a reading verse by verse</td><td class="y">✓ Yes</td><td>Rarely</td><td class="n">No</td></tr>
@@ -770,7 +847,7 @@ body { background: var(--f-page); }
     <div class="faq">
       <details open><summary>Does it need the internet?</summary><p>No. Listening, the Bibles that come with it and every screen work with no internet at all. The internet is only needed for updates, Planning Center and the optional extras.</p></details>
       <details><summary>Will it put the wrong verse on the screen?</summary><p>It puts a verse up by itself only when the reference was said outright or it is at least 99% certain. Anything less waits in the booth as a suggestion, with a preview, until the volunteer chooses.</p></details>
-      <details><summary>Do we have to stop using ProPresenter?</summary><p>No. Voice Verses can send its verses into ProPresenter, so you can try it alongside.</p></details>
+      <details><summary>Do we have to stop using ProPresenter?</summary><p>No. Gospel Verses can send its verses into ProPresenter, so you can try it alongside.</p></details>
       <details><summary>What computer do we need?</summary><p>A Mac (Intel or Apple chip, including older ones) or a Windows PC. It installs in one download, with nothing else to install.</p></details>
       <details><summary>What about our song licence?</summary><p>Bring in songs under your own CCLI licence. Every song shows its writers, copyright and CCLI number, as the licence requires.</p></details>
     </div>

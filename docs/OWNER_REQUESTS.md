@@ -717,3 +717,4 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 - ⏳ **Build the "coming soon" features now, before selling:** they are the selling point over the competition. Order proposed: the run sheet (approved), After the service (podcast, transcript, notes), the members' week (devotionals), members' phones, teams from home.
 - ⏳ **The owner sells it himself** (as himself, not the church).
 - ⏳ **New name: Gospel\Verses.** Logo: a fancy big G in Gospel, a long backslash, then Verses with a capital V set lower, at the tail of the slash. Mock-up of the logo first. Note: a backslash can't be in a file or app name on Windows or in a web address, so the written name is "Gospel Verses" and the slash lives in the logo.
+- 💬 Then (3 Dec 2026): **"This does not mean that you'll use every screenshot on the page only very catchy and amazing features!!"** Pictures go only beside the standout features; the rest are short text cards without pictures.

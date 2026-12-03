@@ -10,6 +10,12 @@ const m = (loc, n, pos = 'tl', outline = true) => ({ loc, n, pos, outline });
 function makeShot(IMG, only, missing) {
   return async function shot(win, name, marks = []) {
     if (only && !only.has(name)) return;
+    // SHOTS_CLEAN=<folder>: the same pictures with no marks (for the download page)
+    if (process.env.SHOTS_CLEAN) {
+      await win.screenshot({ path: path.join(process.env.SHOTS_CLEAN, `${name}.jpg`), type: 'jpeg', quality: 86 });
+      console.log('clean shot', name);
+      return;
+    }
     const boxes = [];
     for (const k of marks) {
       // 'after': just past the element's own words (a heading takes the full width), clear of its last letter
