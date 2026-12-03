@@ -523,7 +523,7 @@ body { background: var(--f-page); }
 .rs-tv { border-radius: 16px; padding: 10px; background: #050506; box-shadow: var(--f-float); }
 .rs { aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; background: radial-gradient(120% 120% at 0% 0%, #1d1626, #0b0a0d 60%); color: #f4f1f6; display: grid; grid-template-columns: 1.25fr 1fr; gap: 2.2%; padding: 2.6%; font-family: var(--f-ui); }
 .rs-now { display: grid; grid-template-rows: auto auto 1fr auto; gap: 3%; }
-.rs-air { display: inline-flex; align-items: center; gap: 10px; justify-self: start; padding: .5em 1em; border-radius: 999px; background: #ff453a; color: #fff; font-weight: 900; letter-spacing: .12em; font-size: clamp(11px, 1.3vw, 18px); }
+.rs-air { display: inline-flex; align-items: center; gap: 10px; justify-self: start; padding: .5em 1em; border-radius: 999px; background: hsl(3 80% 46%); color: #fff; font-weight: 900; letter-spacing: .12em; font-size: clamp(11px, 1.3vw, 18px); }
 .rs-air i { width: .7em; height: .7em; border-radius: 50%; background: #fff; }
 .rs-title { font-size: clamp(22px, 4.2vw, 64px); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; }
 .rs-who { font-size: clamp(12px, 1.5vw, 22px); color: #c9c2cf; }
@@ -538,8 +538,8 @@ body { background: var(--f-page); }
 .rs-item { display: grid; grid-template-columns: 4.2em minmax(0,1fr) auto; gap: .8em; align-items: center; padding: .65em .9em; border-radius: 12px; font-size: clamp(10px, 1.35vw, 19px); background: rgba(255,255,255,.05); }
 .rs-item .t { font-variant-numeric: tabular-nums; color: #a9a1b0; }
 .rs-item .n { font-weight: 700; } .rs-item .w { display: block; font-weight: 500; color: #a9a1b0; font-size: .82em; }
-.rs-item.done { background: none; color: #8a8291; } .rs-item.done .n { text-decoration: line-through; text-decoration-color: rgba(255,255,255,.35); font-weight: 600; }
-.rs-item.done .s::before { content: "✓ done"; color: #8a8291; font-size: .85em; }
+.rs-item.done { background: none; color: #b2abb7; } .rs-item.done .n { font-weight: 600; } .rs-item.done { box-shadow: inset 4px 0 0 rgba(255,255,255,.18); }
+.rs-item.done .s::before { content: "✓ done"; color: #b2abb7; font-size: .85em; }
 .rs-item.on { background: rgba(255,69,58,.16); box-shadow: inset 4px 0 0 #ff453a; } .rs-item.on .s::before { content: "ON AIR"; color: #ff6b62; font-weight: 900; letter-spacing: .1em; font-size: .8em; }
 .rs-item.next { background: rgba(48,209,88,.12); box-shadow: inset 4px 0 0 #30d158; } .rs-item.next .s::before { content: "NEXT"; color: #30d158; font-weight: 900; letter-spacing: .1em; font-size: .8em; }
 .rs-list h4 { margin: 0 0 1%; font-size: clamp(11px, 1.3vw, 18px); color: #a9a1b0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
@@ -577,8 +577,8 @@ body { background: var(--f-page); }
   <div data-in="b" class="as-phone"><div class="as-ps">
     <div class="as-pt"><span>10:31</span><span>Run sheet · Sunday 9:00</span></div>
     <div class="as-pm">
-      <div class="as-card" style="background:rgba(48,209,88,.14)"><span class="k" style="color:var(--f-next)">You’re on next</span><span class="t">Announcements in 2 minutes</span><span class="f-hint">Your 2 slides and 1 video are ready in the booth.</span></div>
-      <div class="as-card"><span class="k" style="color:#ff6b62">● ON AIR · 1:48 left</span><span class="t">Worship</span><span class="f-hint">Choir · Great Is Thy Faithfulness</span></div>
+      <div class="as-card" style="background:rgba(48,209,88,.14);box-shadow:inset 4px 0 0 var(--f-next)"><span class="k" style="color:var(--f-ink)">● You’re on next</span><span class="t">Announcements in 2 minutes</span><span class="f-hint">Your 2 slides and 1 video are ready in the booth.</span></div>
+      <div class="as-card"><span class="k" style="color:var(--f-ink)">ON AIR · 1:48 left</span><span class="t">Worship</span><span class="f-hint">Choir · Great Is Thy Faithfulness</span></div>
       <div class="f-list"><div class="f-row"><span class="text"><span class="t">10:40 Offering</span><span class="d">Ushers</span></span></div><div class="f-row"><span class="text"><span class="t">10:48 The Word</span><span class="d">Pastor Tunde · 40 min</span></span></div></div>
       <span class="f-hint">On the church Wi-Fi by the QR code on any screen, or from home with the church’s link.</span>
     </div>
