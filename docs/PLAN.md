@@ -5,35 +5,37 @@ The owner's own requests are marked ★. Each release gets a mock-up first, the 
 ## Stage 1: ready to sell (first)
 1. ★ **After the service, part 1.** The sermon recorded from the booth's own sound, trimmed from the first words to the closing prayer; the transcript with times; the notes (points, every verse used, key quotes); the podcast episode and its feed. No AI needed. Mock-up made: `docs/design/after-the-service.html`.
 2. ★ **After the service, part 2, with Help from AI.** The 7-day devotional for members, the summary, small-group questions, quote cards and short clips; the pastor checks every word before it goes out. Help from AI: Claude, OpenAI, or a model on the church's own computer (Ollama, LM Studio), every one optional.
-3. **Never lose a service.** Autosave, back on the same slide within seconds after a crash, and undo everywhere.
-4. **Switching made easy.** Open ProPresenter and EasyWorship libraries and files (songs, services, media).
-5. ★ **Plans, the download page and the private code.** Basic free and Church paid yearly, unlocked in the app and checked offline, a month's grace, a set number of computers per church, gift a plan to another church; the public download page; updates for everyone. Mock-up made: `docs/design/plans-and-downloads.html`.
+3. ★ **The run sheet on any screen** (in the building): ON AIR on the part now with its countdown, parts burned off when done, what's next and who's on, the service clock, ahead or behind; on a TV's browser by QR code or address, a screen plugged into a computer, or team members' phones ("You're on next"). Mock-up made: `docs/design/church-online.html`.
+4. **Never lose a service.** Autosave, back on the same slide within seconds after a crash, and undo everywhere.
+5. **Switching made easy.** Open ProPresenter and EasyWorship libraries and files (songs, services, media).
+6. ★ **Plans, the download page and the private code.** Basic free and Church paid yearly, unlocked in the app and checked offline, a month's grace, a set number of computers per church, gift a plan to another church; the public download page; updates for everyone. Mock-up made: `docs/design/plans-and-downloads.html`.
 
-## Stage 2: every member
-6. ★ **Members' phones during the service.** A QR code on the screen: the verse in each member's own Bible and language, the song words in large print, the points, their notes and highlights, giving and the connect card at the right moment. On the church Wi-Fi with no internet.
-7. ★ **Members' phones all week.** The sermon, its podcast, the notes and their highlights, and the devotional one day each morning: sent into the church's own app (the CCCG Dashboard both ways: services in, sermons out), or on a sermon page and podcast feed Voice Verses keeps for churches without an app (part of the paid plan).
-8. **CCLI reporting done for the church.** Every song shown counted; the report ready to send.
+## Stage 2: every member, every team
+7. ★ **Voice Verses Online and teams from anywhere.** One small online service the booth syncs with when it has internet (never needed to run a service). The admin invites people by WhatsApp or email and gives each a role (choir, announcements, media, preacher, booth); each adds their part to a service from their own phone or laptop at home, before the deadline, with a reminder; it arrives in the booth's inbox to accept and is kept on the booth computer. The preacher's sermons sync from home the same way. The run sheet from home through the church's link. Mock-up made: `docs/design/church-online.html`.
+8. ★ **Members' phones during the service.** A QR code on the screen: the verse in each member's own Bible and language, the song words in large print, the points, their notes and highlights, giving and the connect card at the right moment. On the church Wi-Fi with no internet.
+9. ★ **Members' phones all week, with or without a church app.** The sermon, its podcast, the notes and their highlights, and the devotional one day each morning: sent into the church's own app (the CCCG Dashboard both ways: services in, sermons out); for churches with no app or podcast, Voice Verses keeps the church's own page that installs on any phone like an app, the podcast feed (Apple Podcasts, Spotify), and the devotional by WhatsApp, email or a phone notification (part of the paid plan).
+10. **CCLI reporting done for the church.** Every song shown counted; the report ready to send.
 
 ## Stage 3: around the world
-9. **Captions and translation** on the stream and on members' phones.
-10. **Many languages.** Listening and Bibles in Yoruba, Igbo, Hausa, Pidgin, French, Spanish, Portuguese and more.
-11. **Bilingual and interpreted services**, side by side, never shown twice.
+11. **Captions and translation** on the stream and on members' phones.
+12. **Many languages.** Listening and Bibles in Yoruba, Igbo, Hausa, Pidgin, French, Spanish, Portuguese and more.
+13. **Bilingual and interpreted services**, side by side, never shown twice.
 
 ## Stage 4: the service runs itself
-12. ★ **spirit runs the order of service** (mock-up waiting: `docs/design/spirit-whole-service/`): gets the service ready, moves on when a part's time is up, the next song when the singing ends, the logo when unsure ("Has … started?").
-13. **The second service on autopilot**, from what the first one learned.
-14. **A phone remote for the operator**, and voice commands ("show the logo", "clear", "next song").
+14. ★ **spirit runs the order of service** (mock-up waiting: `docs/design/spirit-whole-service/`): gets the service ready, moves on when a part's time is up, the next song when the singing ends, the logo when unsure ("Has … started?").
+15. **The second service on autopilot**, from what the first one learned.
+16. **A phone remote for the operator**, and voice commands ("show the logo", "clear", "next song").
 
 ## Stage 5: on the screens
-15. **Layers and props**: the speaker's name, a logo bug, each cleared on its own; a count-up timer and a service clock.
-16. **The stage monitor**: a layout editor and the preacher's pace ("Point 3 of 4, on track to finish 12:14").
-17. **Slides and media**: announcement and walk-in loops, video controls, audio playlists, a reflow editor, long verses split by themselves.
-18. **Light mode**, and the designer restyled.
+17. **Layers and props**: the speaker's name, a logo bug, each cleared on its own; a count-up timer and a service clock.
+18. **The stage monitor**: a layout editor and the preacher's pace ("Point 3 of 4, on track to finish 12:14").
+19. **Slides and media**: announcement and walk-in loops, video controls, audio playlists, a reflow editor, long verses split by themselves.
+20. **Light mode**, and the designer restyled.
 
 ## Stage 6: more
-19. ★ **The iPad app** for the preacher, with Listen with this iPad (needs the Apple Developer membership).
-20. **Bible maps, word studies and family trees** on cue; a record of everything shown and why; practice with scores; the ProPresenter lesson.
-21. **Several operators and campuses** sharing libraries.
+21. ★ **The iPad app** for the preacher, with Listen with this iPad (needs the Apple Developer membership).
+22. **Bible maps, word studies and family trees** on cue; a record of everything shown and why; practice with scores; the ProPresenter lesson.
+23. **Several operators and campuses** sharing libraries.
 
 ## Not building
 Streaming, cameras and NDI input (OBS, vMix and the switcher do these well); MIDI and OSC; overlays timed to the stream delay.
