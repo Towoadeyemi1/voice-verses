@@ -10,6 +10,7 @@ const path = require('path');
 const { OUT, launch, setBounds } = require('../e2e/lib.cjs');
 const { seed } = require('../e2e/recording-seed.cjs');
 const { m, makeShot } = require('./marks.cjs');
+const { spawn } = require('child_process');
 
 const IMG = path.resolve(__dirname, '../../docs/user-guide/img');
 const only = process.env.SHOTS ? new Set(process.env.SHOTS.split(',')) : null;
@@ -60,6 +61,30 @@ const shot = makeShot(IMG, only, missing);
   await win.evaluate(() => document.querySelector('[data-transcript]').closest('section').scrollIntoView({ block: 'start' }));
   await win.waitForTimeout(400);
   await shot(win, 'after-3-transcript', [m(win.locator('[data-transcript] button').first(), 1, 'tl'), m(win.locator('[data-save-transcript]'), 2, 'tr')]);
+
+  // Write with AI (1.19.36), with the stand-in AI from the tests
+  const mock = spawn(process.execPath, [path.join(__dirname, '../e2e/mock-ollama.cjs')], { stdio: 'ignore' });
+  await win.evaluate(() => localStorage.setItem('ai-assistant-settings', JSON.stringify({ enabled: false, provider: 'ollama', model: 'llama3.2', baseUrl: 'http://127.0.0.1:11555' })));
+  await win.reload();
+  await win.waitForSelector('[data-write-ai]', { timeout: 15000 });
+  await new Promise((r) => setTimeout(r, 800));
+  await win.locator('[data-write-ai]').click();
+  await win.waitForSelector('[data-ai-devotional]', { timeout: 20000 });
+  await win.locator('[data-ai-summary] [data-checked]').click();
+  await win.locator('[data-day="1"] [data-checked]').click();
+  await win.evaluate(() => {
+    document.querySelector('[data-ai-section]').closest('section').scrollIntoView({ block: 'start' });
+    window.scrollBy(0, -84);
+  });
+  await win.waitForTimeout(4500); // the message about checking goes
+  await shot(win, 'after-4-ai', [
+    m(win.locator('[data-write-ai]'), 1, 'tr'),
+    m(win.locator('[data-ai-summary] [data-checked]'), 2, 'bl'),
+    m(win.locator('[data-use-summary]'), 3, 'br'),
+    m(win.locator('[data-ai-quotes]'), 4, 'tr'),
+    m(win.locator('[data-days-checked]'), 5, 'bl', false),
+  ]);
+  mock.kill();
 
   await app.close();
   if (missing.length) {

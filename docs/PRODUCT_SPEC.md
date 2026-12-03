@@ -532,6 +532,16 @@ The autopilot that learns how a church runs its service. Approved mock-up: `docs
 - What the church changes (the trim, the title, the description) is kept with the recording (`review` in `session.json`), half a second after it settles. **Keep after 30 days** (a switch) and **Remove** (asks once: Remove it for good / Keep it).
 - Checked by `tools/checks/after-service-check.ts` (CI CHECK 20) and `tools/e2e/after-the-service-review.cjs` (a seeded 10-minute service: listed, trimmed to 2:04–7:56 and why, the notes, chapters and transcript, a handle moved by keyboard and kept, Find the sermon again, it plays from the sermon's start, the sound, notes and transcript saved, Keep, Remove, every word readable).
 
+### Write with AI (1.19.36, D48, `ai/sermonWriter.ts`, `components/after-service/WriteWithAi.tsx`)
+
+- **On the review page**, the section **Written with AI from this sermon**: **Write with AI** drafts the episode's **summary** (2 to 4 sentences), **key quotes** (3 or 4), **questions for small groups** (5) and **this week's devotional** (7 days, Monday to Sunday: a title, a scripture, a thought of 60 to 100 words, and Today: one thing to do or pray). It writes from the sermon between the handles only: what the preacher said (at most 9000 words, marked as heard by speech recognition), and the scriptures (with their words) and points that went on the screens. Two requests, one after the other ("Writing the summary, quotes and questions…", "Writing the week’s devotional…"), with **Stop**; a problem says so in words with **Try again**. Fewer than 25 words between the handles: it says to move the handles.
+- **Guards, whatever the model writes:** a quote is kept only when the preacher said those words (found in the transcript, punctuation and case aside; at least 4 words; each once; at most 4), and when none were, it says so; a day's scripture must be one the sermon showed, written as the sermon has it, and its words are the ones the booth showed (the AI's are never used); a scripture the sermon never used is left out of that day; a day with no title or thought is dropped; fewer than 3 days is a problem, not a draft.
+- **Checked before used:** every draft is editable and has **Mark as checked** (✓ Checked, in green with the word). **Use it as the episode’s description** (the summary, then the chapters), **Save the quotes**, **Save the questions** and **Save the devotional** (when all seven days are: "3 of 7 days checked") work only once checked. Saved as text files named by the day and service.
+- **Where the sermon goes:** before writing, the section says "Written on this computer by <model>; the sermon stays here." (Ollama, LM Studio and others) or "The sermon’s words are sent to Claude (Anthropic) / OpenAI to write these." A model on this computer is asked to read up to 16k tokens (`num_ctx`, the `long` request option) so it reads the whole sermon. No AI set up (no model, or Claude/OpenAI without a key): **Set up an AI in Settings**.
+- The drafts, which AI wrote them and when, and what was checked are kept with the recording (`review.writing` in `session.json`). **Write them again** replaces them.
+- **Settings → Listening → AI (optional)** (`AiAssistantSettings.tsx`): the provider, its key or server address, and the model are always shown; **Recognise verses that are described, not named** (the AI verse assistant, `enabled`) is its own switch with its options under it. Writing slides and Write with AI use the AI whether or not the verse assistant is on.
+- Checked by `tools/checks/sermon-writer-check.ts` (CI CHECK 21) and `tools/e2e/write-with-ai.cjs` (a stand-in Ollama: no AI offers Settings; the sermon stays here; only the sermon between the handles goes, with room to read it; a quote never said and John 3:16, never read, are refused; Hebrews 6:19 in the booth's words; nothing used before it is checked; the summary becomes the description; the devotional and questions saved; kept and shown again; Settings shows the AI with the verse assistant off; every word readable).
+
 ## 8l. Add from a file and stage notes (1.19.7, D36)
 
 - **Where:**
@@ -648,7 +658,7 @@ Base components: buttons default to white on graphite, with neutral hovers; dele
 | `cornerstone-confidence-settings` | Stage monitor colours and sizes |
 | `cornerstone-settings`, `cornerstone-services`, `cornerstone-media` | Legacy settings and fallbacks |
 | `apibible-key`, `apibible-versions`, `apibible-device`, `cornerstone-esv-api-key`, `cornerstone-nlt-api-key` | Online Bibles (web build; desktop uses safeStorage for keys) |
-| `ai-assistant-settings` | AI provider and options |
+| `ai-assistant-settings` | The AI: provider, model, server address (local), and the verse assistant's switch (`enabled`) and options; used by the verse assistant, writing slides and Write with AI |
 | `global-service-logo` | The church logo (data URL) |
 | `library-sync-state`, `library-tombstones` | Library folder sync |
 | `voice-verses-booth-setup` | Set up your booth (1.19.0): whether this computer started new, what was confirmed and when, finished or "Finish later" |

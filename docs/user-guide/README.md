@@ -664,6 +664,16 @@ While Voice Verses listens, it keeps the sermon on this computer: the sound, eve
 3. **Save the sound** saves the sermon between the handles as a WAV file, which podcast hosts take as it is.
 4. **Save the notes** saves the points and every scripture with its words, for the bulletin, the church app or small groups.
 
+### Written with AI from this sermon
+
+![Written with AI from this sermon](img/after-4-ai.jpg)
+
+1. **Write with AI** drafts the episode’s summary, key quotes, questions for small groups and a devotional for each day of the week, from what the preacher said and the scriptures shown. It uses the AI chosen in Settings → Listening → AI. With a model on this computer (Ollama) the sermon stays in the building; with Claude or OpenAI the page says its words are sent there.
+2. Read each draft, change what you like, then **Mark as checked**. Nothing can be used or saved until it is.
+3. **Use it as the episode’s description** puts the checked summary in the Podcast episode card, with the chapters.
+4. **Key quotes** are only ever the preacher’s own words: a quote the AI made up is left out.
+5. The devotional counts the days checked; **Save the devotional** works when all seven are. Each day’s scripture is one the sermon used, in the words that were on the screens.
+
 ### The transcript
 
 ![The transcript](img/after-3-transcript.jpg)
@@ -673,6 +683,7 @@ While Voice Verses listens, it keeps the sermon on this computer: the sound, eve
 
 **Good to know**
 
+- **Settings → Listening → AI** is where you choose the AI. Voice Verses uses it only for what you ask; recognising described verses during the service is a separate switch there.
 - Voice Verses keeps what it listens to: the desk, or the preacher’s laptop when the booth listens to it. With listening in the cloud, nothing is kept.
 - A recording shorter than 20 seconds isn’t kept. If the computer stops in the middle, the recording is mended the next time you open this page.
 
@@ -856,7 +867,7 @@ Open **Services** from the page bar (or the service name on the live screen).
 
 ![Make slides with AI (optional)](img/pages-3e-ai-slides.jpg)
 
-1. **Announcements from a bulletin** or **Sermon points from notes**: paste the words, press **Write the slides**, check them, then **Add slides to this item**. It needs an AI provider (Settings → Listening → AI verse assistant); it keeps your dates, times and places as written.
+1. **Announcements from a bulletin** or **Sermon points from notes**: paste the words, press **Write the slides**, check them, then **Add slides to this item**. It needs an AI (Settings → Listening → AI); it keeps your dates, times and places as written.
 
 **Good to know**
 

@@ -5,6 +5,7 @@
  * tools/checks/after-service-check.ts (CI CHECK 20).
  */
 import type { RecordingMark, RecordingSession, TranscriptLine } from '@/speech/sermonRecording';
+import type { Writing } from '@/ai/sermonWriter';
 
 /** A part of the service that is the sermon (the same words the booth uses for sermons, D44) */
 export const SERMON_PART = /word|sermon|message|preach|teach|bible/i;
@@ -17,6 +18,8 @@ export interface Review {
   description: string;
   /** The trim was moved by hand */
   moved?: boolean;
+  /** Drafts written with AI from this sermon (1.19.36), each checked by a person before use */
+  writing?: Writing;
 }
 
 export interface StoredSession extends RecordingSession {

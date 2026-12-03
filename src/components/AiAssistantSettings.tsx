@@ -54,10 +54,10 @@ export const AiAssistantSettings = () => {
   };
 
   useEffect(() => {
-    if (settings.enabled) refreshModels();
+    refreshModels();
     // Re-list when the place we list from changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settings.enabled, settings.provider, settings.baseUrl]);
+  }, [settings.provider, settings.baseUrl]);
 
   const runTest = async () => {
     setTestResult({ loading: true });
@@ -82,21 +82,17 @@ export const AiAssistantSettings = () => {
 
   return (
     <div className="space-y-4 p-4 rounded-lg border">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <Label className="text-base font-semibold flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-purple-500" /> AI verse assistant (optional)
-          </Label>
-          <p className="text-xs text-muted-foreground mt-1">
-            Recognises passages that are quoted or described instead of named, like “the verse about the Good
-            Shepherd”. Works with any speech engine. Named references such as “John 3:16” never need AI.
-          </p>
-        </div>
-        <Switch checked={settings.enabled} onCheckedChange={(enabled) => update({ enabled })} aria-label="Enable AI verse assistant" />
+      <div>
+        <Label className="text-base font-semibold flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-purple-500" /> AI (optional)
+        </Label>
+        <p className="text-xs text-muted-foreground mt-1">
+          Claude, OpenAI or a model on this computer. Voice Verses uses it only for what you ask: writing slides, writing up the sermon After the
+          service, and, if you switch it on below, recognising verses that are described instead of named.
+        </p>
       </div>
 
-      {settings.enabled && (
-        <>
+      <>
           <div className="space-y-2">
             <Label>AI provider</Label>
             <Select value={settings.provider} onValueChange={(v) => changeProvider(v as AiProviderType)}>
@@ -116,7 +112,7 @@ export const AiAssistantSettings = () => {
           {isCloudProvider(settings.provider) ? (
             <ApiKeySettings
               secret={settings.provider}
-              description={`Each sentence that sounds like scripture is sent to ${settings.provider === 'anthropic' ? 'Claude' : 'OpenAI'} and billed to your account.`}
+              description={`Billed to your church’s ${settings.provider === 'anthropic' ? 'Anthropic' : 'OpenAI'} account. With the verse assistant on, each sentence that sounds like scripture is sent; for writing, only what you ask to be written.`}
             />
           ) : (
             <div className="space-y-2">
@@ -170,6 +166,19 @@ export const AiAssistantSettings = () => {
             )}
           </div>
 
+          <div className="flex items-start justify-between gap-4 border-t pt-4">
+            <div>
+              <Label>Recognise verses that are described, not named</Label>
+              <p className="text-xs text-muted-foreground mt-1">
+                The AI verse assistant: during the service it recognises passages that are quoted or described, like “the verse about the Good
+                Shepherd”. Named references such as “John 3:16” never need AI.
+              </p>
+            </div>
+            <Switch checked={settings.enabled} onCheckedChange={(enabled) => update({ enabled })} aria-label="Enable AI verse assistant" />
+          </div>
+
+          {settings.enabled && (
+            <>
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-4">
               <div>
@@ -206,8 +215,9 @@ export const AiAssistantSettings = () => {
               <p className={`text-sm ${testResult.error ? 'text-destructive' : 'text-muted-foreground'}`}>{testResult.text}</p>
             )}
           </div>
-        </>
-      )}
+            </>
+          )}
+      </>
     </div>
   );
 };

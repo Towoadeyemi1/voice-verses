@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Empty, Loading, Problem } from '@/components/states';
 import { Waveform } from '@/components/after-service/Waveform';
+import { WriteWithAi } from '@/components/after-service/WriteWithAi';
+import { devotionalText, questionsText, type SermonSource } from '@/ai/sermonWriter';
 import { desktop, type RecordingMeta } from '@/lib/desktop';
 import { loadFeatures } from '@/lib/features';
 import {
@@ -177,6 +179,10 @@ function RecordingReview({ meta, onChanged }: { meta: RecordingMeta; onChanged: 
   const chapterList = useMemo(() => (session ? makeChapters(session.marks, trim) : []), [session, trim.from, trim.to]); // eslint-disable-line react-hooks/exhaustive-deps
   const lines = useMemo(() => (session ? within(session.lines, trim) : []), [session, trim.from, trim.to]); // eslint-disable-line react-hooks/exhaustive-deps
   const named = { service: meta.service, startedAt: meta.startedAt };
+  const source = useMemo<SermonSource>(
+    () => ({ title: review?.title ?? '', service: meta.service, words: lines.map((l) => l.text), scriptures: notes.scriptures, points: notes.points }),
+    [review?.title, meta.service, lines, notes],
+  );
 
   // The player: plays the sermon between the handles
   const playFrom = (at: number) => {
@@ -377,6 +383,24 @@ function RecordingReview({ meta, onChanged }: { meta: RecordingMeta; onChanged: 
           )}
         </Section>
       </div>
+
+      <WriteWithAi
+        source={source}
+        writing={review.writing}
+        onWriting={(writing) => setReview({ ...review, writing })}
+        onUseSummary={(summary) => {
+          const list = chapterList.length ? `\n\nChapters\n${chapterList.map((c) => `${clock(c.at)} ${c.title}`).join('\n')}` : '';
+          setReview({ ...review, description: `${summary}${list}` });
+          toast.success('The summary is now the episode’s description');
+        }}
+        onSave={(what) => {
+          const w = review.writing;
+          if (!w) return;
+          if (what === 'devotional') void saveText('The devotional', fileName(named, 'devotional', 'txt'), devotionalText(review.title, w.days));
+          else if (what === 'questions') void saveText('The questions', fileName(named, 'small groups', 'txt'), questionsText(review.title, w.questions.map((q) => q.trim()).filter(Boolean)));
+          else void saveText('The quotes', fileName(named, 'quotes', 'txt'), `${review.title}: key quotes\n\n${w.quotes.map((q) => `“${q}”`).join('\n\n')}\n`);
+        }}
+      />
 
       <Section
         title={<span className="flex items-center gap-2"><FileText className="w-[18px] h-[18px] text-primary" aria-hidden="true" />Transcript</span>}

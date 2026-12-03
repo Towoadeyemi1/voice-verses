@@ -20,6 +20,8 @@ export interface ChatRequest {
   /** JSON schema the reply must follow, when the provider supports it */
   jsonSchema?: Record<string, unknown>;
   signal?: AbortSignal;
+  /** A long input (a whole sermon): a model on this computer is given room to read all of it */
+  long?: boolean;
 }
 
 const OPENAI_API = 'https://api.openai.com/v1';
@@ -104,7 +106,8 @@ async function chatOllama(baseUrl: string, model: string, request: ChatRequest):
       stream: false,
       messages: [{ role: 'system', content: request.system }, ...request.messages],
       ...(request.jsonSchema && { format: request.jsonSchema }),
-      options: { temperature: 0 },
+      // Ollama reads only its default 2–4k tokens unless asked: a sermon needs about 16k
+      options: { temperature: 0, ...(request.long && { num_ctx: 16384 }) },
     }),
   });
   if (!response.ok) throw new Error(await readErrorResponse(response));
@@ -116,7 +119,7 @@ const trimUrl = (url: string) => url.trim().replace(/\/+$/, '');
 
 export async function chat(settings: AiAssistantSettings, request: ChatRequest): Promise<string> {
   const { provider, model } = settings;
-  if (!model) throw new Error('Choose a model in Settings → Speech → AI verse assistant.');
+  if (!model) throw new Error('Choose a model in Settings → Listening → AI.');
 
   switch (provider) {
     case 'anthropic':

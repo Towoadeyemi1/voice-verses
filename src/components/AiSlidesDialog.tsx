@@ -72,7 +72,7 @@ export const AiSlidesDialog = ({ open, onClose, onAdd }: { open: boolean; onClos
 
         {!ready && (
           <Alert>
-            <AlertDescription>Set up an AI first: Settings → Speech → AI verse assistant (Claude, OpenAI or a model on this computer).</AlertDescription>
+            <AlertDescription>Set up an AI first: Settings → Listening → AI (Claude, OpenAI or a model on this computer).</AlertDescription>
           </Alert>
         )}
 
