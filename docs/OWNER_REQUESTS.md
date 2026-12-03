@@ -760,3 +760,7 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 
 (3 Dec 2026.) ✅ Checked: gospeltruth.com is taken (since 1998), as are gospeltruths.com and thegospeltruth.com; "Gospel Truth Network" / GospelTruth.TV is Andrew Wommack Ministries' app, with a US trademark filed (pending, March 2025), so the name is not advised. 💬 Offered **Gospel Verity** ("verity" means truth; gospelverity.com appears free; nothing found using the name; keeps the approved logo, the long V), with Glory Verses. Other free .com: gospelversed, gospelvictory, gospelvivid, gospelvantage. Waiting for the owner.
 
+## "Please go back to development while I sort this out and come back later"
+
+(3 Dec 2026.) ✅ The name is the owner's to settle (Gospel Verity, Glory Verses or another with a free .com); development carries on with After the service.
+
