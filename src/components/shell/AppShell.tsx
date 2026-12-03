@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { BookOpenText, CalendarDays, GraduationCap, Images, MonitorUp, Palette, Presentation, Radio, Settings } from 'lucide-react';
+import { AudioLines, BookOpenText, CalendarDays, GraduationCap, Images, MonitorUp, Palette, Presentation, Radio, Settings } from 'lucide-react';
 import { loadRole } from '@/lib/role';
 import { BoothChip } from '@/components/pulpit/BoothChip';
 import { ListenControl } from '@/components/pulpit/ListenControl';
@@ -19,6 +19,7 @@ const PULPIT_PAGES = [
 const PAGES = [
   { path: '/', label: 'Live', icon: Radio },
   { path: '/service-planner', label: 'Services', icon: CalendarDays, also: ['/service-builder', '/presenter'] },
+  { path: '/after-the-service', label: 'After the service', icon: AudioLines },
   { path: '/media-library', label: 'Media', icon: Images },
   { path: '/templates', label: 'Looks', icon: Palette },
   { path: '/display-manager', label: 'Screens', icon: MonitorUp },
@@ -70,10 +71,12 @@ export const AppShell = ({
                 type="button"
                 onClick={() => navigate(p.path)}
                 aria-current={on ? 'page' : undefined}
+                aria-label={p.label}
+                title={p.label}
                 className={`h-9 px-3.5 rounded-full flex items-center gap-2 text-sm font-semibold transition ${on ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 <Icon className="w-4 h-4" />
-                <span className="hidden lg:inline">{p.label}</span>
+                <span className={pulpit ? 'hidden lg:inline' : 'hidden xl:inline'}>{p.label}</span>
               </button>
             );
           })}

@@ -229,6 +229,33 @@ export function clip(id, from = 0, to = Infinity) {
   return out;
 }
 
+/** Writes the sound between two times to a WAV file, a piece at a time (a whole sermon is ~150 MB) */
+export function saveClip(id, from, to, filePath) {
+  const file = join(dirOf(id), 'audio.wav');
+  const meta = readJson(join(dirOf(id), 'meta.json'), null);
+  if (!meta) throw new Error('That recording is not on this computer');
+  const total = Math.floor((statSync(file).size - HEADER) / 2);
+  const a = Math.max(0, Math.min(total, Math.floor(Number(from) * meta.sampleRate) || 0));
+  const b = Math.max(a, Math.min(total, Number.isFinite(Number(to)) ? Math.floor(Number(to) * meta.sampleRate) : total));
+  const bytes = (b - a) * 2;
+  const input = openSync(file, 'r');
+  const output = openSync(filePath, 'w');
+  try {
+    writeSync(output, wavHeader(bytes, meta.sampleRate), 0, HEADER, 0);
+    const buf = Buffer.alloc(1 << 20);
+    for (let done = 0; done < bytes; ) {
+      const got = readSync(input, buf, 0, Math.min(buf.length, bytes - done), HEADER + a * 2 + done);
+      if (!got) break;
+      writeSync(output, buf, 0, got, HEADER + done);
+      done += got;
+    }
+  } finally {
+    closeSync(input);
+    closeSync(output);
+  }
+  return bytes / 2 / meta.sampleRate;
+}
+
 /**
  * Serves a recording's sound to the app's own audio player (vv-recording://audio/<id>), with
  * ranges so it can jump to any time without reading the whole file.

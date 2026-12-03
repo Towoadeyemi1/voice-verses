@@ -881,6 +881,49 @@ SERMONS = {
 }
 _insert_after("devices", SERMONS)
 
+AFTER = {
+    "id": "after",
+    "title": "After the service",
+    "intro": "While Voice Verses listens, it keeps the sermon on this computer: the sound, every sentence it heard with its time, and when each part, verse, song and point went up. After the service, open **After the service** from the page bar to make the podcast episode, the notes and the transcript from it. Nothing leaves the computer until you save a copy. Recordings are kept 30 days. (Switch it off in Settings → Features → **Keep the sermon for After the service**. Nothing is kept while you practise.)",
+    "figures": [
+        {
+            "img": "after-1-recording",
+            "caption": "The sermon, trimmed by itself",
+            "steps": [
+                "**After the service** in the page bar.",
+                "Each sermon kept, newest first, with its service, how long it is and how many days it is kept.",
+                "The two gold handles mark the sermon: Voice Verses finds it from when the sermon’s part began to when the next part began, and says why above. Drag either end to change it (or click a handle and use the arrow keys: a second at a time, ten with Shift).",
+                "**Find the sermon again** puts the handles back; **Use all of it** takes the whole recording.",
+                "**Play** plays the sermon between the handles. Click anywhere on the recording to hear it from there.",
+                "**Keep after 30 days** keeps this one for good. **Remove** asks once before it removes it.",
+            ],
+        },
+        {
+            "img": "after-2-episode",
+            "caption": "The podcast episode and the notes",
+            "steps": [
+                "The episode’s **title** and **description**, written from what went on the screens. Change them as you like; they are kept with the recording.",
+                "**Chapters** by the sermon’s points (or its scriptures), for podcast apps. Click one to hear it.",
+                "**Save the sound** saves the sermon between the handles as a WAV file, which podcast hosts take as it is.",
+                "**Save the notes** saves the points and every scripture with its words, for the bulletin, the church app or small groups.",
+            ],
+        },
+        {
+            "img": "after-3-transcript",
+            "caption": "The transcript",
+            "steps": [
+                "Every sentence heard in the sermon, with its time from the start of the sermon. Click one to hear it.",
+                "**Save as text**, or **Save as subtitles** (an SRT file) for a video of the sermon.",
+            ],
+        },
+    ],
+    "points": [
+        "Voice Verses keeps what it listens to: the desk, or the preacher’s laptop when the booth listens to it. With listening in the cloud, nothing is kept.",
+        "A recording shorter than 20 seconds isn’t kept. If the computer stops in the middle, the recording is mended the next time you open this page.",
+    ],
+}
+_insert_after("sermons", AFTER)
+
 _settings = _sec("settings")["figures"]
 _settings.insert([f["img"] for f in _settings].index("settings-3-listening") + 1, {
     "img": "settings-3b-engine",
@@ -1053,6 +1096,7 @@ FEATURES = [
     ("Media: pictures, videos, SongSelect import, lyrics", "pages"),
     ("Presenter", "pages"),
     ("Training: Show me, Let me try, practice", "training"),
+    ("After the service: the sermon kept, trimmed, the podcast episode, notes and transcript", "after"),
     ("What the projector, stage and stream show", "room"),
     ("Keyboard", "keyboard"),
     ("When something goes wrong", "trouble"),

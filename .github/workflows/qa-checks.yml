@@ -155,6 +155,11 @@ jobs:
       - name: "CHECK 19: The sermon is kept as it is heard, repaired after a crash, and gone after 30 days"
         run: node tools/checks/recordings-check.mjs
 
+      - name: "CHECK 20: After the service finds the sermon, its chapters, notes and transcript"
+        run: |
+          npx esbuild tools/checks/after-service-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/after-service-check.cjs --log-level=error
+          node /tmp/after-service-check.cjs
+
       - name: QA Summary
         if: success()
         run: |

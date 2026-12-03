@@ -95,6 +95,7 @@ const SIZES = [
       ['Screens', '/display-manager'],
       ['Order of service', '/presenter'],
       ['Training', '/training'],
+      ['After the service (nothing kept yet)', '/after-the-service'],
     ])
       await go(hash).then(() => measure(name, size));
 

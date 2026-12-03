@@ -630,6 +630,6 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 
 (3 Dec 2026, the owner's yes to building the coming features in order; the requests themselves and the mock-up come in with the mock-up branch.)
 - ✅ 1.19.34 **Part A, the sermon kept:** while Voice Verses listens, the booth keeps the sound it hears on the computer, with every sentence and its time, and when each part, verse, song, slide and sermon point went up (Settings → Features → Keep the sermon for After the service; never in practice; kept 30 days unless kept on purpose).
-- ⏳ Part B, the review page: the recording trimmed to the sermon by itself, the podcast episode with chapters, the notes with every scripture, the transcript, and saving the files.
+- ✅ 1.19.35 **Part B, the review page** (After the service, in the top bar): the recording trimmed to the sermon by itself with two gold handles to drag, played back, the podcast episode (its sound, title, description and chapters by the points), the notes with every scripture, the transcript (text or subtitles), each saved as a file where the church chooses. The devotional, small-group questions and clips come with writing by AI (part C).
 - ⏳ Part C: a draft episode sent to the church's podcast host (Buzzsprout first), and the title, summary and quotes written with AI where the church has it on.
 
