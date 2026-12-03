@@ -160,6 +160,11 @@ jobs:
           npx esbuild tools/checks/after-service-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/after-service-check.cjs --log-level=error
           node /tmp/after-service-check.cjs
 
+      - name: "CHECK 21: Write with AI keeps only quotes that were said and scriptures that were shown"
+        run: |
+          npx esbuild tools/checks/sermon-writer-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/sermon-writer-check.cjs --log-level=error
+          node /tmp/sermon-writer-check.cjs
+
       - name: QA Summary
         if: success()
         run: |

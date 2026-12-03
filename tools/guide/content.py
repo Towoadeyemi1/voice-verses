@@ -909,6 +909,17 @@ AFTER = {
             ],
         },
         {
+            "img": "after-4-ai",
+            "caption": "Written with AI from this sermon",
+            "steps": [
+                "**Write with AI** drafts the episode’s summary, key quotes, questions for small groups and a devotional for each day of the week, from what the preacher said and the scriptures shown. It uses the AI chosen in Settings → Listening → AI. With a model on this computer (Ollama) the sermon stays in the building; with Claude or OpenAI the page says its words are sent there.",
+                "Read each draft, change what you like, then **Mark as checked**. Nothing can be used or saved until it is.",
+                "**Use it as the episode’s description** puts the checked summary in the Podcast episode card, with the chapters.",
+                "**Key quotes** are only ever the preacher’s own words: a quote the AI made up is left out.",
+                "The devotional counts the days checked; **Save the devotional** works when all seven are. Each day’s scripture is one the sermon used, in the words that were on the screens.",
+            ],
+        },
+        {
             "img": "after-3-transcript",
             "caption": "The transcript",
             "steps": [
@@ -918,6 +929,7 @@ AFTER = {
         },
     ],
     "points": [
+        "**Settings → Listening → AI** is where you choose the AI. Voice Verses uses it only for what you ask; recognising described verses during the service is a separate switch there.",
         "Voice Verses keeps what it listens to: the desk, or the preacher’s laptop when the booth listens to it. With listening in the cloud, nothing is kept.",
         "A recording shorter than 20 seconds isn’t kept. If the computer stops in the middle, the recording is mended the next time you open this page.",
     ],
@@ -989,7 +1001,7 @@ _planning["figures"] += [
     {
         "img": "pages-3e-ai-slides",
         "caption": "Make slides with AI (optional)",
-        "steps": ["**Announcements from a bulletin** or **Sermon points from notes**: paste the words, press **Write the slides**, check them, then **Add slides to this item**. It needs an AI provider (Settings → Listening → AI verse assistant); it keeps your dates, times and places as written."],
+        "steps": ["**Announcements from a bulletin** or **Sermon points from notes**: paste the words, press **Write the slides**, check them, then **Add slides to this item**. It needs an AI (Settings → Listening → AI); it keeps your dates, times and places as written."],
     },
 ]
 _planning["points"] = [
