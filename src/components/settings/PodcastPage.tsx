@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { desktop, type PodcastSound } from '@/lib/desktop';
 import { DOWNLOAD_PAGE_URL } from '@/lib/releases';
 import { clock } from '@/lib/afterService';
-import { loadPodcast, newPlaceId, PODCAST_CHANGED_EVENT, placeName, READY_HOSTS, savePodcast, aroundIt, type PlaceKind, type PodcastPlace, type PodcastSettings } from '@/lib/podcastPlaces';
+import { HOST_KINDS, loadPodcast, newPlaceId, PODCAST_CHANGED_EVENT, placeName, READY_HOSTS, savePodcast, aroundIt, type PlaceKind, type PodcastPlace, type PodcastSettings } from '@/lib/podcastPlaces';
 import { recordHere, toMonoWav } from '@/lib/podcastSound';
 import { Hint, List, Note, Row, Section, Toggle } from './kit';
 
@@ -73,7 +73,7 @@ export function PodcastPage() {
   };
   const setPlace = (id: string, patch: Partial<PodcastPlace>) => change({ ...settings, places: settings.places.map((p) => (p.id === id ? { ...p, ...patch } : p)) });
   const addPlace = (kind: PlaceKind) => {
-    const place: PodcastPlace = { id: newPlaceId(), kind, name: kind === 'computer' ? 'Another folder' : kind === 'spotify' ? READY_HOSTS.spotify.name : '', url: kind === 'spotify' ? READY_HOSTS.spotify.url : '', folder: '', start: '', end: '', on: true };
+    const place: PodcastPlace = { id: newPlaceId(), kind, name: kind === 'computer' ? 'Another folder' : kind === 'other' ? '' : READY_HOSTS[kind].name, url: kind === 'computer' ? '' : READY_HOSTS[kind].url, folder: '', start: '', end: '', on: true };
     change({ ...settings, places: [...settings.places, place] });
   };
 
@@ -219,9 +219,11 @@ export function PodcastPage() {
                 <span className="d" style={{ marginTop: 6 }}>
                   {p.kind === 'computer'
                     ? `Saved in ${p.folder || folder || 'Music › Sermons'}`
-                    : p.kind === 'spotify'
-                      ? 'Spotify doesn’t take episodes from other apps: it is saved, and made ready for you to put up in 3 steps.'
-                      : 'Saved, and made ready for you to put up in 3 steps.'}
+                    : READY_HOSTS[p.kind].soon
+                      ? `Saved, and made ready for you to put up in 3 steps. Sent straight to ${READY_HOSTS[p.kind].name} in the next update.`
+                      : p.kind === 'spotify'
+                        ? 'Spotify doesn’t take episodes from other apps: it is saved, and made ready for you to put up in 3 steps.'
+                        : 'Saved, and made ready for you to put up in 3 steps.'}
                 </span>
                 <span className="d">{aroundIt(p.start, p.end, sounds ?? [])}</span>
                 {p.kind === 'other' && (
@@ -252,18 +254,22 @@ export function PodcastPage() {
             </div>
           ))}
         </List>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className="st-btn soft" onClick={() => addPlace('spotify')} data-add-place="spotify">
-            Add Spotify for Creators
-          </button>
-          <button type="button" className="st-btn soft" onClick={() => addPlace('other')} data-add-place="other">
-            Add another host
-          </button>
-          <button type="button" className="st-btn soft" onClick={() => addPlace('computer')} data-add-place="computer">
-            Add another folder
-          </button>
+        <div className="grid gap-2" data-add-places>
+          <b className="text-[13px]">Add where your podcast is</b>
+          <div className="flex flex-wrap gap-2">
+            {HOST_KINDS.map((kind) => (
+              <button key={kind} type="button" className="st-btn soft" onClick={() => addPlace(kind)} data-add-place={kind}>
+                {kind === 'other' ? 'Another host' : READY_HOSTS[kind].name}
+              </button>
+            ))}
+            <button type="button" className="st-btn soft" onClick={() => addPlace('computer')} data-add-place="computer">
+              Another folder
+            </button>
+          </div>
         </div>
-        <Note>Coming next: sent straight to Buzzsprout, Transistor, Podbean and Podigee, as a draft or published. With Voice Verses Online, your church’s own podcast, and where each branch’s sermons go.</Note>
+        <Note>
+          Apple Podcasts, Spotify, YouTube Music and Amazon Music list your podcast from your host’s feed, so sending it to your host is enough. Coming next: sent straight to Buzzsprout, Transistor, Podbean, Captivate, Spreaker and Podigee, as a draft or published. With Voice Verses Online, your church’s own podcast, and where each branch’s sermons go.
+        </Note>
       </Section>
     </div>
   );

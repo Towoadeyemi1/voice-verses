@@ -4,11 +4,13 @@ import { clock } from './afterService';
  * Where sermons go (1.19.37, approved mock-up docs/design/where-sermons-go.html): the places this
  * computer sends each sermon, and which welcome and closing go around it in each. Kept in
  * localStorage (`podcast-settings`). Places that take episodes straight from another app (Buzzsprout,
- * Transistor, Podbean, Podigee) come next; for now a place is this computer's folder, Spotify for
- * Creators or any other host, both made ready for the operator to upload in a few copy-and-paste steps.
+ * Transistor, Podbean, Captivate, Spreaker, Podigee) are sent straight to next (part C2); for now every
+ * host is made ready for the operator to upload in a few copy-and-paste steps.
  */
 
-export type PlaceKind = 'computer' | 'spotify' | 'other';
+/** The podcast hosts a church can choose (the approved mock-up's "Add a place"), in that order */
+export type HostKind = 'buzzsprout' | 'transistor' | 'podbean' | 'captivate' | 'spreaker' | 'podigee' | 'spotify' | 'other';
+export type PlaceKind = 'computer' | HostKind;
 
 export interface PodcastPlace {
   id: string;
@@ -35,7 +37,21 @@ export interface PodcastSettings {
 export const PODCAST_KEY = 'podcast-settings';
 export const PODCAST_CHANGED_EVENT = 'podcast-settings-changed';
 
-export const READY_HOSTS: Record<Exclude<PlaceKind, 'computer'>, { name: string; url: string; why: string }> = {
+const soon = (name: string, url: string) => ({
+  name,
+  url,
+  /** Sent straight from Voice Verses comes next (part C2); until then, made ready */
+  soon: true,
+  why: `Sending straight to ${name} comes in the next update. Until then, the episode is saved and made ready, so you put it up there.`,
+});
+
+export const READY_HOSTS: Record<HostKind, { name: string; url: string; why: string; soon?: boolean }> = {
+  buzzsprout: soon('Buzzsprout', 'https://www.buzzsprout.com/'),
+  transistor: soon('Transistor', 'https://dashboard.transistor.fm/'),
+  podbean: soon('Podbean', 'https://www.podbean.com/'),
+  captivate: soon('Captivate', 'https://my.captivate.fm/'),
+  spreaker: soon('Spreaker', 'https://www.spreaker.com/'),
+  podigee: soon('Podigee', 'https://app.podigee.com/'),
   spotify: {
     name: 'Spotify for Creators',
     url: 'https://creators.spotify.com/',
@@ -48,6 +64,8 @@ export const READY_HOSTS: Record<Exclude<PlaceKind, 'computer'>, { name: string;
   },
 };
 
+export const HOST_KINDS = Object.keys(READY_HOSTS) as HostKind[];
+
 export const DEFAULT_PODCAST: PodcastSettings = {
   author: '',
   places: [{ id: 'computer', kind: 'computer', name: 'This computer', folder: '', start: '', end: '', on: true }],
@@ -58,7 +76,7 @@ export function loadPodcast(): PodcastSettings {
     const raw = JSON.parse(localStorage.getItem(PODCAST_KEY) || 'null');
     if (!raw || !Array.isArray(raw.places)) return DEFAULT_PODCAST;
     const places = raw.places
-      .filter((p: Partial<PodcastPlace>) => p && typeof p.id === 'string' && ['computer', 'spotify', 'other'].includes(String(p.kind)))
+      .filter((p: Partial<PodcastPlace>) => p && typeof p.id === 'string' && ['computer', ...HOST_KINDS].includes(String(p.kind)))
       .map((p: PodcastPlace) => ({ ...p, name: String(p.name || ''), start: String(p.start || ''), end: String(p.end || ''), on: p.on !== false }));
     return { author: String(raw.author || ''), places };
   } catch {

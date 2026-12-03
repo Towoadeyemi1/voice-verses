@@ -968,7 +968,7 @@ AFTER = {
                 "**This computer**: the folder the episode is saved in (Music › Sermons first; **Change folder**).",
                 "**At the start** and **At the end**: the welcome and closing this place puts around the sermon, or Nothing.",
                 "A host made ready, with its own welcome and closing. **Ticked each time** decides whether it is ticked when you send.",
-                "**Add Spotify for Creators**, **Add another host** or **Add another folder**.",
+                "**Add where your podcast is**: Buzzsprout, Transistor, Podbean, Captivate, Spreaker, Podigee, Spotify for Creators, another host, or another folder. Apple Podcasts, Spotify and YouTube Music list your podcast from your host’s feed, so your host is enough.",
             ],
         },
     ],

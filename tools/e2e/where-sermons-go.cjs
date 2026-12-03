@@ -90,6 +90,19 @@ const hasFfmpeg = (() => {
   let saved = await place();
   check('a recording named Welcome goes at the start, one named Closing at the end', saved.places[0].start && saved.places[0].end && saved.author === 'Grace Chapel', JSON.stringify(saved));
 
+  const hosts = await win.locator('[data-add-places] button').allInnerTexts();
+  check('every host in the approved mock-up can be added, by name', hosts.join(' | ') === 'Buzzsprout | Transistor | Podbean | Captivate | Spreaker | Podigee | Spotify for Creators | Another host | Another folder', hosts.join(' | '));
+  await win.locator('[data-add-place="buzzsprout"]').click();
+  let added = (await place()).places.at(-1);
+  check('Buzzsprout is added by name with its page, made ready until it is sent straight', added.kind === 'buzzsprout' && added.name === 'Buzzsprout' && added.url === 'https://www.buzzsprout.com/' && /next update/.test(await win.locator(`[data-podcast-place="${added.id}"]`).innerText()));
+  await win.evaluate((id) => {
+    const s = JSON.parse(localStorage.getItem('podcast-settings'));
+    s.places = s.places.filter((p) => p.id !== id);
+    localStorage.setItem('podcast-settings', JSON.stringify(s));
+    window.dispatchEvent(new CustomEvent('podcast-settings-changed'));
+  }, added.id);
+  await win.waitForTimeout(300);
+
   // Spotify for Creators with the welcome only, another folder with the sermon alone
   await win.locator('[data-add-place="spotify"]').click();
   await win.locator('[data-add-place="computer"]').click();

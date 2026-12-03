@@ -28,14 +28,14 @@ const tone = (file, seconds, rate, freq) => {
 
 
 /** Scrolls whatever scrolls so the element's top sits just under the page bar */
-const reveal = (win, selector) =>
-  win.evaluate((sel) => {
+const reveal = (win, selector, own = false) =>
+  win.evaluate(([sel, own]) => {
     const el = document.querySelector(sel);
-    const box = el.closest('section') ?? el;
+    const box = own ? el : (el.closest('section') ?? el);
     let p = box.parentElement;
     while (p && !(p.scrollHeight > p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
-    (p ?? document.scrollingElement).scrollBy(0, box.getBoundingClientRect().top - 96);
-  }, selector);
+    (p ?? document.scrollingElement).scrollBy(0, box.getBoundingClientRect().top - (own ? 140 : 96));
+  }, [selector, own]);
 
 (async () => {
   const profile = path.join(OUT, 'profile-guide-podcast');
@@ -83,13 +83,13 @@ const reveal = (win, selector) =>
     m(win.locator('[data-add-sound]'), 4, 'bl'),
     m(win.locator('[data-record-sound]'), 5, 'br'),
   ]);
-  await win.locator(`[data-podcast-place="${spotify}"]`).scrollIntoViewIfNeeded();
+  await reveal(win, '[data-podcast-place="computer"]', true);
   await win.waitForTimeout(300);
   await shot(win, 'after-8-places', [
     m(win.locator('[data-podcast-place="computer"]'), 1, 'tl'),
     m(win.locator('[data-place-sound="computer-start"]'), 2, 'tr'),
     m(win.locator(`[data-podcast-place="${spotify}"]`), 3, 'tl'),
-    m(win.locator('[data-add-place="spotify"]'), 4, 'bl'),
+    m(win.locator('[data-add-places]'), 4, 'bl'),
   ]);
 
   // After the service → Send the episode

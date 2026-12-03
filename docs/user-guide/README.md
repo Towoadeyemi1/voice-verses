@@ -719,7 +719,7 @@ While Voice Verses listens, it keeps the sermon on this computer: the sound, eve
 1. **This computer**: the folder the episode is saved in (Music › Sermons first; **Change folder**).
 2. **At the start** and **At the end**: the welcome and closing this place puts around the sermon, or Nothing.
 3. A host made ready, with its own welcome and closing. **Ticked each time** decides whether it is ticked when you send.
-4. **Add Spotify for Creators**, **Add another host** or **Add another folder**.
+4. **Add where your podcast is**: Buzzsprout, Transistor, Podbean, Captivate, Spreaker, Podigee, Spotify for Creators, another host, or another folder. Apple Podcasts, Spotify and YouTube Music list your podcast from your host’s feed, so your host is enough.
 
 **Good to know**
 
