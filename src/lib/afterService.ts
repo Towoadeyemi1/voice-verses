@@ -20,6 +20,10 @@ export interface Review {
   moved?: boolean;
   /** Drafts written with AI from this sermon (1.19.36), each checked by a person before use */
   writing?: Writing;
+  /** Where sermons go (1.19.37): the welcome and closing left off this one */
+  plain?: boolean;
+  /** Places this sermon was sent or made ready for, by place id */
+  sent?: Record<string, { at: string; path?: string }>;
 }
 
 export interface StoredSession extends RecordingSession {

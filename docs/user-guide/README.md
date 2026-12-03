@@ -661,8 +661,29 @@ While Voice Verses listens, it keeps the sermon on this computer: the sound, eve
 
 1. The episode’s **title** and **description**, written from what went on the screens. Change them as you like; they are kept with the recording.
 2. **Chapters** by the sermon’s points (or its scriptures), for podcast apps. Click one to hear it.
-3. **Save the sound** saves the sermon between the handles as a WAV file, which podcast hosts take as it is.
+3. **Save the sound as WAV** saves the sermon between the handles as it was recorded. For the podcast, use **Send the episode** below.
 4. **Save the notes** saves the points and every scripture with its words, for the bulletin, the church app or small groups.
+
+### Send the episode
+
+![Send the episode](img/after-5-send.jpg)
+
+1. **Change where sermons go** opens Settings → Podcast.
+2. What the episode is made of: the church’s **welcome**, **the sermon** between the handles, and the **closing**.
+3. Switch off **Add the church’s welcome and closing to this one** to send this sermon alone.
+4. The places it goes, ticked as this computer usually does. Untick one to leave it out this time.
+5. **Send to … places** makes the episode (an MP3 with its title, the church’s name and its chapters inside) and sends it. **✓ Saved** shows where it went; the folder button shows the file.
+6. A host that takes no episodes from other apps, like Spotify for Creators, shows **Get it ready**. **Save it somewhere else…** saves one more copy where you choose.
+
+### Get it ready for Spotify for Creators, or any other host
+
+![Get it ready for Spotify for Creators, or any other host](img/after-6-ready.jpg)
+
+1. The episode is already saved, ready to upload. **Show the file** finds it.
+2. **Copy** the title, then paste it into the host’s title box.
+3. **Copy** the description, with the chapters as the episode has them.
+4. **Open** goes to the host’s upload page in your browser.
+5. When it’s up, **I’ve put it up**. The page then says **✓ Put up**, kept with the sermon.
 
 ### Written with AI from this sermon
 
@@ -681,9 +702,29 @@ While Voice Verses listens, it keeps the sermon on this computer: the sound, eve
 1. Every sentence heard in the sermon, with its time from the start of the sermon. Click one to hear it.
 2. **Save as text**, or **Save as subtitles** (an SRT file) for a video of the sermon.
 
+### Settings → Podcast: the welcome and closing
+
+![Settings → Podcast: the welcome and closing](img/after-7-podcast.jpg)
+
+1. **Podcast**, under After the service in Settings.
+2. **Your church’s name**, written inside every episode so podcast apps show who it is from.
+3. The welcome and closing recordings. Play one, rename it, or **Take it off**.
+4. **Choose a file**: an MP3, M4A or WAV. Silence at either end is trimmed.
+5. **Record one here** records it with this computer’s microphone. **Stop and keep it** when you’re done.
+
+### Settings → Podcast: where sermons go
+
+![Settings → Podcast: where sermons go](img/after-8-places.jpg)
+
+1. **This computer**: the folder the episode is saved in (Music › Sermons first; **Change folder**).
+2. **At the start** and **At the end**: the welcome and closing this place puts around the sermon, or Nothing.
+3. A host made ready, with its own welcome and closing. **Ticked each time** decides whether it is ticked when you send.
+4. **Add where your podcast is**: Buzzsprout, Transistor, Podbean, Captivate, Spreaker, Podigee, Spotify for Creators, another host, or another folder. Apple Podcasts, Spotify and YouTube Music list your podcast from your host’s feed, so your host is enough.
+
 **Good to know**
 
 - **Settings → Listening → AI** is where you choose the AI. Voice Verses uses it only for what you ask; recognising described verses during the service is a separate switch there.
+- Sending straight to Buzzsprout, Transistor, Podbean and Podigee is coming next; until then, use **Get it ready** for any host.
 - Voice Verses keeps what it listens to: the desk, or the preacher’s laptop when the booth listens to it. With listening in the cloud, nothing is kept.
 - A recording shorter than 20 seconds isn’t kept. If the computer stops in the middle, the recording is mended the next time you open this page.
 

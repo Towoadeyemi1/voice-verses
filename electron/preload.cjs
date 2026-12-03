@@ -104,6 +104,25 @@ contextBridge.exposeInMainWorld('voiceVerses', {
     clip: (id, from, to) => invoke('recordings:clip', id, from, to),
     saveCopy: (request) => invoke('recordings:save-copy', request),
   },
+  // Where sermons go (1.19.37): the finished episode, the welcome and closing, saving it
+  podcast: {
+    sounds: () => invoke('podcast:sounds'),
+    addSound: (sound) => invoke('podcast:add-sound', sound),
+    renameSound: (id, name) => invoke('podcast:rename-sound', id, name),
+    removeSound: (id) => invoke('podcast:remove-sound', id),
+    make: (request) => invoke('podcast:make', request),
+    onProgress: (callback) => {
+      const listener = (_event, progress) => callback(progress);
+      ipcRenderer.on('podcast:progress', listener);
+      return () => ipcRenderer.removeListener('podcast:progress', listener);
+    },
+    defaultFolder: () => invoke('podcast:default-folder'),
+    chooseFolder: () => invoke('podcast:choose-folder'),
+    save: (request) => invoke('podcast:save', request),
+    saveAs: (request) => invoke('podcast:save-as', request),
+    showFile: (path) => invoke('podcast:show-file', path),
+    openPage: (url) => invoke('podcast:open-page', url),
+  },
   proPresenter: {
     status: (connection) => invoke('propresenter:status', connection),
     themes: (connection) => invoke('propresenter:themes', connection),

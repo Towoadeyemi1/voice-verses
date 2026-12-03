@@ -2,7 +2,7 @@
   "name": "voice-verses",
   "productName": "Voice Verses",
   "private": true,
-  "version": "1.19.36",
+  "version": "1.19.37",
   "description": "Voice-activated Bible verse projection system for church services",
   "author": "Voice Verses Team",
   "main": "electron/main.js",
@@ -27,7 +27,8 @@
     "jsqr": "^1.4.0",
     "koffi": "2.9.1",
     "qrcode": "^1.5.4",
-    "sherpa-onnx-node": "^2.0.0"
+    "sherpa-onnx-node": "^2.0.0",
+    "wasm-media-encoders": "0.7.0"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.3.0",
@@ -145,6 +146,7 @@
     ],
     "asarUnpack": [
       "node_modules/sherpa-onnx-*/**",
+      "node_modules/wasm-media-encoders/wasm/**",
       "native/decklink/prebuilt/**",
       "node_modules/koffi/build/**"
     ],

@@ -1,0 +1,333 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { ArrowRight, Check, Copy, ExternalLink, FolderOpen, Loader2, Send } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Section } from '@/components/shell/AppShell';
+import { desktop, type MadeEpisode, type PodcastSound } from '@/lib/desktop';
+import { clock, howLong, type Review } from '@/lib/afterService';
+import { aroundIt, bumpersFor, episodesNeeded, loadPodcast, PODCAST_CHANGED_EVENT, placeName, READY_HOSTS, withChapters, type PodcastPlace } from '@/lib/podcastPlaces';
+
+type Status = { state: 'waiting' | 'saved' | 'ready' | 'done' | 'problem'; path?: string; message?: string; made?: MadeEpisode };
+
+/**
+ * Send the episode (After the service, 1.19.37; approved mock-up docs/design/where-sermons-go.html,
+ * screen 1): the sermon between the handles, with each place's welcome and closing, made into an MP3
+ * and sent to the places this computer sends sermons: saved in the church's folder, or made ready for
+ * a host that takes no episodes from other apps (screen 5). Nothing goes anywhere until Send.
+ */
+export function SendEpisode({
+  recordingId,
+  trim,
+  review,
+  chapters,
+  baseName,
+  date,
+  onReview,
+}: {
+  recordingId: string;
+  trim: { from: number; to: number };
+  review: Review;
+  chapters: { at: number; title: string }[];
+  /** "2026-12-06 Sunday Celebration - Hope that holds" */
+  baseName: string;
+  date: string;
+  onReview: (change: Partial<Review>) => void;
+}) {
+  const navigate = useNavigate();
+  const podcast = desktop?.podcast;
+  const [settings, setSettings] = useState(loadPodcast);
+  const [sounds, setSounds] = useState<PodcastSound[]>([]);
+  const [ticked, setTicked] = useState<Record<string, boolean>>({});
+  const [busy, setBusy] = useState<number | null>(null);
+  const [status, setStatus] = useState<Record<string, Status>>({});
+  const [readyFor, setReadyFor] = useState<PodcastPlace | null>(null);
+
+  useEffect(() => {
+    const reload = () => setSettings(loadPodcast());
+    window.addEventListener(PODCAST_CHANGED_EVENT, reload);
+    window.addEventListener('storage', reload);
+    return () => {
+      window.removeEventListener(PODCAST_CHANGED_EVENT, reload);
+      window.removeEventListener('storage', reload);
+    };
+  }, []);
+  useEffect(() => {
+    void podcast?.sounds().then(setSounds).catch(() => setSounds([]));
+  }, [podcast, settings]);
+  useEffect(() => podcast?.onProgress((p) => p.id === recordingId && setBusy(p.fraction)), [podcast, recordingId]);
+
+  const known = (id: string) => (id && sounds.some((s) => s.id === id) ? id : '');
+  const places = settings.places.map((p) => ({ ...p, start: known(p.start), end: known(p.end) }));
+  const isTicked = (p: PodcastPlace) => ticked[p.id] ?? p.on;
+  const chosen = places.filter(isTicked);
+  const plain = !!review.plain;
+  const anyAround = places.some((p) => p.start || p.end);
+  const first = chosen.find((p) => p.start || p.end) ?? chosen[0];
+  const firstAround = first ? bumpersFor(first, plain) : { start: '', end: '' };
+  const length = (id: string) => sounds.find((s) => s.id === id)?.seconds ?? 0;
+  const total = useMemo(() => {
+    const a = length(firstAround.start);
+    const b = length(firstAround.end);
+    return (a ? a + 0.5 : 0) + (trim.to - trim.from) + (b ? b + 1 : 0);
+  }, [firstAround.start, firstAround.end, trim.from, trim.to, sounds]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!podcast) return null;
+
+  /** Where the church keeps its sermons: the first folder on this computer it sends to */
+  const churchFolder = places.find((p) => p.kind === 'computer')?.folder ?? '';
+
+  const send = async () => {
+    setBusy(0);
+    setStatus({});
+    const sent = { ...(review.sent ?? {}) };
+    let problems = 0;
+    for (const group of episodesNeeded(chosen, plain)) {
+      let made: MadeEpisode;
+      try {
+        made = await podcast.make({ id: recordingId, from: trim.from, to: trim.to, start: group.start, end: group.end, title: review.title, artist: settings.author, date, chapters });
+      } catch (e) {
+        const message = e instanceof Error ? e.message : String(e);
+        problems += group.places.length;
+        for (const p of group.places) setStatus((s) => ({ ...s, [p.id]: { state: 'problem', message } }));
+        continue;
+      }
+      for (const p of group.places) {
+        try {
+          // A host made ready still gets the file saved in the church's folder, to upload from, named for it
+          // (its welcome and closing may differ from the church's own copy)
+          const path = await podcast.save({ file: made.file, folder: p.kind === 'computer' ? p.folder : churchFolder, name: p.kind === 'computer' ? baseName : `${baseName} (for ${placeName(p)})` });
+          if (p.kind === 'computer') {
+            sent[p.id] = { at: new Date().toISOString(), path };
+            setStatus((s) => ({ ...s, [p.id]: { state: 'saved', path, made } }));
+          } else setStatus((s) => ({ ...s, [p.id]: { state: 'ready', path, made } }));
+        } catch (e) {
+          problems++;
+          setStatus((s) => ({ ...s, [p.id]: { state: 'problem', message: e instanceof Error ? e.message : String(e) } }));
+        }
+      }
+    }
+    onReview({ sent });
+    setBusy(null);
+    if (problems) toast.error(`${problems} place${problems === 1 ? '' : 's'} couldn’t be done`, { description: 'Each says why. The rest are done.' });
+    else toast.success('The episode is made', { description: chosen.some((p) => p.kind !== 'computer') ? 'Saved. Get it ready for each host below.' : 'Saved where your church keeps its sermons.' });
+  };
+
+  const saveAs = async () => {
+    try {
+      setBusy(0);
+      const around = first ? bumpersFor(first, plain) : { start: '', end: '' };
+      const made = await podcast.make({ id: recordingId, from: trim.from, to: trim.to, ...around, title: review.title, artist: settings.author, date, chapters });
+      setBusy(null);
+      const path = await podcast.saveAs({ file: made.file, name: baseName });
+      if (path) toast.success('The episode is saved', { description: path });
+    } catch (e) {
+      setBusy(null);
+      toast.error('The episode couldn’t be saved', { description: e instanceof Error ? e.message : String(e) });
+    }
+  };
+
+  const done = (p: PodcastPlace) => {
+    const st = status[p.id];
+    onReview({ sent: { ...(review.sent ?? {}), [p.id]: { at: new Date().toISOString(), path: st?.path } } });
+    setStatus((s) => ({ ...s, [p.id]: { ...st, state: 'done' } }));
+    setReadyFor(null);
+  };
+
+  const describe = (p: PodcastPlace) => {
+    const st = status[p.id];
+    if (st?.state === 'problem') return st.message;
+    if (st?.path) return st.path;
+    const around = bumpersFor(p, plain);
+    const was = review.sent?.[p.id];
+    const what = p.kind === 'computer' ? aroundIt(around.start, around.end, sounds) : `${aroundIt(around.start, around.end, sounds)} · you put it up there in 3 steps`;
+    return was ? `${what} · done ${new Date(was.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : what;
+  };
+
+  return (
+    <Section
+      title={
+        <span className="flex items-center gap-2">
+          <Send className="w-[18px] h-[18px] text-primary" aria-hidden="true" />
+          Send the episode
+        </span>
+      }
+      description="The sermon as you trimmed it, with its title, description and chapters. Nothing goes anywhere until you press Send."
+      actions={
+        <Button variant="secondary" onClick={() => navigate('/settings?pane=podcast')} data-podcast-settings>
+          Change where sermons go
+        </Button>
+      }
+    >
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] items-start" data-send-episode>
+        <div className="grid gap-3">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,3fr)_minmax(0,1fr)] gap-1" aria-label="What the episode is made of" data-episode-parts>
+            <Part title="Welcome" detail={firstAround.start ? clock(length(firstAround.start)) : 'None'} off={!firstAround.start} />
+            <Part title="The sermon" detail={`Trimmed to the preaching · ${clock(trim.to - trim.from)}`} main />
+            <Part title="Closing" detail={firstAround.end ? clock(length(firstAround.end)) : 'None'} off={!firstAround.end} />
+          </div>
+          {anyAround && (
+            <label className="flex items-center gap-3 min-h-[36px] text-sm">
+              <Switch checked={!plain} onCheckedChange={(on) => onReview({ plain: !on })} data-with-around />
+              Add the church’s welcome and closing to this one
+            </label>
+          )}
+          {!anyAround && (
+            <p className="m-0 text-[13px] text-muted-foreground">
+              A short welcome before every sermon and a closing after it can be added in{' '}
+              <button type="button" className="underline underline-offset-2 font-semibold text-foreground min-h-[36px]" onClick={() => navigate('/settings?pane=podcast')}>
+                Settings → Podcast
+              </button>
+              .
+            </p>
+          )}
+          <p className="m-0 text-sm text-muted-foreground" data-episode-length>
+            An MP3 of {howLong(total)}, as every podcast app plays it{chapters.length > 1 ? `, with ${chapters.length + (firstAround.start ? 1 : 0) + (firstAround.end ? 1 : 0)} chapters inside it` : ''}.
+          </p>
+        </div>
+
+        <div className="grid gap-3">
+          <div className="rounded-xl bg-muted/40 overflow-hidden" role="group" aria-label="Where it goes" data-places>
+            {places.map((p, i) => {
+              const st = status[p.id];
+              return (
+                <div key={p.id} className={`grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3 items-center px-4 py-3 min-h-[64px] ${i ? 'border-t border-border' : ''}`} data-place={p.id}>
+                  <Checkbox checked={isTicked(p)} onCheckedChange={(on) => setTicked((t) => ({ ...t, [p.id]: on === true }))} aria-label={`Send to ${placeName(p)}`} disabled={busy !== null} />
+                  <span className="min-w-0">
+                    <b className="block text-[15px] leading-snug">{placeName(p)}</b>
+                    <span className={`block text-[13px] break-words ${st?.state === 'problem' ? 'text-foreground' : 'text-muted-foreground'}`}>{describe(p)}</span>
+                  </span>
+                  <span className="flex items-center gap-2">
+                    {st?.state === 'saved' && <Pill>✓ Saved</Pill>}
+                    {st?.state === 'done' && <Pill>✓ Put up</Pill>}
+                    {st?.state === 'problem' && <span className="text-[13px] font-bold rounded-full px-2 py-0.5 bg-[hsl(var(--warning)/0.16)]">Not done</span>}
+                    {st?.state === 'ready' && (
+                      <Button variant="secondary" onClick={() => setReadyFor(p)} data-get-ready={p.id}>
+                        Get it ready
+                      </Button>
+                    )}
+                    {(st?.state === 'saved' || st?.state === 'done') && st.path && (
+                      <Button variant="ghost" size="icon" onClick={() => void podcast.showFile(st.path!)} aria-label="Show the file" title="Show the file">
+                        <FolderOpen className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <Button className="h-12 text-[15px]" onClick={() => void send()} disabled={busy !== null || !chosen.length || trim.to - trim.from < 1} data-send>
+            {busy !== null ? (
+              <>
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" /> Making the episode… {Math.round(busy * 100)}%
+              </>
+            ) : (
+              <>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" /> {chosen.length ? `Send to ${chosen.length} place${chosen.length === 1 ? '' : 's'}` : 'Tick a place to send it'}
+              </>
+            )}
+          </Button>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="m-0 text-[13px] text-muted-foreground max-w-[52ch]">Ticked by what this computer usually does. If one place can’t be done, the rest still are.</p>
+            <Button variant="ghost" onClick={() => void saveAs()} disabled={busy !== null} data-save-episode-as>
+              Save it somewhere else…
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <GetItReady place={readyFor} status={readyFor ? status[readyFor.id] : undefined} title={review.title} description={review.description} onClose={() => setReadyFor(null)} onDone={done} />
+    </Section>
+  );
+}
+
+const Pill = ({ children }: { children: string }) => <span className="text-[13px] font-bold rounded-full px-2 py-0.5 bg-[hsl(var(--success)/0.2)] text-foreground whitespace-nowrap">{children}</span>;
+
+function Part({ title, detail, main, off }: { title: string; detail: string; main?: boolean; off?: boolean }) {
+  return (
+    <div className={`rounded-[10px] px-3 py-2 min-h-[56px] grid content-center gap-0.5 ${main ? 'bg-primary/15' : 'bg-muted'}`} data-part={title} data-off={off ? 'yes' : 'no'}>
+      <b className="text-sm leading-tight">{title}</b>
+      <span className="text-[13px] text-muted-foreground leading-tight">{detail}</span>
+    </div>
+  );
+}
+
+/** Screen 5: a host that takes no episodes from other apps, made ready in copy-and-paste steps */
+function GetItReady({ place, status, title, description, onClose, onDone }: { place: PodcastPlace | null; status?: Status; title: string; description: string; onClose: () => void; onDone: (p: PodcastPlace) => void }) {
+  const [copied, setCopied] = useState<string | null>(null);
+  useEffect(() => setCopied(null), [place]);
+  if (!place) return null;
+  const host = place.kind === 'computer' ? null : READY_HOSTS[place.kind];
+  const url = place.url || host?.url || '';
+  const text = withChapters(description, status?.made?.chapters ?? []);
+  const copy = async (what: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(what);
+    } catch {
+      toast.error('That couldn’t be copied. Select it and copy it yourself.');
+    }
+  };
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-[640px]" data-get-ready-dialog>
+        <DialogHeader>
+          <DialogTitle>Get it ready for {placeName(place)}</DialogTitle>
+          <DialogDescription>{host?.why} Each step copies one thing; paste it into the same box there.</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-2">
+          <Step n={1} done title="The sound is saved" detail={status?.path ?? ''}>
+            {status?.path && (
+              <Button variant="secondary" onClick={() => void desktop?.podcast?.showFile(status.path!)}>
+                <FolderOpen className="w-4 h-4" /> Show the file
+              </Button>
+            )}
+          </Step>
+          <Step n={2} done={copied === 'title'} title="The title" detail={title}>
+            <Button variant="secondary" onClick={() => void copy('title', title)} data-copy-title>
+              <Copy className="w-4 h-4" /> {copied === 'title' ? 'Copied' : 'Copy'}
+            </Button>
+          </Step>
+          <Step n={3} done={copied === 'description'} title="The description, with chapters" detail={text.split('\n')[0] ?? ''}>
+            <Button variant="secondary" onClick={() => void copy('description', text)} data-copy-description>
+              <Copy className="w-4 h-4" /> {copied === 'description' ? 'Copied' : 'Copy'}
+            </Button>
+          </Step>
+          {url && (
+            <Step n={4} title={`Open ${placeName(place)}`} detail="Its upload page, in your browser">
+              <Button variant="secondary" onClick={() => void desktop?.podcast?.openPage(url)} data-open-host>
+                <ExternalLink className="w-4 h-4" /> Open
+              </Button>
+            </Step>
+          )}
+        </div>
+        <div className="flex flex-wrap justify-end gap-2 pt-2">
+          <Button variant="secondary" onClick={onClose}>
+            Later
+          </Button>
+          <Button onClick={() => onDone(place)} data-put-up>
+            <Check className="w-4 h-4" /> I’ve put it up
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function Step({ n, done, title, detail, children }: { n: number; done?: boolean; title: string; detail: string; children?: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3 items-center rounded-xl bg-muted/50 px-3 py-2.5 min-h-[56px]" data-step={n}>
+      <span className={`w-7 h-7 rounded-full grid place-items-center text-sm font-extrabold ${done ? 'bg-[hsl(var(--success)/0.2)]' : 'bg-primary/15'}`} aria-hidden="true">
+        {done ? '✓' : n}
+      </span>
+      <span className="min-w-0">
+        <b className="block text-[15px]">{title}</b>
+        <span className="block text-[13px] text-muted-foreground truncate">{detail}</span>
+      </span>
+      {children}
+    </div>
+  );
+}

@@ -303,6 +303,28 @@ export interface DesktopBridge {
     /** Asks where, then saves: the sound between two times, or the bytes given. The path, or null if cancelled */
     saveCopy(request: { name: string; id?: string; from?: number; to?: number; bytes?: Uint8Array }): Promise<string | null>;
   };
+  /** Where sermons go (1.19.37): the finished episode made on this computer (older desktop versions don't have it) */
+  podcast?: {
+    /** The church's welcome and closing recordings */
+    sounds(): Promise<PodcastSound[]>;
+    /** Keeps a recording given as a mono 16-bit WAV */
+    addSound(sound: { name: string; wav: Uint8Array }): Promise<PodcastSound>;
+    renameSound(id: string, name: string): Promise<void>;
+    removeSound(id: string): Promise<void>;
+    /** Makes the MP3: the sermon between `from` and `to`, with the welcome (`start`) and closing (`end`) recordings */
+    make(request: { id: string; from: number; to: number; start?: string; end?: string; title: string; artist?: string; date?: string; chapters: { at: number; title: string }[] }): Promise<MadeEpisode>;
+    onProgress(callback: (progress: { id: string; fraction: number }) => void): () => void;
+    /** Music › Sermons */
+    defaultFolder(): Promise<string>;
+    chooseFolder(): Promise<string | null>;
+    /** Copies the made episode into the folder (default: Music › Sermons) as `name`.mp3; the path */
+    save(request: { file: string; folder?: string; name: string }): Promise<string>;
+    /** Asks where; the path, or null if cancelled */
+    saveAs(request: { file: string; name: string }): Promise<string | null>;
+    showFile(path: string): Promise<void>;
+    /** Opens an https page in the browser */
+    openPage(url: string): Promise<void>;
+  };
   proPresenter: {
     status(connection: ProPresenterConnection): Promise<ProPresenterStatus>;
     themes(connection: ProPresenterConnection): Promise<ProPresenterThemeSlide[]>;
@@ -395,6 +417,20 @@ declare global {
   interface Window {
     voiceVerses?: DesktopBridge;
   }
+}
+
+export interface PodcastSound {
+  id: string;
+  name: string;
+  seconds: number;
+}
+
+export interface MadeEpisode {
+  file: string;
+  seconds: number;
+  /** Where the sermon starts in the episode (after the welcome) */
+  offset: number;
+  chapters: { at: number; end: number; title: string }[];
 }
 
 export interface RecordingMeta {

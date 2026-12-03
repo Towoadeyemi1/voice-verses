@@ -229,6 +229,14 @@ export function clip(id, from = 0, to = Infinity) {
   return out;
 }
 
+/** Where a recording's sound is, and its rate (for making the podcast episode) */
+export function audioOf(id) {
+  const meta = readJson(join(dirOf(id), 'meta.json'), null);
+  const file = join(dirOf(id), 'audio.wav');
+  if (!meta || !existsSync(file)) throw new Error('That recording is not on this computer');
+  return { file, rate: meta.sampleRate };
+}
+
 /** Writes the sound between two times to a WAV file, a piece at a time (a whole sermon is ~150 MB) */
 export function saveClip(id, from, to, filePath) {
   const file = join(dirOf(id), 'audio.wav');

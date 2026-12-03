@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AudioLines, BookOpen, CalendarDays, Download, FolderSync, Image as ImageIcon, Laptop, Mic, MonitorUp, Music2, Network, Radio, SlidersHorizontal, Sparkles, Workflow, X, type LucideIcon } from 'lucide-react';
+import { AudioLines, BookOpen, Podcast, CalendarDays, Download, FolderSync, Image as ImageIcon, Laptop, Mic, MonitorUp, Music2, Network, Radio, SlidersHorizontal, Sparkles, Workflow, X, type LucideIcon } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { BibleVersionSettings } from './BibleVersionSettings';
 import { StorageSettings } from './StorageSettings';
@@ -20,6 +20,7 @@ import { CuesPage } from './settings/CuesPage';
 import { MovesPage } from './settings/MovesPage';
 import { DevicesPage } from './settings/DevicesPage';
 import { PlanningCenterPage } from './settings/PlanningCenterPage';
+import { PodcastPage } from './settings/PodcastPage';
 import { RolePage } from './settings/RolePage';
 import { ListenFromSection } from './settings/ListenFromSection';
 import { loadRole } from '@/lib/role';
@@ -33,7 +34,7 @@ import { desktop } from '@/lib/desktop';
 import type { BoothFix } from './live/BoothCheck';
 import type { Service } from '@/types/service';
 
-export type Pane = 'booth' | 'spirit' | 'moves' | 'cues' | 'features' | 'bible' | 'listening' | 'screens' | 'network' | 'songs' | 'logo' | 'library' | 'propresenter' | 'devices' | 'planningcenter' | 'role' | 'app';
+export type Pane = 'booth' | 'spirit' | 'moves' | 'cues' | 'features' | 'bible' | 'listening' | 'screens' | 'network' | 'songs' | 'logo' | 'library' | 'propresenter' | 'devices' | 'planningcenter' | 'podcast' | 'role' | 'app';
 
 const GROUPS: { label: string; panes: { id: Pane; label: string; hint: string; icon: LucideIcon; tint: Tint }[] }[] = [
   {
@@ -60,6 +61,10 @@ const GROUPS: { label: string; panes: { id: Pane; label: string; hint: string; i
       { id: 'screens', label: 'Screens and outputs', hint: 'What each screen in the room shows, and how it gets there.', icon: MonitorUp, tint: 'indigo' },
       { id: 'propresenter', label: 'ProPresenter', hint: 'Optional. Also send the verses into ProPresenter, on this computer or another.', icon: Radio, tint: 'orange' },
     ],
+  },
+  {
+    label: 'After the service',
+    panes: [{ id: 'podcast', label: 'Podcast', hint: 'Where each sermon goes, and the welcome and closing around it.', icon: Podcast, tint: 'violet' }],
   },
   {
     label: 'Other apps',
@@ -247,6 +252,7 @@ export const SettingsPanel = ({
         {pane === 'propresenter' && <ProPresenterSettings />}
         {pane === 'devices' && <DevicesPage />}
         {pane === 'planningcenter' && <PlanningCenterPage />}
+        {pane === 'podcast' && <PodcastPage />}
         {pane === 'role' && <RolePage />}
 
         {pane === 'bible' && (
