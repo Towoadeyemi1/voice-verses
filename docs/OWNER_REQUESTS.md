@@ -679,7 +679,7 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 
 (3 Dec 2026.)
 - ⚠ **Lost request, recorded now:** break each Sunday service's teaching into a **weekly devotional for members** (a reading for each day of the week, from that Sunday's sermon), on their phones. Made in an earlier part of this conversation and never written here.
-- ⏳ Recovering every message the owner typed since 25 Oct 2026 from the session's history, to find any other request that was never written down; each will be added here with its date.
+- ✅ Checked (3 Dec 2026): all 257 messages the owner typed in this conversation since 25 Oct 2026, from its full history, against this file. Every request typed here is recorded. The podcast, the weekly devotional and members' phones were never typed in this conversation (perhaps said in another chat, or by voice); they are recorded now. One gap found and added to the plan: the preacher's sermons should also take presentations (PowerPoint, PDF, Word) made outside the app (11-17: "it should also be flexible to accept that in many formats"); services already take them (1.19.7). The church's podcast is on Buzzsprout (cccghq.buzzsprout.com, shared 25 Oct).
 - ⏳ "We have to move fast": the mock-up of **After the service** (podcast, devotional, notes, clips) and **every member's phone** is being made now.
 
 ## "I want a full list of features in a way we will implement them. What do I do to start preparing for placing it for sales on a page?"
