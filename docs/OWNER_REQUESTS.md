@@ -735,3 +735,8 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 ## "I told you the Gospel is at the top of the slash, while the Verses is at the bottom of the slash, the logo does not depict that."
 
 (3 Dec 2026.) ✅ Redrawn: with the forward slash, the line's top end now starts right after Gospel and its bottom end lands at the V of Verses, so Gospel sits at the top of the slash and Verses at its bottom (the earlier version only moved the words up and down, with the slash's top beside Verses). ⏳ Waiting for the owner's choice of style.
+
+## "The logos look awful! Especially the forward slash ones!!! Gospel not at the utmost top nor verses at the low bottom, the G should be gold so it looks very bad"
+
+(3 Dec 2026.) ✅ Redrawn (`docs/design/gospel-verses-logo.html`): every G is gold (the line gold too; in the app icons the G is gold and the line light); the gold line is long, its top end level with the very top of Gospel (the top of the G) and its bottom end level with the foot of Verses, which sits wholly below Gospel. Laid out from each font's real letter shapes so the line never touches a letter. Both slashes in every style, on dark and light. ⏳ Waiting for the owner's choice.
+
