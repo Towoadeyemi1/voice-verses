@@ -16,11 +16,16 @@ header { display: grid; gap: 10px; }
 h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; }
 header p { margin: 0; color: var(--ink-2); max-width: 64ch; font-size: 17px; }
 .approved { display: inline-flex; gap: 8px; align-items: center; justify-self: start; padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--ok) 16%, transparent); font-size: 14px; font-weight: 650; }
-section { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: center; padding-top: 32px; border-top: 1px solid var(--line); }
+section { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 32px; align-items: start; padding-top: 32px; border-top: 1px solid var(--line); }
 .eyebrow { font-size: 12.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); }
 h2 { margin: 6px 0 10px; font-size: 26px; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
 .idea { font-family: var(--read); font-size: 21px; line-height: 1.4; margin: 0 0 12px; }
-section ul { margin: 0 0 16px; padding-left: 18px; color: var(--ink-2); display: grid; gap: 6px; font-size: 15px; }
+section p { margin: 0 0 12px; color: var(--ink-2); font-size: 16px; }
+dl { margin: 0 0 18px; display: grid; gap: 10px; }
+dt { font-weight: 750; font-size: 15px; }
+dd { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.55; }
+dd b { color: var(--ink); }
+section p.idea { color: var(--ink); }
 .open { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; background: var(--ink); color: var(--bg); font-weight: 700; text-decoration: none; }
 .open:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 figure { margin: 0; }
@@ -33,21 +38,21 @@ footer { color: var(--ink-2); font-size: 14.5px; border-top: 1px solid var(--lin
 <div class="wrap">
   <header>
     <span class="approved">✓ The run sheet: approved</span>
-    <h1>Four redesigns, each built around one idea</h1>
-    <p>The first drafts listed features. These are built around the moment that makes a church choose Voice Verses. Open any of them to tap through, in light or dark.</p>
+    <h1>Four designs, each built around one idea</h1>
+    <p>Each design below is explained in full: what it is, what happens, and why a church will choose it. Open any of them to tap through, in light or dark.</p>
   </header>
 
   <section>
     <div>
-      <span class="eyebrow">For the preacher, after the service</span>
+      <span class="eyebrow">For the preacher, after the service · coming soon</span>
       <h2>The Sunday week</h2>
-      <p class="idea">The sermon’s own timeline turns into the members’ week.</p>
-      <ul>
-        <li>The sermon laid out by its points, with every verse pinned where it was read</li>
-        <li>Seven days beneath it: the podcast on Sunday, a devotional each morning</li>
-        <li>Every sentence plays the moment it came from; every verse checked against the Bible</li>
-        <li>One button: Publish the week</li>
-      </ul>
+      <p class="idea">The sermon is preached once, but members live with it all week.</p>
+      <p>On Sunday afternoon the preacher opens one page. Voice Verses has already laid the sermon out as it was preached: each point in order, and every verse pinned to the minute it was read. Under it are seven days, the members’ week, ready to approve.</p>
+      <dl>
+        <dt>What happens</dt><dd>The sermon is recorded from the booth’s own sound and trimmed to the preaching. Sunday becomes the podcast episode, and Monday to Saturday each get a short devotional: a verse, a thought and a question, with a clip of the preacher saying that moment.</dd>
+        <dt>Why it can be trusted</dt><dd>Tap any sentence and you hear the moment it came from. Every verse is checked against the Bible itself, so nothing is misquoted. Nothing goes out until the pastor presses Publish the week.</dd>
+        <dt>Why a church chooses it</dt><dd>Hours of editing audio and writing devotionals become ten minutes of reading and approving.</dd>
+      </dl>
       <a class="open" href="sunday-week.html">Open the Sunday week</a>
     </div>
     <figure><img src="sunday-week/a.jpg" alt="The Sunday week: the sermon timeline, the seven days, and Tuesday's devotional being checked"></figure>
@@ -55,15 +60,15 @@ footer { color: var(--ink-2); font-size: 14.5px; border-top: 1px solid var(--lin
 
   <section>
     <div>
-      <span class="eyebrow">For every member</span>
+      <span class="eyebrow">For every member · coming soon</span>
       <h2>Members’ phones</h2>
-      <p class="idea">Notes that write themselves during the service, and Sunday becomes seven mornings.</p>
-      <ul>
-        <li>In the service: each point and verse appears as it is preached; members add their own thoughts</li>
-        <li>All week: the devotional each morning, with Pastor’s own voice for that moment</li>
-        <li>No church app? The church gets its own page that installs like one, or WhatsApp every morning</li>
-        <li>In each member’s own language and Bible, with live captions</li>
-      </ul>
+      <p class="idea">Members never miss a point on Sunday, and Sunday follows them into the week.</p>
+      <p>Each member has the church on their phone: in the church’s own app if it has one, or on a page Voice Verses makes for the church that installs like an app.</p>
+      <dl>
+        <dt>In the service</dt><dd>As the preacher speaks, each point and verse appears on the member’s phone by itself, in their own Bible and language, with live captions. They can type their own thoughts under any point; the notes write themselves.</dd>
+        <dt>All week</dt><dd>Each morning a short devotional from Sunday’s sermon arrives, with a minute of the preacher’s own voice. Members who don’t install anything can get it by WhatsApp or email instead.</dd>
+        <dt>Why a church chooses it</dt><dd>The sermon reaches members six more times each week, and churches without an app get one without building it.</dd>
+      </dl>
       <a class="open" href="members.html">Open members’ phones</a>
     </div>
     <figure><img src="members/a.jpg" alt="Three phones: live notes in the service, Tuesday's devotional, and the sermon by its points"></figure>
@@ -71,15 +76,15 @@ footer { color: var(--ink-2); font-size: 14.5px; border-top: 1px solid var(--lin
 
   <section>
     <div>
-      <span class="eyebrow">For every team</span>
+      <span class="eyebrow">For every team · coming soon</span>
       <h2>The Sunday board</h2>
-      <p class="idea">One board for each service, and every team fills its own part from home.</p>
-      <ul>
-        <li>The service’s parts side by side, each with who’s responsible and whether it’s ready</li>
-        <li>New songs and slides outlined until the booth accepts them</li>
-        <li>Reminders go to the person, by WhatsApp, before the deadline</li>
-        <li>The same parts drive the run sheet on Sunday</li>
-      </ul>
+      <p class="idea">Every team prepares its own part from home, and the booth sees the whole service ready.</p>
+      <p>Each service has one board, with its parts in order: countdown, welcome, worship, announcements, offering, the sermon. Each part shows which team is responsible and whether it’s ready.</p>
+      <dl>
+        <dt>What happens</dt><dd>The admin adds people once, with their role. The choir adds its songs, the announcements team its slides and videos, the media team its pictures, each from their own phone or laptop. New additions are outlined until the booth accepts them, so nothing reaches the screen unchecked.</dd>
+        <dt>Before the deadline</dt><dd>If a part isn’t ready, its team gets a reminder by WhatsApp before the deadline the admin set. Nobody in the booth has to chase anyone.</dd>
+        <dt>Why a church chooses it</dt><dd>No more USB sticks and late-night messages. On Sunday the same parts drive the run sheet on the big screen.</dd>
+      </dl>
       <a class="open" href="sunday-board.html">Open the Sunday board</a>
     </div>
     <figure><img src="sunday-board/a.jpg" alt="The Sunday board: Countdown, Welcome, Worship, Announcements and Offering, each with its team and status"></figure>
@@ -87,18 +92,18 @@ footer { color: var(--ink-2); font-size: 14.5px; border-top: 1px solid var(--lin
 
   <section>
     <div>
-      <span class="eyebrow">For selling it</span>
+      <span class="eyebrow">For selling it · rewritten 3 Dec</span>
       <h2>The download page</h2>
-      <p class="idea">Visitors say a verse and watch it appear, before they download anything.</p>
-      <ul>
-        <li>A live try-it box in the browser: the strongest proof there is</li>
-        <li>Four reasons to choose it: the booth, the pulpit, every member, every team</li>
-        <li>Why churches switch, set against other kinds of app</li>
-        <li>Prices for the visitor’s country, with a free plan and a 30-day trial</li>
-      </ul>
+      <p class="idea">A church that has never heard of Voice Verses understands it in one visit, and sees it work before downloading anything.</p>
+      <p>The page now explains every feature in full: what happens, an example from a real Sunday, and why it matters. Features still to come are marked “Coming soon”.</p>
+      <dl>
+        <dt>A Sunday with Voice Verses</dt><dd>The service told hour by hour, from the sermon arriving in the booth on Saturday to the verse on screen before the sentence ends.</dd>
+        <dt>Everything it does</dt><dd>33 features in seven groups (scripture, songs and slides, screens, spirit, the preacher, volunteers, the whole church), each in two or three plain sentences with an example.</dd>
+        <dt>Prices and questions</dt><dd>Basic free; one Church plan with every feature at <b>$25 a month, month to month, or $300 a year</b>; several campuses by arrangement. Then the five questions churches ask first.</dd>
+      </dl>
       <a class="open" href="download-page.html">Open the download page</a>
     </div>
-    <figure><img src="download-page/a.jpg" alt="The download page: the headline, the try-it box, four reasons, a comparison table and prices"></figure>
+    <figure><img src="download-page/a.jpg" alt="The download page: the headline, the try-it box, and a Sunday with Voice Verses told hour by hour"></figure>
   </section>
 
   <footer>Prices and church names in these designs are examples to decide. Scripture is the KJV (and Louis Segond in French); hymns are in the public domain.</footer>
