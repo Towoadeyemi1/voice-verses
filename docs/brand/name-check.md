@@ -59,3 +59,9 @@ Registry lookups of .com addresses, 3 Dec 2026:
 
 No app, trademark or software called "Glory Verses" was found in a web search (the nearest: "Glory: Devotional & Prayer", an AI devotional app from Glory.ai).
 
+## "Gospel Truth" and more (3 Dec 2026)
+
+- gospeltruth.com (1998), gospeltruths.com (2011), thegospeltruth.com (2002), gospeltruthmedia.com, gospeltruthlive.com: taken. **"Gospel Truth Network" / GospelTruth.TV** is Andrew Wommack Ministries' streaming app, with a US trademark application GOSPEL TRUTH NETWORK (serial 99112438, filed 31 March 2025, pending). Not advised.
+- **gospelverity.com appears free**; a web search found nothing called "Gospel Verity" (the nearest is Verity Records, a gospel music label). Verity means truth, and the name keeps the approved logo (gold G, the long V). Preview: `gospel-verity-preview.png`.
+- Also free: gospelversed.com, gospelvictory.com, gospelvivid.com, gospelvantage.com, gospelvigil.com, gospelvalley.com. Taken: gospelvine, gospelvia, gospelvisions, gospelvoices.
+
