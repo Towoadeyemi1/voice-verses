@@ -674,3 +674,10 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 (2 Dec 2026.)
 - ⚠ **Lost request, recorded now:** turning recorded services into a podcast, and every member able to get it on their phone through their app. It was made in an earlier conversation and never written here (not in this file, the roadmap or this conversation's history). Recorded in the owner's words above; the rule "record every request the moment it is made" was broken.
 - 💬 Answered with the features ranked by what churches need (ROADMAP.md → "What churches need most"). First: **After the service** (the sermon recorded from the booth's own sound, trimmed, as a podcast episode, with its transcript, summary, verses, points, small-group questions and clips) and **every member's phone** (during the service: follow along in their own translation and language, the song words, the points, their own notes, giving and the connect card; afterwards: the sermon, its podcast and their notes, through the church's own app or a page Voice Verses makes). Then captions and translation in many languages (for selling worldwide), CCLI reporting done for the church, never losing a service (autosave, crash recovery, undo), and spirit running the order of service. Mock-up first; waiting for the owner.
+
+## "I even spoke about breaking each Sunday service teachings into a weekly devotional for members. Where did all of these go? We cannot afford these. We have to move fast the landscape is already being crowded!"
+
+(3 Dec 2026.)
+- ⚠ **Lost request, recorded now:** break each Sunday service's teaching into a **weekly devotional for members** (a reading for each day of the week, from that Sunday's sermon), on their phones. Made in an earlier part of this conversation and never written here.
+- ⏳ Recovering every message the owner typed since 25 Oct 2026 from the session's history, to find any other request that was never written down; each will be added here with its date.
+- ⏳ "We have to move fast": the mock-up of **After the service** (podcast, devotional, notes, clips) and **every member's phone** is being made now.
