@@ -744,3 +744,7 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 
 (3 Dec 2026.) ✅ One example (`docs/design/gospel-verses-logo.html`, which now holds only this): Gospel Verses on one line in the Bible-cover italic, no separate line; the V drawn by hand so its first stroke, the one that falls like a backslash, rises long and tapering high above the name; the G and the V gold. App icon: the gold G and the long V. ⏳ Waiting for the owner's yes or changes.
 
+## "This is good"
+
+(3 Dec 2026.) ✅ The logo approved: Gospel Verses on one line, the long V, the G and V gold. ✅ Drawn as finished, outlined artwork in `docs/brand/` (on dark, on light, one colour, the mark alone, the app icon for Mac and Windows, the browser tab), made by `tools/brand/`. ⏳ Putting the new name and icon into the app waits for the owner's trademark search.
+
