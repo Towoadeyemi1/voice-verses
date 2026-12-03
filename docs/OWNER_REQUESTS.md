@@ -701,3 +701,9 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 ## "What do I need to do now to start putting it out for sale?"
 
 (3 Dec 2026.) 💬 Answered with the steps in order (also in `docs/PLAN.md` → "Getting ready to sell on a page"): sell what is built now and add the members' week as updates; this week the owner decides who sells it and from which country, secures the name and web address, and confirms prices; Claude drafts the terms, privacy and refund pages and builds the download page, the plans in the app and the licence service; then the owner opens Paddle (it checks the page and policies), GitHub's public download repository and Cloudflare, and starts the Apple Developer membership (organisation) and a Windows signing certificate; then a launch release. Waiting for: who sells it and where, the web address, prices, yes to the designs.
+
+## "The features listing and explanation do not do any justice to help explain how excellent they are, it must be well described, you can hardly understand. 15 dollars is low for church, what do you think of $25 month to month and $300 annual with all our features?"
+
+(3 Dec 2026.)
+- ⏳ **Describe every feature properly:** the download page and the designs gallery rewritten so a church that has never seen Voice Verses understands each feature: what happens, an example from a real Sunday, and why it matters. Built features and features coming are marked as such.
+- ⏳ **Prices:** one paid plan with every feature, **$25 a month, month to month, or $300 a year**; Basic stays free. Shown in the download page mock-up; the owner to confirm (Claude's suggestion: $30 month to month and $300 a year, so paying yearly saves two months).
