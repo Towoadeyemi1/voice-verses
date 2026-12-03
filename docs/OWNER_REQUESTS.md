@@ -707,3 +707,13 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 (3 Dec 2026.)
 - ⏳ **Describe every feature properly:** the download page and the designs gallery rewritten so a church that has never seen Voice Verses understands each feature: what happens, an example from a real Sunday, and why it matters. Built features and features coming are marked as such.
 - ⏳ **Prices:** one paid plan with every feature, **$25 a month, month to month, or $300 a year**; Basic stays free. Shown in the download page mock-up; the owner to confirm (Claude's suggestion: $30 month to month and $300 a year, so paying yearly saves two months).
+
+## "I think for every feature, it will be great to add the image of it doing it next to the text. What spirit is or what it does is not explained. Nothing about in app training is added!!! Are you sure you know what you are doing? A lot of this coming soon features needs to be added now, it's a great selling point over competition. I want to sell it myself, I think I want to change it to Gospel\Verses. The logo a fancy big G in gospel, a longer backslash like, then Verses with capital V a bit lower at the tail of the slash"
+
+(3 Dec 2026.)
+- ⏳ **A picture beside every feature** on the download page, showing the app doing it (real screenshots from the app; the designs for what is being built).
+- ⏳ **Explain spirit properly:** what it is, what it does, how it learns and how the church stays in control, with pictures.
+- ⏳ **In-app training on the page:** the lessons with the guide's voice, Show me / Let me try, practice mode, Training for preachers, Show me the fix.
+- ⏳ **Build the "coming soon" features now, before selling:** they are the selling point over the competition. Order proposed: the run sheet (approved), After the service (podcast, transcript, notes), the members' week (devotionals), members' phones, teams from home.
+- ⏳ **The owner sells it himself** (as himself, not the church).
+- ⏳ **New name: Gospel\Verses.** Logo: a fancy big G in Gospel, a long backslash, then Verses with a capital V set lower, at the tail of the slash. Mock-up of the logo first. Note: a backslash can't be in a file or app name on Windows or in a web address, so the written name is "Gospel Verses" and the slash lives in the logo.
