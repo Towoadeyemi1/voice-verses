@@ -104,6 +104,8 @@ Check this list before debugging. Add every new mistake that cost time.
 
 ## Design
 
+- **"For the others is that the absolute best and winning design you can come up with?"** (3 Dec 2026, on the after-the-service, plans-and-downloads and church-online mock-ups; the run sheet was approved.) They were lists of cards in the right colours: correct, but showing features, not the moment that makes a church choose Voice Verses. Lesson: before a mock-up, name the one idea that makes the screen win (the sermon's timeline becoming the members' week; notes that write themselves; one board every team fills), design around it, and compare against the best products in that space, not only against our own kit.
+
 - **The owner rejected design 1** ("not like a standard app like ProPresenter, does not fill the screen") **and design 2** ("not like an Apple designed application… the white color looks so bad… why is it just monochrome?").
   - Never ship stark white or monochrome grey.
   - Fill the window.
