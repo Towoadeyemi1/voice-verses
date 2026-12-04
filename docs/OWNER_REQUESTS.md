@@ -672,3 +672,16 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 - ⏳ **Team communication:** messages to a team, a position or the people serving on a date; what was read; rehearsal notes, the set list and the run sheet with it.
 - ⏳ **Every need for service teams:** checking in on the day, who is missing and a stand-in, and the booth knowing who is serving today (Who is at the booth? shows them first).
 - Mock-up made: `docs/design/serving-teams.html`, with the roles mock-up (`docs/design/roles.html`). Needs Voice Verses Online (D46) for phones; the booth keeps a copy for working offline. Waiting for the owner's yes.
+
+## "They should be able to block out days etc... think hard how this should work"
+
+(4 Dec 2026.)
+- ⏳ **Away days, thought through:** added to `docs/design/serving-teams.html` as screens 6 (a volunteer's away days) and 7 (a leader planning a month).
+  - Four kinds: days (a range), part of a day ("not evenings"), repeats (the first Sunday of every month, every other Sunday, every Wednesday evening, until a date), and for a while (exams, a new baby, rest from serving, with a date to check back).
+  - For all of a person's teams, or one. The reason is private unless they share it; leaders see "Away".
+  - Their own limits: the most they'll serve a month; with their household at the same service, or never at the same time (childcare).
+  - Never asked: away, already serving in another team at that time, or resting. Asked only if needed, with the reason shown: over their monthly most, not their usual service, apart from their household.
+  - Away after saying yes is never dropped quietly: the person is asked to find a swap first; if none by a set day, the place opens for the leader.
+  - Each team plans on a set day; a week before, everyone is asked to check the next month, and the leader sees who has; a leader adds away days for someone without a phone.
+  - Their serving days in their own phone's calendar by a link that keeps up with changes.
+  Waiting for the owner's yes.
