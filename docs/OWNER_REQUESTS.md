@@ -685,3 +685,14 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
   - Each team plans on a set day; a week before, everyone is asked to check the next month, and the leader sees who has; a leader adds away days for someone without a phone.
   - Their serving days in their own phone's calendar by a link that keeps up with changes.
   Waiting for the owner's yes.
+
+## "Yes and you chooses what is best to come first. You deceive the best booth codes. Also there should be a general team that admins can create with members of all teams Addable because the church management might want to connect or pass a message to all team members. Something like that, workers can also transfer from one team to another, or be in more than 1 team at once, do you understand? Also there are preparatory checklists that must be completed by volunteers before services start. Admin should be able to add this and assign to a group e.g camera, or sound so that they can mark it completed before services begin. What do you think?"
+
+(5 Dec 2026.)
+- ✅ **Approved:** the roles mock-up (`docs/design/roles.html`), serving teams and away days (`docs/design/serving-teams.html` screens 1 to 7).
+- ✅ **Order, Claude's choice:** roles at the booth first (works offline, protects Sunday now), then the booth's own checklists, then sending straight to podcast hosts (C2), then Voice Verses Online with serving teams, away days, groups and checklists on phones.
+- ✅ **Booth codes, Claude's choice:** 4 digits (quick in a dark booth; the codes stop mistakes, not thieves; 5 wrong tries wait a minute).
+- ⏳ **Groups across teams:** "All workers" made by itself (everyone on any team), and groups the admins make from people of any team or whole teams (heads of department, ministers, new workers), to message and to share checklists; a group has no schedule of its own.
+- ⏳ **More than one team, and moving between teams:** a person can be on several teams at once (a different position in each); moving keeps what they served; their dates already planned in the old team are handed back or kept until done, and both leaders are told.
+- ⏳ **Checklists before the service:** admins and leaders make a checklist for a team, a position (Camera, Sound) or a group, for a type of service, due a set time before it starts; volunteers tick it on their phone or at the booth; a problem is sent to the leader at once; the booth shows who is ready; what the app can check itself (the projector showing, the microphone heard) ticks itself. A checklist never stops the service.
+- Mock-up: `docs/design/serving-teams.html` screens 8 (groups and moving between teams) and 9 (ready before the service).

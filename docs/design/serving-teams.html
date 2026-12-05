@@ -718,6 +718,29 @@ body { background: var(--f-page); }
 .aw-alert .t { display: block; font-size: 14.5px; font-weight: 650; } .aw-alert .d { display: block; font-size: 13.5px; color: var(--f-ink-2); margin-top: 2px; }
 .aw-bar { height: 8px; border-radius: 4px; background: var(--f-fill-2); overflow: hidden; } .aw-bar i { display: block; height: 100%; width: 79%; background: var(--f-accent); }
 
+/* Groups, moving teams, checklists (5 Dec 2026) */
+.ck-item { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; min-height: 52px; }
+.ck-item + .ck-item { border-top: 1px solid var(--f-line); }
+.ck-box { width: 26px; height: 26px; border-radius: 7px; box-shadow: inset 0 0 0 2px var(--f-ink-3); display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+.ck-box.on { background: var(--f-accent); box-shadow: none; color: var(--f-accent-ink); }
+.ck-box.bad { background: var(--f-warn-soft); box-shadow: inset 0 0 0 2px var(--f-warn); color: var(--f-ink); }
+.ck-box.auto { background: var(--f-fill-2); box-shadow: none; color: var(--f-ink); }
+.ck-item .t { display: block; font-size: 14px; font-weight: 600; } .ck-item .d { display: block; font-size: 13px; color: var(--f-ink-2); }
+.ck-ready { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 16px; min-height: 64px; }
+.ck-ready + .ck-ready { border-top: 1px solid var(--f-line); }
+.ck-ready .t { display: block; font-size: 14.5px; font-weight: 650; } .ck-ready .d { display: block; font-size: 13px; color: var(--f-ink-2); }
+.ck-meter { height: 6px; border-radius: 3px; background: var(--f-fill-2); overflow: hidden; margin-top: 6px; max-width: 220px; } .ck-meter i { display: block; height: 100%; background: var(--f-accent); }
+.ck-three { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.ck-three .sv-phone { width: 100%; }
+.ck-three .sv-phone-in { min-height: 0; }
+.gp-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; min-height: 64px; }
+.gp-row + .gp-row { border-top: 1px solid var(--f-line); }
+.gp-row .t { display: block; font-size: 14.5px; font-weight: 650; } .gp-row .d { display: block; font-size: 13px; color: var(--f-ink-2); }
+.gp-move { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.gp-move .box { background: var(--f-fill); border-radius: 12px; padding: 10px 12px; min-height: 56px; display: grid; align-content: center; }
+.gp-move .box b { font-size: 14px; } .gp-move .box span { font-size: 13px; color: var(--f-ink-2); }
+@media (max-width: 1000px) { .ck-three { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .ck-item { grid-template-columns: 26px minmax(0, 1fr); } .ck-item > :nth-child(3) { grid-column: 2; justify-self: start; } .gp-row { grid-template-columns: 40px minmax(0, 1fr); } .gp-row > :nth-child(3) { grid-column: 2; justify-self: start; } .gp-move { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -938,6 +961,83 @@ body { background: var(--f-page); }
     </div>
   </div></div>
 
+  <!-- 8 Groups and moving between teams -->
+  <div data-in="h" class="cm-mac"><div class="sp-screen" style="min-height:0">
+    <div class="sp-top"><span class="title">Voice Verses Online · Grace Chapel · Groups and people</span><span class="rl-who"><span class="rl-av" style="background:#7c3aed">PD</span>Pastor Daniel · Super admin<button>Switch</button></span></div>
+    <div class="sp-main">
+      <div class="sv-pair">
+        <div style="display:grid;gap:10px;align-content:start">
+          <div class="sp-row" style="justify-content:space-between"><span><h2 class="sp-h">Groups</h2><p class="sp-sub">People from any team, to message together and to share a checklist. A group has no schedule of its own.</p></span><button class="f-btn primary">Make a group</button></div>
+          <div class="f-list">
+            <div class="gp-row"><span class="rl-sq" style="background:var(--f-i-gold)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M14 20a4.5 4.5 0 0 1 8 0"/></svg></span><span><span class="t">All workers</span><span class="d">Everyone on any team · 74 people from 6 teams · kept up by itself</span></span><button class="f-btn soft">Message</button></div>
+            <div class="gp-row"><span class="rl-sq" style="background:var(--f-i-violet)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l3 6 6 .9-4.5 4.3 1 6.3L12 17.5 6.5 20.5l1-6.3L3 9.9 9 9z"/></svg></span><span><span class="t">Heads of department</span><span class="d">Every team’s leaders · 9 people · kept up by itself</span></span><button class="f-btn soft">Message</button></div>
+            <div class="gp-row"><span class="rl-sq" style="background:var(--f-i-blue)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span><span class="t">Ministers and pastors</span><span class="d">Chosen by name · 5 people</span></span><button class="f-btn soft">Message</button></div>
+            <div class="gp-row"><span class="rl-sq" style="background:var(--f-i-green)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></span><span><span class="t">New workers 2026</span><span class="d">Chosen by name, from 4 teams · 12 people · their welcome checklist</span></span><button class="f-btn soft">Message</button></div>
+          </div>
+        </div>
+        <div style="display:grid;gap:10px;align-content:start">
+          <h2 class="sp-h" style="font-size:20px">Brother James</h2>
+          <div class="f-list">
+            <div class="gp-row"><span class="rl-sq" style="background:var(--f-i-indigo)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span><span class="t">Media · leader</span><span class="d">Sound, Stream · since March 2024</span></span><button class="f-btn ghost">Move</button></div>
+            <div class="gp-row"><span class="rl-sq" style="background:var(--f-i-violet)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span><span class="t">Choir and band</span><span class="d">Tenor · since June 2025</span></span><button class="f-btn ghost">Move</button></div>
+          </div>
+          <button class="f-btn soft" style="justify-self:start">Add to another team</button>
+          <div class="sp-card">
+            <span class="t">Move Brother James to another team</span>
+            <div class="gp-move"><span class="box"><b>Choir and band</b><span>Tenor</span></span><span aria-hidden="true" style="font-weight:800">→</span><span class="box"><b>Protocol</b><span>Usher at the front</span></span></div>
+            <div class="aw-opt"><span class="aw-radio on" aria-hidden="true"></span><span><b>Hand back his 2 Choir dates to Miriam</b><span>Sun 13 and Thu 24 Dec: the places open for her now</span></span></div>
+            <div class="aw-opt"><span class="aw-radio" aria-hidden="true"></span><span><b>Keep them, then move</b><span>He sings on the 13th and 24th; he’s in Protocol from 1 January</span></span></div>
+            <span class="d">What he served stays with him. Miriam and Protocol’s leaders are told. He stays in Media.</span>
+            <button class="f-btn primary" style="justify-self:start">Move to Protocol</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- 9 Ready before the service -->
+  <div data-in="i" class="cm-mac"><div class="sp-screen" style="min-height:0">
+    <div class="sp-top"><span class="title">Checklists · Sunday Celebration, 6 December</span><span class="f-pill">Starts 9:00 · it is 8:38</span></div>
+    <div class="sp-main">
+      <div><h2 class="sp-h">Ready before the service</h2><p class="sp-sub">A leader makes the list once; the people serving tick it each time, on their phone or at the booth.</p></div>
+      <div class="ck-three">
+        <div class="sp-card" style="gap:10px">
+          <span class="sp-row" style="justify-content:space-between"><span class="t">Camera before the service</span><span class="f-pill">Made by Samuel</span></span>
+          <span class="d">For: <b style="color:var(--f-ink)">Camera 1, Camera 2</b> · Sunday Celebration and Carols · done by 8:45, 15 minutes before</span>
+          <div class="f-list" style="background:var(--f-fill)">
+            <div class="ck-item"><span class="ck-box" aria-hidden="true"></span><span><span class="t">Battery charged, and the spare in the bag</span></span><span class="f-pill">Tick</span></div>
+            <div class="ck-item"><span class="ck-box" aria-hidden="true"></span><span><span class="t">Card has room: at least an hour</span></span><span class="f-pill">Tick</span></div>
+            <div class="ck-item"><span class="ck-box" aria-hidden="true"></span><span><span class="t">White balance set on the pulpit</span></span><span class="f-pill">Tick</span></div>
+            <div class="ck-item"><span class="ck-box" aria-hidden="true"></span><span><span class="t">Headset: talk to the booth</span><span class="d">Write who answered</span></span><span class="f-pill">A note</span></div>
+          </div>
+          <div class="sp-row"><button class="f-btn soft">Add a step</button><button class="f-btn ghost">Change who and when</button></div>
+          <span class="d">If a step can’t be done, Samuel is told at once.</span>
+        </div>
+        <div class="sv-phone"><div class="sv-phone-in">
+          <span class="sp-sub" style="margin:0">Kemi · Camera 1 · due 8:45</span>
+          <b style="font-size:18px">Camera before the service</b>
+          <div class="f-list">
+            <div class="ck-item"><span class="ck-box on" aria-label="Done">✓</span><span><span class="t">Battery charged, and the spare in the bag</span><span class="d">8:31</span></span><span></span></div>
+            <div class="ck-item"><span class="ck-box on" aria-label="Done">✓</span><span><span class="t">Card has room</span><span class="d">8:32</span></span><span></span></div>
+            <div class="ck-item"><span class="ck-box bad" aria-label="Can’t be done">!</span><span><span class="t">White balance set</span><span class="d">Can’t: the pulpit light is off · Samuel told</span></span><span></span></div>
+            <div class="ck-item"><span class="ck-box" aria-label="Not done"></span><span><span class="t">Headset: talk to the booth</span></span><span></span></div>
+          </div>
+          <div class="sp-row"><button class="f-btn primary">Done</button><button class="f-btn ghost">Can’t do this one</button></div>
+        </div></div>
+        <div style="display:grid;gap:10px;align-content:start">
+          <b>Who is ready · at the booth</b>
+          <div class="f-list">
+            <div class="ck-ready"><span><span class="t">Presentation · Sister Ruth</span><span class="d">6 of 6 · 2 ticked by the app: the projector is showing, the microphone is heard</span><span class="ck-meter" aria-hidden="true"><i style="width:100%"></i></span></span><span class="f-pill">Ready</span></div>
+            <div class="ck-ready"><span><span class="t">Sound · Brother James</span><span class="d">5 of 7</span><span class="ck-meter" aria-hidden="true"><i style="width:71%"></i></span></span><span class="f-pill">5 of 7</span></div>
+            <div class="ck-ready"><span><span class="t">Camera 1 · Kemi</span><span class="d">Can’t: white balance, the pulpit light is off</span><span class="ck-meter" aria-hidden="true"><i style="width:50%"></i></span></span><span class="f-pill warn">A problem</span></div>
+            <div class="ck-ready"><span><span class="t">Stream · David</span><span class="d">Not started · due 8:45</span><span class="ck-meter" aria-hidden="true"><i style="width:0"></i></span></span><span class="f-pill">Not started</span></div>
+          </div>
+          <span class="d" style="font-size:13px;color:var(--f-ink-2)">Shown in the booth check too. The service is never held up: Live works whatever the lists say.</span>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
 <section class="sp-how">
   <div class="f-page" style="max-width:none">
     <section class="f-section">
@@ -950,6 +1050,8 @@ body { background: var(--f-page); }
         <div class="f-row"><span class="text"><span class="t">On the day (5)</span><span class="d">Check in on arrival; who’s missing, and a stand-in in one press. The booth knows who is serving: they come first on Who is at the booth?, and the run sheet shows who is on each part.</span></span></div>
         <div class="f-row"><span class="text"><span class="t">Away days (6)</span><span class="d">Days, part of a day (“Sunday mornings only”), repeats (the first Sunday of every month, every other Sunday, every Wednesday evening, until a date), or for a while (exams, a new baby, rest from serving, with a date to check back). For all their teams or one. The reason is theirs; leaders see it only if they share it. Added in the app, or by a leader for someone without a phone.</span></span></div>
         <div class="f-row"><span class="text"><span class="t">Planning a month (7)</span><span class="d">Each team plans on a set day (the 20th, say); a week before, everyone is asked to check the next month, and the leader sees who has. Away days, the same time in another team and rest are never asked; the most a month, their usual service and household together or apart are kept where possible, and the leader is told why when not. Away after saying yes is never dropped quietly: they look for a swap first, then the place opens for the leader by a set day.</span></span></div>
+        <div class="f-row"><span class="text"><span class="t">Groups, several teams, moving (8)</span><span class="d">“All workers” and “Heads of department” keep up by themselves; admins make others from people of any team or whole teams, to message and to share a checklist. A person can be on several teams, with a position in each. Moving keeps what they served; their planned dates in the old team are handed back or kept until done; both leaders are told.</span></span></div>
+        <div class="f-row"><span class="text"><span class="t">Checklists before the service (9)</span><span class="d">Made by an admin or leader for a team, a position or a group, for the types of service it fits, due a set time before the start. Steps are a tick or a short note. The people serving tick them on their phone or at the booth; “Can’t do this one” tells the leader at once. What the app can see for itself ticks itself. The booth shows who is ready; a checklist never stops the service.</span></span></div>
         <div class="f-row"><span class="text"><span class="t">Where it lives</span><span class="d">On Voice Verses Online (D46), because phones need it. The booth keeps today’s schedule, so a Sunday with no internet still works; it catches up when the internet is back.</span></span></div>
         <div class="f-row"><span class="text"><span class="t">Already using Planning Center?</span><span class="d">Keep it: Voice Verses already brings in its plans, and will bring in who is scheduled too, so the booth and the run sheet know. A church moves its teams over only if it wants to.</span></span></div>
       </div>
@@ -959,7 +1061,7 @@ body { background: var(--f-page); }
 </div>
 
 <div class="bp-demo" role="toolbar" aria-label="Mock-up controls">
-  <span class="grp"><button data-state="a" aria-pressed="true">1 Teams</button><button data-state="b">2 Schedule</button><button data-state="c">3 Volunteer’s phone</button><button data-state="d">4 Messages</button><button data-state="e">5 On the day</button><button data-state="f">6 Away days</button><button data-state="g">7 Planning a month</button></span>
+  <span class="grp"><button data-state="a" aria-pressed="true">1 Teams</button><button data-state="b">2 Schedule</button><button data-state="c">3 Volunteer’s phone</button><button data-state="d">4 Messages</button><button data-state="e">5 On the day</button><button data-state="f">6 Away days</button><button data-state="g">7 Planning a month</button><button data-state="h">8 Groups and moving</button><button data-state="i">9 Checklists</button></span>
   <span class="grp"><button data-theme-set="dark" aria-pressed="true">Dark</button><button data-theme-set="light">Light</button></span>
 </div>
 </div>
