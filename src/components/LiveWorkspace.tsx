@@ -73,6 +73,7 @@ import { BoothCheckLight, Guardian, type BoothFix } from './live/BoothCheck';
 import { ApiKeyDialog } from './ApiKeyDialog';
 import { CountdownControl } from './CountdownControl';
 import { AlertControl } from './AlertControl';
+import { WhoChip } from './people/WhoChip';
 import { LibraryPanel, type LoadState } from './live/LibraryPanel';
 import { StatusCapsule } from './live/StatusCapsule';
 import { ServiceTimeline, serviceEnd, timelineParts } from './live/ServiceTimeline';
@@ -1902,6 +1903,7 @@ export const LiveWorkspace = () => {
         />
 
         <div className="flex items-center justify-end gap-1.5">
+          <WhoChip compact className="hidden lg:inline-flex mr-1" />
           <DevicesControl />
           {features.boothCheck && <BoothCheckLight service={service} serviceIsToday={!!service && todays.some((s) => s.id === service.id)} onFix={fixBooth} />}
           <button type="button" onClick={() => setShowPalette(true)} data-guide="search" className="w-10 h-10 rounded-xl grid place-items-center text-muted-foreground hover:bg-muted hover:text-foreground" title="Find a verse, song or action (⌘K)" aria-label="Search">
@@ -1913,7 +1915,7 @@ export const LiveWorkspace = () => {
             <Settings className="w-5 h-5" />
           </button>
           <div className="text-right leading-tight ml-2">
-            <b className="block text-xl font-semibold tabular-nums tracking-[-0.01em]">{new Date(0, 0, 0, Math.floor(nowMinutes / 60), Math.floor(nowMinutes % 60)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</b>
+            <b className="block text-xl font-semibold tabular-nums tracking-[-0.01em] whitespace-nowrap">{new Date(0, 0, 0, Math.floor(nowMinutes / 60), Math.floor(nowMinutes % 60)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</b>
             {end && <span className={`text-[12.5px] ${end.over > 0 ? 'text-orange-500' : 'text-muted-foreground'}`}>{end.over > 0 ? `${end.over} min over` : `ends ${end.ends}`}</span>}
           </div>
         </div>

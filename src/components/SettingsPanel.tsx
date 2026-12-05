@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AudioLines, BookOpen, Podcast, CalendarDays, Download, FolderSync, Image as ImageIcon, Laptop, Mic, MonitorUp, Music2, Network, Radio, SlidersHorizontal, Sparkles, Workflow, X, type LucideIcon } from 'lucide-react';
+import { AudioLines, BookOpen, Podcast, Users, CalendarDays, Download, FolderSync, Image as ImageIcon, Laptop, Mic, MonitorUp, Music2, Network, Radio, SlidersHorizontal, Sparkles, Workflow, X, type LucideIcon } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { BibleVersionSettings } from './BibleVersionSettings';
 import { StorageSettings } from './StorageSettings';
@@ -22,6 +22,9 @@ import { DevicesPage } from './settings/DevicesPage';
 import { PlanningCenterPage } from './settings/PlanningCenterPage';
 import { PodcastPage } from './settings/PodcastPage';
 import { RolePage } from './settings/RolePage';
+import { PeoplePage } from './settings/PeoplePage';
+import { PartGate } from './people/PartGate';
+import type { PartId } from '@/lib/people';
 import { ListenFromSection } from './settings/ListenFromSection';
 import { loadRole } from '@/lib/role';
 import { showMeTheFix } from '@/lib/fixGuide';
@@ -34,7 +37,7 @@ import { desktop } from '@/lib/desktop';
 import type { BoothFix } from './live/BoothCheck';
 import type { Service } from '@/types/service';
 
-export type Pane = 'booth' | 'spirit' | 'moves' | 'cues' | 'features' | 'bible' | 'listening' | 'screens' | 'network' | 'songs' | 'logo' | 'library' | 'propresenter' | 'devices' | 'planningcenter' | 'podcast' | 'role' | 'app';
+export type Pane = 'booth' | 'spirit' | 'moves' | 'cues' | 'features' | 'bible' | 'listening' | 'screens' | 'network' | 'songs' | 'logo' | 'library' | 'propresenter' | 'devices' | 'planningcenter' | 'podcast' | 'people' | 'role' | 'app';
 
 const GROUPS: { label: string; panes: { id: Pane; label: string; hint: string; icon: LucideIcon; tint: Tint }[] }[] = [
   {
@@ -76,6 +79,7 @@ const GROUPS: { label: string; panes: { id: Pane; label: string; hint: string; i
   {
     label: 'This computer',
     panes: [
+      { id: 'people', label: 'People and roles', hint: 'Who can use this booth, and what each person can change. Only a super admin changes this page.', icon: Users, tint: 'indigo' },
       { id: 'role', label: 'What this computer is for', hint: 'The booth, or preparing and preaching sermons.', icon: Laptop, tint: 'gold' },
       { id: 'library', label: 'Library and backup', hint: 'Keep services and media in a shared folder, and back them up.', icon: FolderSync, tint: 'slate' },
       { id: 'app', label: 'Desktop app', hint: 'Voice Verses for Mac and Windows.', icon: Download, tint: 'teal' },
@@ -83,6 +87,13 @@ const GROUPS: { label: string; panes: { id: Pane; label: string; hint: string; i
   },
 ];
 const PANES = GROUPS.flatMap((g) => g.panes);
+/** Which part of People and roles each page belongs to (1.19.38); the Booth check is never locked */
+const PANE_PART: Partial<Record<Pane, PartId | 'people'>> = {
+  spirit: 'listening', moves: 'listening', cues: 'listening', features: 'listening', bible: 'listening', listening: 'listening',
+  songs: 'songs', logo: 'media', screens: 'screens', network: 'screens',
+  propresenter: 'connections', devices: 'connections', planningcenter: 'connections',
+  podcast: 'after', people: 'people', role: 'computer', library: 'computer', app: 'computer',
+};
 /** A computer for preparing and preaching (1.19.30) has only what it uses */
 const PULPIT_PANES: Pane[] = ['role', 'bible', 'app'];
 
@@ -244,6 +255,8 @@ export const SettingsPanel = ({
         </div>
 
         {pane === 'booth' && <BoothCheckPage service={service} serviceIsToday={serviceIsToday} onFix={fix} />}
+        <PartGate part={pulpit ? undefined : PANE_PART[pane]} onBack={onClose} inset>
+        {pane === 'people' && <PeoplePage />}
         {pane === 'spirit' && <SpiritPage onCues={() => setPane('cues')} />}
         {pane === 'moves' && <MovesPage onCues={() => setPane('cues')} />}
         {pane === 'cues' && <CuesPage service={service} />}
@@ -357,6 +370,7 @@ export const SettingsPanel = ({
             </p>
           </div>
         )}
+        </PartGate>
       </main>
     </div>
   );

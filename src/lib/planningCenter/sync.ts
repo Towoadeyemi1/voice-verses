@@ -139,7 +139,7 @@ async function download(sections: ServiceSection[], fresh: Set<ServiceSubsection
             else {
               const item: MediaItem = { id: `pco-video-${fileId}`, type: 'video', name: slide.title ?? 'Video', category: APP, mimeType: file.type, sizeBytes: blob.size, createdAt: new Date() };
               await indexedDBService.saveFile(item.id, blob);
-              await ServiceStorage.saveMediaItem(item);
+              await ServiceStorage.saveMediaItem(item, { by: 'Planning Center' });
               library.push(item);
               got = { video: item.id };
             }
@@ -168,7 +168,7 @@ async function keepSongs(conv: Converted): Promise<void> {
     const known = library.find((m) => (s.ccliNumber && m.ccliNumber === s.ccliNumber) || m.name.trim().toLowerCase() === s.title.trim().toLowerCase());
     if (known) continue;
     const item: MediaItem = { id: `pco-song-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, type: 'song', name: s.title, lyrics: s.lyrics, author: s.author, copyright: s.copyright, ccliNumber: s.ccliNumber, arrangement: s.arrangement, category: APP, createdAt: new Date() };
-    await ServiceStorage.saveMediaItem(item);
+    await ServiceStorage.saveMediaItem(item, { by: 'Planning Center' });
     library.push(item);
   }
 }
@@ -230,7 +230,7 @@ async function refreshSong(pcoSongId: string): Promise<number> {
     }));
     if (!touched) continue;
     const attention = [...(service.from.attention ?? []).filter((a) => a.songId !== pcoSongId), ...(entry ? [entry] : [])];
-    await ServiceStorage.saveService({ ...service, sections, from: { ...service.from, attention } });
+    await ServiceStorage.saveService({ ...service, sections, from: { ...service.from, attention } }, { by: 'Planning Center' });
     count++;
   }
   return count;
@@ -288,7 +288,7 @@ async function bringInNew(inst: Instance, items: Map<string, Promise<api.Doc>>, 
     notes: planNotes(inst.plan),
     from: { app: APP, id: inst.key, updatedAt: inst.plan.updatedAt, receivedAt: new Date().toISOString(), summary: summaryOf(conv.counts), attention: conv.attention },
   };
-  await ServiceStorage.saveService(service);
+  await ServiceStorage.saveService(service, { by: 'Planning Center' });
   publish('package.received', { serviceId: service.id, name: service.name, date: `${service.date.getFullYear()}-${pad(service.date.getMonth() + 1)}-${pad(service.date.getDate())}`, from: APP, created: true, warnings: conv.attention.length }, 'planningcenter');
   return service;
 }
@@ -316,7 +316,7 @@ async function apply(service: Service, inst: Instance, found: Awaited<ReturnType
     notes: planNotes(inst.plan) ?? service.notes,
     from: { app: APP, id: inst.key, updatedAt: inst.plan.updatedAt, receivedAt: new Date().toISOString(), summary: summaryOf(found.conv.counts), attention },
   };
-  await ServiceStorage.saveService(next);
+  await ServiceStorage.saveService(next, { by: 'Planning Center' });
   return next;
 }
 

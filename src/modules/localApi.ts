@@ -114,7 +114,7 @@ export function startLocalApiModule(): void {
     const targets = all.filter((s) => pkg.services.includes(s.id));
     if (!targets.length) throw new CommandError(404, 'The service this sermon is for isn’t in the booth any more. Choose its service again.');
     const { items, missing } = await itemsOf(pkg, scriptureSlidesFor);
-    for (const s of targets) await ServiceStorage.saveService({ ...s, sections: putSermon(s.sections, pkg.id, items) });
+    for (const s of targets) await ServiceStorage.saveService({ ...s, sections: putSermon(s.sections, pkg.id, items) }, { by: typeof body.app === 'string' ? body.app : 'The pulpit' });
     const names = targets.map((s) => `${s.name} · ${s.startTime}`);
     // Said once per sermon: it is sent again as the preacher writes
     if (!toldAbout.has(pkg.id)) {

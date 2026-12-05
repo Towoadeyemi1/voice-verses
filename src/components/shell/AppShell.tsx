@@ -7,6 +7,10 @@ import { ListenControl } from '@/components/pulpit/ListenControl';
 import { CountdownControl } from '../CountdownControl';
 import { AlertControl } from '../AlertControl';
 import { showLogo } from '@/lib/showLogo';
+import { WhoChip } from '@/components/people/WhoChip';
+import { Inert, PartGate } from '@/components/people/PartGate';
+import { useLocked, usePeople } from '@/components/people/usePeople';
+import type { PartId } from '@/lib/people';
 
 /** A computer for preparing and preaching (1.19.30): its sermons, the pulpit, and settings */
 const PULPIT_PAGES = [
@@ -38,6 +42,8 @@ export const AppShell = ({
   actions,
   children,
   wide = false,
+  part,
+  gateExtra,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
@@ -46,7 +52,15 @@ export const AppShell = ({
   children: ReactNode;
   /** Use the whole width (editors) instead of a reading width */
   wide?: boolean;
+  /** The part of People and roles this page changes (1.19.38): someone else's is to see only */
+  part?: PartId;
+  /** Another way on, beside A super admin will type their code */
+  gateExtra?: ReactNode;
 }) => {
+  const locked = useLocked(part);
+  // Who is at the booth sits by the logo, in place of the name, so the page pills keep their room
+  const { people, me } = usePeople();
+  const signedIn = people.enabled && !!me && loadRole() !== 'pulpit';
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const pulpit = loadRole() === 'pulpit';
@@ -56,10 +70,13 @@ export const AppShell = ({
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 bg-background/80 backdrop-blur-xl shadow-[0_1px_0_hsl(var(--border))]">
+        <div className="flex items-center gap-2 min-w-0">
         <button type="button" onClick={() => navigate(pulpit ? '/sermons' : '/')} className="flex items-center gap-2.5 w-fit rounded-xl px-1.5 py-1 hover:bg-muted" title={pulpit ? 'My sermons' : 'Back to the live screen'}>
           <img src={`${import.meta.env.BASE_URL}cornerstone-logo.png`} alt="" className="w-8 h-8 object-contain" />
-          <span className="text-[15px] font-semibold tracking-[-0.01em] hidden md:inline">Voice Verses</span>
+          {!signedIn && <span className="text-[15px] font-semibold tracking-[-0.01em] hidden md:inline">Voice Verses</span>}
         </button>
+        {signedIn && <WhoChip compact className="hidden md:inline-flex" />}
+        </div>
 
         <nav className="flex p-1 rounded-full bg-muted/70" aria-label="Pages">
           {pages.map((p) => {
@@ -106,9 +123,15 @@ export const AppShell = ({
             <h1 className="m-0 text-[32px] leading-tight font-bold tracking-[-0.025em]">{title}</h1>
             {subtitle && <p className="m-0 mt-1.5 text-[15px] text-muted-foreground max-w-[70ch]">{subtitle}</p>}
           </div>
-          {actions && <div className="flex items-center gap-2 flex-wrap">{actions}</div>}
+          {actions && (
+            <div className="flex items-center gap-2 flex-wrap">
+              <Inert when={locked}>{actions}</Inert>
+            </div>
+          )}
         </div>
-        <main className="pb-16">{children}</main>
+        <main className="pb-16">
+          <PartGate part={part} extra={gateExtra}>{children}</PartGate>
+        </main>
       </div>
     </div>
   );

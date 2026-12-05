@@ -9,6 +9,7 @@
 import { find, narrate, until } from '@/lib/guide';
 import type { BoothFixInfo } from '@/lib/boothCheck';
 import type { Pane } from '@/components/SettingsPanel';
+import { beginFix, endFix } from './people';
 
 export interface FixContext {
   /** Opens Settings on the page */
@@ -38,6 +39,17 @@ export function stopFix(): void {
 
 /** Runs a fix; resolves true if the warning cleared. */
 export async function showMeTheFix(fix: BoothFixInfo, ctx: FixContext): Promise<boolean> {
+  if (!fix.pane) return false;
+  // A problem on screen is fixed by whoever is at the booth (People and roles, 1.19.38)
+  beginFix();
+  try {
+    return await guide(fix, ctx);
+  } finally {
+    endFix();
+  }
+}
+
+async function guide(fix: BoothFixInfo, ctx: FixContext): Promise<boolean> {
   if (!fix.pane) return false;
   const run = ++current;
   const alive = () => run === current && ctx.isOpen();

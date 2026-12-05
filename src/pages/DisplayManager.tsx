@@ -15,7 +15,7 @@ const OUTPUTS = [
 
 /** The screens: what each shows now, where each goes, and screens on the network. */
 const DisplayManager = () => (
-  <AppShell
+  <AppShell part="screens"
     title="Screens"
     subtitle={
       isDesktop

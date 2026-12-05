@@ -19,12 +19,13 @@ How to use every part of Voice Verses, step by step. The numbers in each picture
 - [12. Other apps and devices](#devices)
 - [13. Sermons and the pulpit](#sermons)
 - [14. After the service](#after)
-- [15. Settings, page by page](#settings)
-- [16. spirit: let it run the service](#spirit)
-- [17. Plan your services](#planning)
-- [18. Media, the Screens page and Presenter](#pages)
-- [19. Training](#training)
-- [20. What the room sees](#room)
+- [15. People and roles](#people)
+- [16. Settings, page by page](#settings)
+- [17. spirit: let it run the service](#spirit)
+- [18. Plan your services](#planning)
+- [19. Media, the Screens page and Presenter](#pages)
+- [20. Training](#training)
+- [21. What the room sees](#room)
 - [Keyboard](#keyboard)
 - [When something goes wrong](#trouble)
 - [Every feature, and where to find it](#features)
@@ -728,9 +729,75 @@ While Voice Verses listens, it keeps the sermon on this computer: the sound, eve
 - Voice Verses keeps what it listens to: the desk, or the preacher’s laptop when the booth listens to it. With listening in the cloud, nothing is kept.
 - A recording shorter than 20 seconds isn’t kept. If the computer stops in the middle, the recording is mended the next time you open this page.
 
+<a id="people"></a>
+
+## 15. People and roles
+
+On a booth computer many people share, **People and roles** asks who is at the booth and lets each person change only what their role looks after. Everyone still sees every page. It is off until a church turns it on, works with no internet, and stays on this computer. **Live, Clear, Logo and alerts are never locked**, so the service never waits for a code, and **Show me the fix** always opens what it needs.
+
+### Settings → People and roles
+
+![Settings → People and roles](img/people-2-list.jpg)
+
+1. Turn on **Ask who is at the booth** at the bottom of the page (Settings → This computer → **People and roles**). You type your name and choose a 4-digit code, and you become the first **super admin**. Then type the name of someone who uses the booth.
+2. Choose their role (Runs the presentation, Plans services, Songs, Sound and listening, Podcast or Admin) and press **Add**. They choose their own code the first time they tap their name.
+3. **Super admins**: at most two. Only they add and remove people, choose roles and set new codes. Two, so one being away never locks the church out.
+4. Everyone else, with the parts they change.
+5. **Change** opens what that person can change.
+
+### What one person can change
+
+![What one person can change](img/people-3-person.jpg)
+
+1. **Start from a role**: it sets the parts below.
+2. **Live** and **Alerts and countdowns** are always theirs: they are never locked.
+3. **See** or **Change** for each part: Screens and outputs, Services, Songs, Media and looks, Listening (with Bibles, spirit and cues), connections to other apps, After the service and the podcast, and This computer.
+4. **New code**: they choose another the next time they tap their name (for a forgotten code).
+5. **Make a super admin** (when there is room), or **Remove** them. The last super admin always stays.
+
+### Who is at the booth?
+
+![Who is at the booth?](img/people-1-who.jpg)
+
+1. Tap your name. The app opens here when nobody has signed in yet, and after **Switch**.
+2. Type your 4-digit code (the first time, choose one and type it again). Easy codes like 1234 or 1111 aren’t allowed.
+3. The keys, or the keyboard. After 5 wrong codes, the pad waits a minute.
+4. Forgot your code? A super admin presses **New code** for you.
+5. **Stay as …** goes back to whoever was signed in. What is on the screens stays on all the time.
+
+### A part someone else looks after
+
+![A part someone else looks after](img/people-4-locked.jpg)
+
+1. Who is at the booth, with **Switch**. It stays with the last person, even after a restart, until someone switches.
+2. Who looks after this part. You can see everything on the page, but not change it.
+3. **A super admin will type their code** opens it for you once, until you leave the page. It is written down.
+4. **Back to Live**.
+
+### Open it once
+
+![Open it once](img/people-4b-open-once.jpg)
+
+1. Which super admin is here.
+2. Their code. You stay signed in as yourself.
+
+### Who changed what
+
+![Who changed what](img/people-5-log.jpg)
+
+1. **Who changed what**, from People and roles: the last 30 days on this computer. Show everything, settings only, or songs and services.
+2. Each change: who, what and when. Changes sent in by Planning Center or the pulpit are named as such.
+3. **Put it back** undoes that one change, only if nothing has changed it since.
+
+**Good to know**
+
+- It protects against mistakes and curious hands on a shared booth computer. Someone determined who owns the computer could still get round it.
+- Each booth computer keeps its own list for now. With Voice Verses Online, the same people and roles will be on every booth computer and in every branch.
+- Turning **Ask who is at the booth** off lets anyone change anything again. People and their codes are kept for when you turn it on again.
+
 <a id="settings"></a>
 
-## 15. Settings, page by page
+## 16. Settings, page by page
 
 Open Settings with the gear. Everything saves as you change it; there is no Save button to forget. Screens and ProPresenter have their own sections above.
 
@@ -807,7 +874,7 @@ Open Settings with the gear. Everything saves as you change it; there is no Save
 
 <a id="spirit"></a>
 
-## 16. spirit: let it run the service
+## 17. spirit: let it run the service
 
 spirit learns how your church runs its service, gets the next thing ready, and earns your trust one move at a time. It never puts a verse up that wasn’t said.
 
@@ -855,7 +922,7 @@ spirit learns how your church runs its service, gets the next thing ready, and e
 
 <a id="planning"></a>
 
-## 17. Plan your services
+## 18. Plan your services
 
 Open **Services** from the page bar (or the service name on the live screen).
 
@@ -919,7 +986,7 @@ Open **Services** from the page bar (or the service name on the live screen).
 
 <a id="pages"></a>
 
-## 18. Media, the Screens page and Presenter
+## 19. Media, the Screens page and Presenter
 
 ### Media
 
@@ -949,7 +1016,7 @@ Every slide of the service by section. Click one to show it; **Start presenting*
 
 <a id="training"></a>
 
-## 19. Training
+## 20. Training
 
 Short lessons on the real screens, in practice: nothing reaches the projector, the stream, the stage or ProPresenter. Each lesson and the demo first asks whether to play the guide’s voice. During a service the guide is never heard.
 
@@ -987,7 +1054,7 @@ Short lessons on the real screens, in practice: nothing reaches the projector, t
 
 <a id="room"></a>
 
-## 20. What the room sees
+## 21. What the room sees
 
 ### The projector
 
@@ -1086,29 +1153,30 @@ The verse on a green key colour for the stream switcher. Over NDI it goes see-th
 | In the pulpit: Show from the pulpit; taps wait in Next while the booth pauses devices | [13. Sermons and the pulpit](#sermons) |
 | Connect by scanning the booth’s QR code; the connection in words | [13. Sermons and the pulpit](#sermons) |
 | Listen with this computer: a microphone on the preacher; where the booth hears the preacher from | [13. Sermons and the pulpit](#sermons) |
-| Features and presets | [15. Settings, page by page](#settings) |
-| Microphone, desk channel and sound check | [15. Settings, page by page](#settings) |
-| Speech engines: on this computer, browser, OpenAI | [15. Settings, page by page](#settings) |
-| Test with a recording | [15. Settings, page by page](#settings) |
-| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [15. Settings, page by page](#settings) |
-| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [15. Settings, page by page](#settings) |
-| CCLI licence number | [15. Settings, page by page](#settings) |
-| Church logo | [15. Settings, page by page](#settings) |
-| Library folder and backup across computers | [15. Settings, page by page](#settings) |
-| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [15. Settings, page by page](#settings) |
-| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [16. spirit: let it run the service](#spirit) |
-| Moments on cue and sermon points | [16. spirit: let it run the service](#spirit) |
-| Services: calendar, new, import, save to a file, copy for next Sunday | [17. Plan your services](#planning) |
-| Service templates, ready-made orders, types of service | [17. Plan your services](#planning) |
-| The service editor: parts, slides, timers, reorder | [17. Plan your services](#planning) |
-| Make slides with AI | [17. Plan your services](#planning) |
-| Add from a file: PDF, PowerPoint, Word or text sermon notes | [17. Plan your services](#planning) |
-| Notes on the stage monitor (a slide’s or its part’s) | [17. Plan your services](#planning) |
-| Media: pictures, videos, SongSelect import, lyrics | [18. Media, the Screens page and Presenter](#pages) |
-| Presenter | [18. Media, the Screens page and Presenter](#pages) |
-| Training: Show me, Let me try, practice | [19. Training](#training) |
+| People and roles: who is at the booth, what each person changes, open once, who changed what | [15. People and roles](#people) |
+| Features and presets | [16. Settings, page by page](#settings) |
+| Microphone, desk channel and sound check | [16. Settings, page by page](#settings) |
+| Speech engines: on this computer, browser, OpenAI | [16. Settings, page by page](#settings) |
+| Test with a recording | [16. Settings, page by page](#settings) |
+| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [16. Settings, page by page](#settings) |
+| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [16. Settings, page by page](#settings) |
+| CCLI licence number | [16. Settings, page by page](#settings) |
+| Church logo | [16. Settings, page by page](#settings) |
+| Library folder and backup across computers | [16. Settings, page by page](#settings) |
+| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [16. Settings, page by page](#settings) |
+| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [17. spirit: let it run the service](#spirit) |
+| Moments on cue and sermon points | [17. spirit: let it run the service](#spirit) |
+| Services: calendar, new, import, save to a file, copy for next Sunday | [18. Plan your services](#planning) |
+| Service templates, ready-made orders, types of service | [18. Plan your services](#planning) |
+| The service editor: parts, slides, timers, reorder | [18. Plan your services](#planning) |
+| Make slides with AI | [18. Plan your services](#planning) |
+| Add from a file: PDF, PowerPoint, Word or text sermon notes | [18. Plan your services](#planning) |
+| Notes on the stage monitor (a slide’s or its part’s) | [18. Plan your services](#planning) |
+| Media: pictures, videos, SongSelect import, lyrics | [19. Media, the Screens page and Presenter](#pages) |
+| Presenter | [19. Media, the Screens page and Presenter](#pages) |
+| Training: Show me, Let me try, practice | [20. Training](#training) |
 | After the service: the sermon kept, trimmed, the podcast episode, notes and transcript | [14. After the service](#after) |
-| What the projector, stage and stream show | [20. What the room sees](#room) |
+| What the projector, stage and stream show | [21. What the room sees](#room) |
 | Keyboard | [Keyboard](#keyboard) |
 | When something goes wrong | [When something goes wrong](#trouble) |
 

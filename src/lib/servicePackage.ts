@@ -153,6 +153,8 @@ export async function receivePackage(input: unknown, how: { app?: string } = {})
   const pkg = parsePackage(input);
   const warnings: string[] = [];
   const app = pkg.source?.app ?? how.app ?? 'a file';
+  /** Who changed what (1.19.38): sent by another app, or added from a file by the person at the booth */
+  const by = how.app ? { by: app } : undefined;
   const stamp = Date.now().toString(36);
   let n = 0;
   const newId = (kind: string) => `pkg-${stamp}-${kind}${n++}`;
@@ -171,7 +173,7 @@ export async function receivePackage(input: unknown, how: { app?: string } = {})
     const known = library.find((m) => (s.ccli && m.ccliNumber === s.ccli) || same(m.name, s.title));
     if (known) continue;
     const item: MediaItem = { id: newId('song'), type: 'song', name: s.title, lyrics: s.lyrics, author: s.writers, copyright: s.copyright, ccliNumber: s.ccli, arrangement: s.arrangement, category: 'From a service package', createdAt: new Date() };
-    await ServiceStorage.saveMediaItem(item);
+    await ServiceStorage.saveMediaItem(item, by);
     library.push(item);
     songsAdded++;
   }
@@ -285,7 +287,7 @@ export async function receivePackage(input: unknown, how: { app?: string } = {})
   const service: Service = previous
     ? { ...previous, ...base, type: pkg.service.type ?? previous.type }
     : { id: `${Date.now()}${Math.random().toString(36).slice(2, 6)}`, ...base, type: pkg.service.type ?? serviceType({ name: pkg.service.name, date }) };
-  await ServiceStorage.saveService(service);
+  await ServiceStorage.saveService(service, by);
   publish('package.received', { serviceId: service.id, name: service.name, date: pkg.service.date, from: app, created: !previous, warnings: warnings.length }, 'services');
   return { service, created: !previous, warnings, songsAdded };
 }

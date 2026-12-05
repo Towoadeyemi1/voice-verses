@@ -2,6 +2,8 @@ import { Service, MediaItem } from '@/types/service';
 import { indexedDBService } from './indexedDBService';
 import { notifyLocalChange, setDeletion } from './library/localChanges';
 import { publish } from '@/core/bus';
+import { logChange, logging, loadPeople } from './people';
+import { describeMediaChange, describeServiceChange } from './changeWords';
 
 const SERVICES_KEY = 'cornerstone-services';
 const MEDIA_KEY = 'cornerstone-media';
@@ -12,7 +14,13 @@ export const LAST_SERVICE_KEY = 'voice-verses-last-service';
 export interface SaveOptions {
   /** The change came from the library folder: keep its timestamp and don't sync it back */
   fromSync?: boolean;
+  /** Who made it when not the person at the booth: another app, the pulpit (Who changed what, 1.19.38) */
+  by?: string;
 }
+
+/** Who changed what (1.19.38): changes made here, while Ask who is at the booth is on */
+const noting = (options?: SaveOptions) => !options?.fromSync && logging() && loadPeople().enabled;
+
 
 function stamp<T extends { updatedAt?: string }>(item: T, options?: SaveOptions): T {
   return options?.fromSync ? item : { ...item, updatedAt: new Date().toISOString() };
@@ -100,12 +108,17 @@ export class ServiceStorage {
     try {
       const services = await this.getServices();
       const index = services.findIndex(s => s.id === service.id);
+      const before = index >= 0 ? services[index] : null;
       if (index >= 0) {
         services[index] = service;
       } else {
         services.push(service);
       }
       await indexedDBService.saveServices(services);
+      if (noting(options) && !service.sample) {
+        const words = describeServiceChange(before, service);
+        if (words) logChange({ part: 'services', ...words, by: options?.by, undo: { type: 'service', id: service.id, before, after: service }, coalesce: `service:${service.id}` });
+      }
     } catch (error) {
       console.error('Error saving service:', error);
       throw error;
@@ -122,6 +135,10 @@ export class ServiceStorage {
       const services = await this.getServices();
       const filtered = services.filter(s => s.id !== id);
       await indexedDBService.saveServices(filtered);
+      const before = services.find((s) => s.id === id);
+      if (noting(options) && before && !before.sample) {
+        logChange({ part: 'services', what: `removed ${before.isTemplate ? 'the template ' : ''}“${before.name}”`, detail: 'Services', by: options?.by, undo: { type: 'service', id, before, after: null } });
+      }
       if (!options?.fromSync) {
         setDeletion('services', id, new Date().toISOString());
         notifyLocalChange();
@@ -182,12 +199,17 @@ export class ServiceStorage {
     try {
       const items = await this.getMedia();
       const index = items.findIndex(m => m.id === item.id);
+      const before = index >= 0 ? items[index] : null;
       if (index >= 0) {
         items[index] = item;
       } else {
         items.push(item);
       }
       await indexedDBService.saveMedia(items);
+      if (noting(options)) {
+        const words = describeMediaChange(before, item);
+        if (words) logChange({ part: item.type === 'song' ? 'songs' : 'media', ...words, by: options?.by, undo: { type: 'media', id: item.id, before, after: item }, coalesce: `media:${item.id}` });
+      }
     } catch (error) {
       console.error('Error saving media item:', error);
       throw error;
@@ -204,6 +226,10 @@ export class ServiceStorage {
       const items = await this.getMedia();
       const filtered = items.filter(m => m.id !== id);
       await indexedDBService.saveMedia(filtered);
+      const before = items.find((m) => m.id === id);
+      if (noting(options) && before) {
+        logChange({ part: before.type === 'song' ? 'songs' : 'media', what: `removed ${before.type === 'song' ? 'the song' : 'the picture'} “${before.name}”`, detail: before.type === 'song' ? 'Songs' : 'Media', by: options?.by, undo: before.type === 'video' ? undefined : { type: 'media', id, before, after: null } });
+      }
       // A video's file is stored separately
       await indexedDBService.deleteFile(id).catch(() => {});
       if (!options?.fromSync) {

@@ -168,6 +168,11 @@ jobs:
       - name: "CHECK 22: The podcast episode: the welcome, the sermon and the closing in order, its chapters moved on, an MP3 with its tag"
         run: node tools/checks/episode-check.mjs
 
+      - name: "CHECK 23: People and roles: codes kept as a hash, 5 wrong tries wait, Live never locked, who changed what"
+        run: |
+          npx esbuild tools/checks/people-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/people-check.cjs --log-level=error
+          node /tmp/people-check.cjs
+
       - name: QA Summary
         if: success()
         run: |

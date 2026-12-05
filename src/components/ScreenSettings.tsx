@@ -11,6 +11,7 @@ import type { Output } from '@/lib/templates';
 import { ScreenShapePicker } from './ScreenShapePicker';
 import { MotionSettings } from './MotionSettings';
 import { Note, Section, Seg, Sq } from './settings/kit';
+import { logChange } from '@/lib/people';
 import { OutputPreview } from './settings/OutputPreview';
 import type { Pane } from './SettingsPanel';
 
@@ -111,7 +112,12 @@ export function ScreenSettings({ onGo }: { onGo?: (pane: Pane) => void }) {
     for (const { output: o } of OUTPUTS) if (next[o] === displayId) next[o] = null;
     if (output) next[output] = displayId;
     setConfig(next);
-    setConfig(await desktop!.screens.set(next));
+    const saved = await desktop!.screens.set(next);
+    setConfig(saved);
+    // Who changed what (1.19.38)
+    const number = devices.find((d) => d.kind === 'display' && d.display.id === displayId);
+    const where = number && number.kind === 'display' ? `Display ${number.number}` : 'a display';
+    logChange({ part: 'screens', what: output ? `moved the ${NAME[output].toLowerCase()} to ${where}` : `took everything off ${where}`, detail: 'Screens and outputs', undo: { type: 'screens', before: config, after: saved } });
   };
   const setPort = async (name: string, output: ScreenOutput | null) => {
     const dl = desktop!.decklink;

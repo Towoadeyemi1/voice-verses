@@ -243,7 +243,7 @@ const ServicePlanner = () => {
   const isToday = selectedDate.toDateString() === new Date().toDateString();
 
   return (
-    <AppShell
+    <AppShell part="services"
       title="Services"
       subtitle="Plan each service ahead, then present it on the day. The live screen follows today's order."
       actions={

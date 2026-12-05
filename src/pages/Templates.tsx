@@ -87,7 +87,7 @@ const Templates = () => {
   const kindOf = (t: Template) => (t.id.includes('lyrics') ? 'song' : t.id.includes('announce') ? 'announcement' : 'short');
 
   return (
-    <AppShell
+    <AppShell part="media"
       wide
       title="Looks"
       subtitle="How scripture, songs, announcements and countdowns look on each screen. Changes show on the screens straight away."

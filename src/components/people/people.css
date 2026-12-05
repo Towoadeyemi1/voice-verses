@@ -1,0 +1,87 @@
+/* People and roles (1.19.38), as approved in docs/design/roles.html. The overlay, the locked card and
+   the open-once dialog use the Settings tokens (.vvs); the chip sits in the app's own top bars. */
+
+.pp-av { display: inline-grid; place-items: center; flex: none; border-radius: 50%; color: #fff; font-weight: 800; letter-spacing: .01em; }
+
+/* Who is at the booth? */
+.vvs.pp-overlay { position: fixed; inset: 0; z-index: 90; background: var(--s-win); overflow-y: auto; display: grid; grid-template-rows: auto 1fr; }
+.vvs .pp-top { display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--s-line); }
+.vvs .pp-top-title { font-size: 14px; font-weight: 650; color: var(--s-ink-2); margin-right: auto; }
+.vvs .pp-pill { display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border-radius: 999px; background: var(--s-fill-2); font-size: 13px; font-weight: 600; color: var(--s-ink); }
+.vvs .pp-main { width: min(1120px, 100%); margin: 0 auto; padding: 36px 24px 48px; display: grid; gap: 24px; align-content: start; }
+.vvs .pp-h { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; color: var(--s-ink); }
+.vvs .pp-sub { margin: 6px 0 0; font-size: 15px; color: var(--s-ink-2); max-width: 70ch; }
+.vvs .pp-signin { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+.vvs .pp-col { display: grid; gap: 12px; }
+.vvs .pp-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.vvs .pp-person { border: 0; text-align: left; cursor: pointer; min-height: 72px; padding: 12px; border-radius: 16px; background: var(--s-surface); color: var(--s-ink); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; font: inherit; }
+.vvs .pp-person:hover { background: var(--s-raised); }
+.vvs .pp-person[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--s-accent); }
+.vvs .pp-person b { display: block; font-size: 14.5px; overflow-wrap: anywhere; }
+.vvs .pp-person span span { display: block; font-size: 13px; color: var(--s-ink-2); }
+.vvs .pp-person.small { min-height: 56px; padding: 8px 12px; }
+.vvs .pp-pad { background: var(--s-surface); border-radius: 18px; padding: 20px; display: grid; gap: 12px; justify-items: center; text-align: center; }
+.vvs .pp-pad-empty { min-height: 240px; place-content: center; color: var(--s-ink-2); font-size: 15px; }
+.vvs .pp-name { font-size: 18px; color: var(--s-ink); }
+.vvs .pp-label { font-size: 14px; color: var(--s-ink-2); max-width: 30ch; }
+.vvs .pp-dots { display: flex; gap: 12px; }
+.vvs .pp-dots i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--s-ink-3); }
+.vvs .pp-dots i.on { background: var(--s-ink); box-shadow: none; }
+.vvs .pp-problem { margin: 0; min-height: 20px; font-size: 13.5px; font-weight: 600; color: var(--s-warn); max-width: 32ch; }
+.vvs .pp-problem.quiet { font-weight: 500; color: var(--s-ink-2); }
+.vvs .pp-keys { display: grid; grid-template-columns: repeat(3, 64px); gap: 10px; }
+.vvs .pp-keys button { height: 56px; border: 0; border-radius: 14px; background: var(--s-fill-2); color: var(--s-ink); font-size: 20px; font-weight: 650; cursor: pointer; }
+.vvs .pp-keys button:hover:not(:disabled) { background: var(--s-raised); }
+.vvs .pp-keys button:disabled { cursor: default; color: var(--s-ink-2); }
+.vvs .pp-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* A part someone else looks after */
+.vvs.pp-locked { background: var(--s-surface); border-radius: 18px; padding: 22px; display: grid; gap: 12px; max-width: 680px; margin-bottom: 16px; box-shadow: var(--s-lift); }
+.vvs .pp-lockicon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--s-fill-2); color: var(--s-ink); }
+.vvs .pp-lockicon svg { width: 24px; height: 24px; }
+
+/* Open once */
+.vvs.pp-modal-back { position: fixed; inset: 0; z-index: 95; background: rgba(8, 7, 10, .72); display: grid; place-items: center; padding: 16px; overflow-y: auto; }
+.vvs .pp-modal { width: min(460px, 100%); background: var(--s-win); border-radius: 20px; padding: 22px; display: grid; gap: 14px; box-shadow: var(--s-lift), 0 0 0 1px var(--s-line); }
+
+/* The chip in the top bars */
+.pp-who { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 2px 3px 2px 2px; border-radius: 999px; background: hsl(var(--muted)); color: hsl(var(--foreground)); font-size: 13.5px; white-space: nowrap; max-width: 340px; }
+.pp-who .pp-av { font-size: 12px; }
+.pp-who-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pp-who-text b { font-weight: 650; }
+.pp-who-role { color: hsl(var(--muted-foreground)); }
+.pp-who button { min-height: 32px; border: 0; border-radius: 999px; padding: 0 12px; background: hsl(var(--card)); color: hsl(var(--foreground)); font-size: 13px; font-weight: 600; cursor: pointer; }
+.pp-who button:hover { background: hsl(var(--background)); }
+
+@media (max-width: 1500px) { .pp-who-role { display: none; } }
+@media (max-width: 900px) { .vvs .pp-signin { grid-template-columns: minmax(0, 1fr); } }
+
+/* Settings → People and roles */
+.vvs .pp-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vvs .pp-add input { flex: 1 1 240px; }
+.vvs .pp-add select { flex: 0 1 220px; }
+.vvs .pp-parts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.vvs .pp-part { display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px; border-radius: 8px; background: var(--s-fill-2); font-size: 13px; font-weight: 600; color: var(--s-ink); }
+.vvs .pp-tag { color: var(--s-warn); }
+.vvs .pp-row-icon { width: 22px; height: 22px; color: var(--s-ink-2); flex: none; }
+.vvs .pp-chev { width: 18px; height: 18px; color: var(--s-ink-2); }
+.vvs .pp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 18px; align-items: start; }
+.vvs .pp-presets { display: grid; gap: 8px; }
+.vvs .pp-presets > b { font-size: 14px; }
+.vvs .pp-preset { border: 0; text-align: left; cursor: pointer; padding: 12px 14px; border-radius: 14px; background: var(--s-surface); color: var(--s-ink); font: inherit; display: grid; gap: 2px; min-height: 56px; }
+.vvs .pp-preset:hover { background: var(--s-raised); }
+.vvs .pp-preset b { font-size: 14.5px; }
+.vvs .pp-preset span { font-size: 13px; color: var(--s-ink-2); }
+.vvs .pp-preset[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--s-accent); }
+.vvs .pp-always { font-size: 13px; font-weight: 600; color: var(--s-ink-2); padding: 0 6px; white-space: nowrap; }
+.vvs .pp-log { display: grid; grid-template-columns: 84px 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 16px; min-height: 60px; }
+.vvs .pp-log + .pp-log { border-top: 1px solid var(--s-line); }
+.vvs .pp-log time { font-size: 13px; color: var(--s-ink-2); font-variant-numeric: tabular-nums; }
+.vvs .pp-log .t { display: block; font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
+.vvs .pp-log .d { display: block; font-size: 13px; color: var(--s-ink-2); }
+.vvs .pp-app { background: var(--s-fill-2); color: var(--s-ink); }
+@media (max-width: 1100px) { .vvs .pp-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .vvs .pp-log { grid-template-columns: 36px minmax(0, 1fr); } .vvs .pp-log time { grid-column: 2; } .vvs .pp-log > :last-child { grid-column: 2; justify-self: start; } }
+.vvs.pp-locked.inset { margin: 4px 28px 20px; }
+/* Beside the page pills (AppShell): the name only where there is room */
+@media (max-width: 1799px) { .pp-who.compact .pp-who-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
