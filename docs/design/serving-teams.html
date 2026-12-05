@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serving Teams</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+ * Foundation design kit (from Voice Verses, 26 Nov 2026). Drop this file into any web app
+ * (plain HTML, React, Vue, Svelte, Electron, a Tailwind or shadcn project) and use the f-
+ * classes, or read the values and rebuild them in your own system. FOUNDATION.md §3 says
+ * why each choice was made; reference.html shows every part in both themes.
+ *
+ * The look: like an app Apple designed. Warm graphite in the dark, warm paper in the light,
+ * never stark white or cold grey. Colour carries meaning and always has words with it.
+ * Structure comes from space and light, not borders. One obvious main action.
+ *
+ * Theme: dark by default (set data-theme="light" on <html> for light, or remove the dark
+ * default below to follow the system). Brand colour: set --f-accent (and --f-accent-ink).
+ */
+
+/* ---------------------------------------------------------------- Tokens: dark (default) */
+:root {
+  /* Surfaces, darkest to lightest: warm graphite (a slight violet bias, never blue-grey) */
+  --f-page: #0e0d10;        /* behind everything */
+  --f-sunken: #121114;      /* sidebars, wells, "the room" */
+  --f-win: #161518;         /* the window */
+  --f-surface: #1f1d22;     /* grouped lists, cards */
+  --f-raised: #26232a;      /* hover, the chosen segment, floating cards */
+  /* Ink: three levels only */
+  --f-ink: #f4f1f6;
+  --f-ink-2: #b2abb7;       /* secondary text, descriptions */
+  --f-ink-3: #78727e;       /* captions, small labels, disabled */
+  /* Lines and fills (translucent, so they work on any surface) */
+  --f-line: rgba(255, 245, 255, .07);
+  --f-fill: rgba(255, 245, 255, .05);
+  --f-fill-2: rgba(255, 245, 255, .09);
+  --f-glass: rgba(30, 28, 34, .72);
+  /* Brand (the "team colour"): selection and the app's own actions; small areas only */
+  --f-accent: #f0b44a;
+  --f-accent-ink: #2a1d04;  /* text on a solid accent */
+  --f-accent-soft: rgba(240, 180, 74, .16);
+  /* Meaning colours: reserved, always with their words */
+  --f-live: #ff453a;        /* ON AIR / live / destructive-now */
+  --f-next: #30d158;        /* NEXT / ready to go */
+  --f-warn: #f5a524;        /* needs a look (never red or green) */
+  --f-warn-soft: rgba(245, 165, 36, .14);
+  /* Depth: only what floats gets a shadow */
+  --f-lift: 0 1px 1px rgba(0, 0, 0, .25), 0 8px 24px rgba(0, 0, 0, .28);
+  --f-float: 0 24px 64px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 245, 255, .07);
+  --f-glow: .28;            /* ambient light strength */
+  color-scheme: dark;
+
+  /* Icon squares and category colours: two-colour gradients at 135° */
+  --f-i-gold: linear-gradient(135deg, #fbbf24, #d97706);
+  --f-i-blue: linear-gradient(135deg, #60a5fa, #2563eb);
+  --f-i-violet: linear-gradient(135deg, #a78bfa, #7c3aed);
+  --f-i-teal: linear-gradient(135deg, #2dd4bf, #0d9488);
+  --f-i-indigo: linear-gradient(135deg, #818cf8, #4f46e5);
+  --f-i-orange: linear-gradient(135deg, #fb923c, #ea580c);
+  --f-i-rose: linear-gradient(135deg, #fb7185, #e11d48);
+  --f-i-green: linear-gradient(135deg, #4ade80, #16a34a);
+  --f-i-slate: linear-gradient(135deg, #94a3b8, #475569);
+  --f-i-pink: linear-gradient(135deg, #f472b6, #db2777);
+  --f-i-auto: linear-gradient(135deg, #f0b44a, #f472b6 55%, #8b5cf6); /* the automation's sign */
+
+  /* Type */
+  --f-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", Figtree, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --f-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", Figtree, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --f-read: Newsreader, "New York", "Iowan Old Style", Georgia, serif;   /* long reading text */
+  --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* Type scale (px): label 11 · caption 12.5 · small 13 · ui 13.5 · body 14 · row title 14.5 ·
+     section 15 · card title 16-17 · page title 22-24 · hero 30 · display reading 34-60 */
+
+  /* Radius: a small set */
+  --f-r-window: 16px; --f-r-card: 14px; --f-r-monitor: 12px; --f-r-control: 10px; --f-r-small: 8px; --f-r-pill: 999px;
+  /* Spacing (px): 2 4 6 8 10 12 14 16 18 20 24 28 30 40 */
+  /* Motion: short and meaningful */
+  --f-fast: 150ms; --f-base: 200ms; --f-slow: 300ms; --f-ease: cubic-bezier(.4, 0, .2, 1);
+}
+
+/* ---------------------------------------------------------------- Tokens: light ("warm paper") */
+:root[data-theme="light"] {
+  --f-page: #efebe5; --f-sunken: #ebe6de; --f-win: #f7f4ef; --f-surface: #ffffff; --f-raised: #ffffff;
+  --f-ink: #1d1b20; --f-ink-2: #5d5862; --f-ink-3: #96909b;
+  --f-line: rgba(40, 30, 50, .08); --f-fill: rgba(40, 30, 50, .05); --f-fill-2: rgba(40, 30, 50, .08);
+  --f-glass: rgba(250, 247, 242, .72);
+  --f-accent: #d9961f; --f-accent-ink: #2a1d04; --f-accent-soft: rgba(217, 150, 31, .15);
+  --f-live: #ff3b30; --f-next: #1fa84b; --f-warn: #c9780a; --f-warn-soft: rgba(217, 140, 20, .13);
+  --f-lift: 0 1px 2px rgba(20, 15, 30, .05), 0 8px 28px rgba(20, 15, 30, .08);
+  --f-float: 0 24px 64px rgba(20, 15, 30, .18), 0 0 0 1px rgba(40, 30, 50, .08);
+  --f-glow: .12;
+  color-scheme: light;
+}
+/* To follow the system instead of defaulting to dark, use this in place of the dark default:
+   @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { ...the light values... } } */
+
+/* ---------------------------------------------------------------- Base */
+.f-app, .f-root {
+  background: var(--f-win); color: var(--f-ink);
+  font: 14px/1.45 var(--f-ui); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+.f-root * { box-sizing: border-box; }
+.f-root :where(h1, h2, h3, h4) { font-family: var(--f-display); font-weight: 700; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+.f-root :where(button) { font: inherit; color: inherit; }
+.f-root :where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--f-accent); outline-offset: 2px; border-radius: var(--f-r-control); }
+.f-num { font-variant-numeric: tabular-nums; }
+.f-read { font-family: var(--f-read); }
+.f-root ::selection { background: var(--f-accent-soft); }
+.f-root * { scrollbar-color: color-mix(in srgb, var(--f-ink-3) 55%, transparent) transparent; }
+@media (prefers-reduced-motion: reduce) {
+  .f-root *, .f-root *::before, .f-root *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------------------------------------------------------------- The app fills the window */
+/* A full-window grid; columns never grow past their content (minmax(0,1fr)), so a long item can't widen the page */
+.f-app { position: relative; height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+/* Ambient light: the app's colour comes from what it shows (set --f-c1 / --f-c2 from the content) */
+.f-ambient { position: absolute; inset: 0; pointer-events: none; opacity: var(--f-glow); transition: background 1.2s ease;
+  background: radial-gradient(45% 60% at 82% 40%, var(--f-c1, #ff8a3d), transparent 70%), radial-gradient(35% 45% at 72% 95%, var(--f-c2, #ffb020), transparent 70%); }
+.f-app > :not(.f-ambient) { position: relative; }
+/* Glass only where content scrolls under it: the toolbar and the command palette */
+.f-toolbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; min-height: 64px; padding: 0 24px;
+  background: var(--f-glass); backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5); }
+.f-capsule { display: inline-flex; align-items: center; gap: 12px; height: 42px; padding: 0 6px 0 14px; border-radius: 21px; background: var(--f-glass); box-shadow: 0 0 0 1px var(--f-line); font-size: 14px; font-weight: 500; }
+
+/* ---------------------------------------------------------------- Sidebar and navigation */
+.f-sidebar { background: var(--f-sunken); padding: 18px 12px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; }
+.f-group { display: flex; flex-direction: column; gap: 2px; }
+.f-label { margin: 0 10px 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--f-ink-3); }
+.f-nav { display: flex; align-items: center; gap: 11px; min-height: 40px; padding: 6px 10px; border: 0; border-radius: var(--f-r-control); background: none; cursor: pointer; text-align: left; font-size: 14px; font-weight: 500; color: var(--f-ink); }
+.f-nav:hover { background: var(--f-fill); }
+.f-nav[aria-current="page"] { background: var(--f-accent-soft); font-weight: 650; }
+.f-nav .f-count { margin-left: auto; }
+/* Icon squares: white glyph on a two-colour gradient */
+.f-sq { width: 28px; height: 28px; flex: none; border-radius: 8px; display: grid; place-items: center; color: #fff; box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .18); background: var(--f-i-slate); }
+.f-sq svg { width: 16px; height: 16px; }
+.f-sq.lg { width: 40px; height: 40px; border-radius: 11px; } .f-sq.lg svg { width: 22px; height: 22px; }
+.f-sq.sm { width: 22px; height: 22px; border-radius: 6px; } .f-sq.sm svg { width: 13px; height: 13px; }
+
+/* ---------------------------------------------------------------- Pages, sections, grouped rows */
+.f-page { padding: 4px 28px 40px; display: flex; flex-direction: column; gap: 30px; max-width: 980px; }
+.f-pagehead { position: sticky; top: 0; z-index: 5; padding: 18px 28px 14px; background: color-mix(in srgb, var(--f-win) 85%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.f-pagehead h2 { font-size: 24px; line-height: 1.15; }
+.f-pagehead p { margin: 2px 0 0; color: var(--f-ink-2); font-size: 14px; }
+.f-section { display: flex; flex-direction: column; gap: 10px; }
+.f-section > header { display: flex; align-items: center; gap: 12px; min-height: 36px; }
+.f-section > header h3 { font-size: 15px; line-height: 1.3; font-weight: 650; letter-spacing: 0; flex: 1; }
+.f-hint { margin: 0; font-size: 13px; color: var(--f-ink-2); max-width: 66ch; }
+/* One soft surface holds a group of rows; hairlines start after the icon; no borders, no boxes inside boxes */
+.f-list { background: var(--f-surface); border-radius: var(--f-r-card); overflow: hidden; }
+.f-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; min-height: 60px; position: relative; }
+.f-row + .f-row::before { content: ""; position: absolute; top: 0; right: 0; left: 58px; border-top: 1px solid var(--f-line); }
+.f-list.plain .f-row + .f-row::before { left: 16px; }
+.f-row .text { flex: 1; min-width: 0; }
+.f-row .t { display: block; font-size: 14.5px; font-weight: 600; }
+.f-row .d { display: block; font-size: 13px; color: var(--f-ink-2); margin-top: 1px; }
+.f-row.attention { background: linear-gradient(90deg, var(--f-warn-soft), transparent 55%); }
+.f-row.clickable { cursor: pointer; } .f-row.clickable:hover { background: var(--f-fill); }
+/* A picture of the real thing opens a page: a hero card with a soft accent light */
+.f-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 20px; border-radius: 16px;
+  background: radial-gradient(70% 140% at 0% 0%, var(--f-accent-soft), transparent 60%), var(--f-surface); }
+.f-hero h4 { font-size: 20px; line-height: 1.2; }
+.f-hero .sub { margin: 3px 0 0; color: var(--f-ink-2); font-size: 13.5px; }
+.f-glyph { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; color: #fff; background: var(--f-i-orange); box-shadow: var(--f-lift); }
+.f-glyph svg { width: 32px; height: 32px; }
+.f-note { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: var(--f-r-card); background: var(--f-fill); font-size: 13.5px; color: var(--f-ink-2); }
+.f-note b { color: var(--f-ink); } .f-note svg { width: 20px; height: 20px; flex: none; color: var(--f-accent); } .f-note.warn svg { color: var(--f-warn); }
+.f-well { border-radius: var(--f-r-card); background: var(--f-sunken); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------------------------------------------------------------- Controls (all ≥ 36px to hit) */
+.f-btn { min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--f-r-control); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: 13.5px; font-weight: 600; white-space: nowrap; background: var(--f-fill-2); color: var(--f-ink); transition: filter var(--f-fast) var(--f-ease), background var(--f-fast) var(--f-ease); }
+.f-btn:hover:not(:disabled) { filter: brightness(1.12); }
+.f-btn:active:not(:disabled) { transform: scale(.985); }
+.f-btn:disabled { opacity: .5; cursor: default; }
+.f-btn svg { width: 16px; height: 16px; }
+.f-btn.primary { background: var(--f-accent); color: var(--f-accent-ink); }  /* only the one confirming action in a small form */
+.f-btn.soft { background: var(--f-accent-soft); color: var(--f-accent); }   /* a row's fix or main action */
+.f-btn.ghost { background: none; color: var(--f-ink-2); } .f-btn.ghost:hover:not(:disabled) { background: var(--f-fill); color: var(--f-ink); filter: none; }
+.f-btn.link { background: none; padding: 0; min-height: 32px; color: var(--f-accent); }
+.f-iconbtn { width: 36px; height: 36px; flex: none; border: 0; border-radius: var(--f-r-control); background: var(--f-fill); color: var(--f-ink-2); display: grid; place-items: center; cursor: pointer; }
+.f-iconbtn:hover { background: var(--f-fill-2); color: var(--f-ink); } .f-iconbtn svg { width: 18px; height: 18px; }
+.f-kbd { font: 600 11.5px var(--f-ui); padding: 2px 6px; border-radius: 6px; background: var(--f-fill-2); color: var(--f-ink-3); }
+
+/* The one main action: a quiet raised graphite button, its icon in the meaning colour when ready.
+   Never a large slab of the brand colour next to the live and next colours. */
+.f-main { width: 100%; height: 56px; border: 0; border-radius: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+  font: 600 17px var(--f-display); letter-spacing: -.01em; color: var(--f-ink);
+  background: linear-gradient(#35333b, #29272e);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 0 0 1px rgba(255, 255, 255, .06), 0 12px 28px -14px rgba(0, 0, 0, .9);
+  transition: transform .12s var(--f-ease), background var(--f-fast); }
+.f-main:hover { background: linear-gradient(#3b3941, #2e2c33); }
+.f-main:active { transform: scale(.985); }
+.f-main svg { width: 18px; height: 18px; color: var(--f-next); }
+.f-main .f-kbd { background: rgba(255, 255, 255, .07); }
+/* On a pale tint in the light theme, amber text needs to be darker to read well */
+:root[data-theme="light"] :is(.f-btn.soft, .f-btn.link, .f-pill.accent, .f-card .kicker, .f-palette li span) { color: color-mix(in srgb, var(--f-accent) 62%, var(--f-ink)); }
+:root[data-theme="light"] :is(.f-pill.warn, .f-ready.todo) { color: color-mix(in srgb, var(--f-warn) 75%, var(--f-ink)); }
+:root[data-theme="light"] .f-main { background: linear-gradient(#fbfaf7, #ece8e1); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px var(--f-line), 0 12px 28px -16px rgba(20, 15, 30, .35); }
+
+/* Switch: the brand colour when on */
+.f-switch { position: relative; width: 46px; height: 28px; flex: none; border: 0; padding: 0; border-radius: 999px; cursor: pointer; background: var(--f-fill-2); transition: background var(--f-base); }
+.f-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform var(--f-base) var(--f-ease); }
+.f-switch[aria-checked="true"] { background: var(--f-accent); }
+.f-switch[aria-checked="true"]::after { transform: translateX(18px); }
+/* Segmented control: 2 to 4 short choices */
+.f-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 11px; background: var(--f-fill); }
+.f-seg button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: none; cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--f-ink-2); display: inline-flex; align-items: center; gap: 6px; }
+.f-seg button:hover { color: var(--f-ink); }
+.f-seg button[aria-pressed="true"], .f-seg button[aria-checked="true"] { background: var(--f-raised); color: var(--f-ink); box-shadow: var(--f-lift); }
+.f-seg .dot { width: 7px; height: 7px; border-radius: 50%; }
+/* Inputs */
+.f-input { min-height: 36px; border: 0; border-radius: 9px; background: var(--f-fill-2); padding: 0 12px; font: 500 14px var(--f-ui); color: var(--f-ink); outline: none; min-width: 0; }
+.f-input:focus-visible { box-shadow: 0 0 0 2px var(--f-accent); }
+.f-input::placeholder { color: var(--f-ink-3); }
+/* Choice cards: a choice that needs a sentence; chosen = a 2px brand ring, a soft light and a tick */
+.f-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.f-choice { position: relative; border: 0; text-align: left; cursor: pointer; padding: 16px; border-radius: 16px; background: var(--f-surface); color: var(--f-ink); display: flex; flex-direction: column; gap: 6px; }
+.f-choice:hover { background: var(--f-raised); }
+.f-choice[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--f-accent); background: radial-gradient(90% 120% at 100% 0%, var(--f-accent-soft), transparent 70%), var(--f-surface); }
+.f-choice b { font-size: 16px; letter-spacing: -.01em; } .f-choice .p { font-size: 13px; color: var(--f-ink-2); }
+.f-choice .f-tick { position: absolute; top: 14px; right: 14px; width: 22px; height: 22px; border-radius: 50%; display: none; place-items: center; background: var(--f-accent); color: var(--f-accent-ink); font-size: 13px; font-weight: 800; }
+.f-choice[aria-checked="true"] .f-tick { display: grid; }
+.f-bars { margin-top: auto; padding-top: 6px; display: flex; gap: 3px; }
+.f-bars i { flex: 1; height: 4px; border-radius: 2px; background: var(--f-fill-2); } .f-bars i.on { background: var(--f-accent); }
+
+/* ---------------------------------------------------------------- Status (words + shape, never colour alone) */
+.f-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--f-fill-2); color: var(--f-ink-2); white-space: nowrap; }
+.f-pill.accent { background: var(--f-accent-soft); color: var(--f-accent); }
+.f-pill.warn { background: var(--f-warn-soft); color: var(--f-warn); }
+.f-pill.live { background: color-mix(in srgb, var(--f-live) 18%, transparent); color: var(--f-live); }
+.f-pill.next { background: color-mix(in srgb, var(--f-next) 18%, transparent); color: var(--f-next); }
+.f-mark { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--f-fill-2); color: var(--f-ink-2); }   /* fine: a grey tick */
+.f-mark.warn { background: var(--f-warn-soft); color: var(--f-warn); }                                                                                       /* needs a look */
+.f-mark svg { width: 16px; height: 16px; }
+.f-ready { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 700; background: var(--f-fill-2); color: var(--f-ink-2); }
+.f-ready.todo { background: var(--f-warn-soft); color: var(--f-warn); }
+.f-ring { --p: .6; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; position: relative; flex: none;
+  background: conic-gradient(var(--f-accent) calc(var(--p) * 360deg), var(--f-fill-2) 0); }
+.f-ring::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--f-surface); }
+.f-ring b { position: relative; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- Live and next (program and preview) */
+.f-label-row { display: flex; align-items: center; gap: 8px; min-height: 30px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.f-label-row .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.f-label-row .detail { color: var(--f-ink-3); font-weight: 500; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.f-label-row .end { margin-left: auto; display: flex; gap: 2px; flex: none; }
+.f-monitor { position: relative; aspect-ratio: var(--f-shape, 16 / 9); border-radius: var(--f-r-card); overflow: hidden; background: #000; color: #fff; }   /* monitors stay dark in both themes */
+.f-monitor.live { box-shadow: 0 0 0 2px var(--f-live), 0 18px 50px -22px var(--f-live); }   /* the full frame, and the word "Live" beside it */
+.f-monitor.next { box-shadow: 0 0 0 2px var(--f-next); }
+.f-monitor .progress { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--f-live); transition: width var(--f-slow); }
+
+/* ---------------------------------------------------------------- Timeline of parts (sideways, tinted, current solid) */
+.f-timeline { display: flex; gap: 3px; overflow-x: auto; scrollbar-width: none; }
+.f-timeline::-webkit-scrollbar { display: none; }
+.f-part { --c: #7c8ab8; flex-shrink: 0; height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; font-weight: 600;
+  background: color-mix(in oklab, var(--c) 18%, transparent); color: var(--f-ink); }
+.f-part::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.f-part small { font-size: 12px; font-weight: 500; color: var(--f-ink-3); }
+.f-part.past { opacity: .45; }
+.f-part.current { background: var(--c); color: #fff; } .f-part.current::before { background: #fff; } .f-part.current small { color: rgba(255, 255, 255, .78); }
+.f-part.ready { box-shadow: inset 0 0 0 2px var(--f-next); }
+
+/* ---------------------------------------------------------------- Floating layers */
+.f-palette { width: min(620px, calc(100vw - 32px)); border-radius: 18px; overflow: hidden; background: var(--f-glass); backdrop-filter: blur(30px) saturate(1.6); -webkit-backdrop-filter: blur(30px) saturate(1.6); box-shadow: var(--f-float); }
+.f-palette input { width: 100%; height: 58px; border: 0; background: transparent; padding: 0 22px; font: 500 18px var(--f-ui); color: var(--f-ink); outline: none; border-bottom: 1px solid var(--f-line); }
+.f-palette ul { list-style: none; margin: 0; padding: 8px; }
+.f-palette li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; font-size: 15px; cursor: pointer; }
+.f-palette li[aria-selected="true"] { background: var(--f-accent-soft); }
+.f-palette li span { margin-left: auto; color: var(--f-ink-3); font-size: 13px; }
+.f-card { border-radius: 18px; padding: 18px 20px; background: var(--f-raised); box-shadow: var(--f-float); display: flex; flex-direction: column; gap: 10px; }   /* a dialog or guide card */
+.f-card .kicker { display: inline-flex; align-self: flex-start; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--f-accent-soft); color: var(--f-accent); }
+.f-card .say { font-size: 19px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; }
+.f-card .note { font-size: 13.5px; color: var(--f-ink-2); }
+.f-card .acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+/* ---------------------------------------------------------------- Practice and automation */
+/* Practice: a striped violet band along the bottom, with its words and a way out */
+.f-practice { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px 16px; font-size: 14px; font-weight: 600; color: #fff;
+  background: repeating-linear-gradient(135deg, rgba(124, 58, 237, .92) 0 18px, rgba(109, 40, 217, .92) 18px 36px); }
+.f-practice.real { background: repeating-linear-gradient(135deg, rgba(220, 38, 38, .92) 0 18px, rgba(185, 28, 28, .92) 18px 36px); }   /* a lesson that does touch the real world */
+/* The automation's one sign: a small warm orb that breathes (still with reduced motion) */
+.f-orb { width: 18px; height: 18px; border-radius: 50%; flex: none; background: radial-gradient(circle at 35% 30%, #fff6 0, transparent 40%), var(--f-i-auto); box-shadow: 0 0 12px rgba(244, 114, 182, .35); animation: f-breathe 4s ease-in-out infinite; }
+.f-orb.still { animation: none; }
+@keyframes f-breathe { 50% { transform: scale(1.08); box-shadow: 0 0 18px rgba(244, 114, 182, .5); } }
+
+html, body { margin: 0; }
+body { background: var(--f-page); }
+.bp-root { background: var(--f-page); color: var(--f-ink); font: 14px/1.45 var(--f-ui); -webkit-font-smoothing: antialiased; min-height: 100vh; padding: 20px max(16px, env(safe-area-inset-right, 0px)) 90px max(16px, env(safe-area-inset-left, 0px)); box-sizing: border-box; }
+.bp-window { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 250px minmax(0, 1fr); border-radius: var(--f-r-window); overflow: hidden; background: var(--f-win); box-shadow: var(--f-float); }
+.bp-main { min-width: 0; }
+.bp-cards { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.bp-cards .f-choice { padding: 14px 14px 12px; gap: 2px; }
+.bp-cards .f-choice b { font-size: 15px; }
+.bp-yours { position: absolute; right: 12px; top: 12px; }
+.f-choice[aria-checked="true"] .bp-yours { display: none; }
+.bp-short { font-size: 12.5px; font-weight: 700; color: var(--f-ink-3); margin-left: 4px; letter-spacing: .02em; }
+.bp-progress { display: block; height: 4px; border-radius: 2px; background: var(--f-fill-2); margin-top: 8px; overflow: hidden; max-width: 320px; }
+.bp-progress span { display: block; height: 100%; background: var(--f-accent); }
+[data-in]:not(.shown) { display: none !important; }
+.bp-demo { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 10; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 16px; background: rgba(28,27,32,.92); color: #f4f2f6; box-shadow: 0 12px 34px rgba(0,0,0,.4); font-size: 12.5px; max-width: calc(100vw - 24px); overflow-x: auto; }
+.bp-demo .tag { color: rgba(255,255,255,.55); white-space: nowrap; }
+.bp-demo .grp { display: flex; gap: 2px; padding: 2px; border-radius: 11px; background: rgba(255,255,255,.08); }
+.bp-demo button { height: 30px; padding: 0 11px; border: 0; border-radius: 9px; background: none; white-space: nowrap; color: rgba(255,255,255,.72); font: 600 12.5px var(--f-ui); cursor: pointer; }
+.bp-demo button[aria-pressed="true"] { background: rgba(255,255,255,.16); color: #fff; }
+@media (max-width: 820px) { .bp-window { grid-template-columns: 1fr; } .bp-window .f-sidebar { display: none; } .f-page { padding: 4px 16px 32px; } .f-pagehead { padding: 16px; } }
+/* Planning Center mock-up (29 Nov 2026) */
+/* Readable at 4.5:1 in both themes (1.19.19): labels in the second ink, accent words darker on light */
+.f-label { color: var(--f-ink-2); }
+:root[data-theme="light"] .f-btn.soft, :root[data-theme="light"] .f-pill.accent { color: #8a5a06; }
+:root[data-theme="light"] .pc-num { color: #8a5a06; }
+.pc-part { color: var(--f-ink-2) !important; }
+:root[data-theme="light"] .pc-ok { color: #0f6b2c; }
+:root[data-theme="light"] .pc-banner.warn .pc-num { color: #7a4f00 !important; }
+:root[data-theme="light"] .pc-banner.warn .f-btn.soft { color: #6e4700; }
+:root[data-theme="light"] .pc-change .k.add { color: #0f6b2c; }
+:root[data-theme="light"] .pc-change .k.chg { color: #7a4f00; }
+.pc-steps { counter-reset: step; }
+.pc-steps .f-row { align-items: flex-start; }
+.pc-num { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--f-accent-soft); color: var(--f-accent); font-weight: 800; font-size: 14px; }
+.pc-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+.pc-fields label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--f-ink-2); }
+.pc-fields .f-input { width: 100%; }
+.pc-ok { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--f-next) 20%, transparent); color: var(--f-next); font-weight: 800; }
+.pc-map { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr); gap: 0; background: var(--f-surface); border-radius: var(--f-r-card); overflow: hidden; }
+.pc-map > div { padding: 12px 16px; border-top: 1px solid var(--f-line); font-size: 13.5px; }
+.pc-map > div:nth-child(-n+2) { border-top: 0; }
+.pc-map .from { font-weight: 650; }
+.pc-map .to { color: var(--f-ink-2); }
+.pc-map .to b { color: var(--f-ink); font-weight: 600; }
+.pc-select { min-height: 36px; border: 0; border-radius: 9px; background: var(--f-fill-2); padding: 0 12px; font: 600 13.5px var(--f-ui); color: var(--f-ink); }
+.pc-day { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.pc-svc { background: var(--f-surface); border-radius: var(--f-r-card); padding: 14px 16px; display: grid; gap: 4px; }
+.pc-svc[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--f-accent); }
+.pc-svc .t { font-size: 15px; font-weight: 700; }
+.pc-svc .d { font-size: 13px; color: var(--f-ink-2); }
+.pc-part { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--f-ink-3); padding: 14px 16px 4px; }
+.pc-banner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 16px; border-radius: var(--f-r-card); background: var(--f-surface); }
+.pc-banner.warn { background: var(--f-warn-soft); }
+.pc-banner .t { font-weight: 700; font-size: 14.5px; }
+.pc-banner .d { font-size: 13px; color: var(--f-ink-2); }
+.pc-banner .acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.pc-change { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; padding: 10px 16px; font-size: 13.5px; border-top: 1px solid var(--f-line); }
+.pc-change .k { font-weight: 700; font-size: 12px; }
+.pc-change .k.add { color: var(--f-next); } .pc-change .k.chg { color: var(--f-accent); } .pc-change .k.keep { color: var(--f-ink-2); }
+@media (max-width: 820px) { .pc-map { grid-template-columns: 1fr; } .pc-map > div:nth-child(2n) { border-top: 0; padding-top: 0; } .pc-banner { grid-template-columns: auto minmax(0, 1fr); } .pc-banner .acts { grid-column: 1 / -1; justify-content: flex-start; } }
+
+/* Sermon preparation and the pulpit (1 Dec 2026) */
+.sp-wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 18px; }
+.sp-ipad { border-radius: 34px; padding: 14px; background: #0a090c; box-shadow: var(--f-float), inset 0 0 0 2px rgba(255,255,255,.06); }
+:root[data-theme="light"] .sp-ipad { background: #2a2730; }
+.sp-screen { border-radius: 22px; overflow: hidden; background: var(--f-win); min-height: 760px; display: grid; grid-template-rows: auto minmax(0,1fr); }
+.sp-top { display: flex; align-items: center; gap: 10px; padding: 12px 18px; background: var(--f-sunken); flex-wrap: wrap; }
+.sp-top .title { font-weight: 700; font-size: 15px; margin-right: auto; }
+.sp-conn { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--f-fill-2); font-size: 13.5px; font-weight: 600; }
+.sp-conn i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--f-fill-2); font-style: normal; font-size: 12px; font-weight: 800; }
+.sp-conn.warn { background: var(--f-warn-soft); }
+.sp-body { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 0; }
+.sp-side { background: var(--f-sunken); padding: 14px 10px; display: grid; align-content: start; gap: 2px; }
+.sp-main { padding: 22px 26px; overflow: hidden; display: grid; align-content: start; gap: 16px; }
+.sp-h { font-size: 24px; font-weight: 750; letter-spacing: -.02em; margin: 0; }
+.sp-sub { color: var(--f-ink-2); font-size: 14px; margin: 2px 0 0; }
+.sp-card { background: var(--f-surface); border-radius: 16px; padding: 16px; display: grid; gap: 6px; }
+.sp-card .t { font-weight: 700; font-size: 16px; }
+.sp-card .d { color: var(--f-ink-2); font-size: 13.5px; }
+.sp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.sp-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sp-write { display: grid; grid-template-columns: 200px minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.sp-outline { display: grid; gap: 4px; }
+.sp-outline b { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--f-ink-2); margin: 0 6px 4px; }
+.sp-outline span { padding: 9px 10px; border-radius: 10px; font-size: 14px; }
+.sp-outline span[aria-current] { background: var(--f-accent-soft); font-weight: 650; }
+.sp-doc { display: grid; gap: 12px; font-size: 15.5px; line-height: 1.55; }
+.sp-doc h3 { font-size: 18px; margin: 6px 0 0; }
+.sp-doc p { margin: 0; }
+.sp-verse { border-radius: 14px; background: var(--f-surface); padding: 12px 14px; display: grid; gap: 6px; box-shadow: inset 3px 0 0 var(--f-accent); }
+.sp-verse .ref { font-weight: 700; font-size: 14px; display: flex; gap: 8px; align-items: center; }
+.sp-verse .txt { font-family: var(--f-read); font-size: 16.5px; line-height: 1.45; }
+.sp-help { background: var(--f-surface); border-radius: 16px; padding: 14px; display: grid; gap: 10px; }
+.sp-help h4 { margin: 0; font-size: 14.5px; }
+.sp-tabs { display: inline-flex; gap: 2px; padding: 2px; border-radius: 10px; background: var(--f-fill-2); }
+.sp-tabs button { min-height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--f-ink-2); font: 600 13px var(--f-ui); }
+.sp-tabs button[aria-selected="true"] { background: var(--f-raised); color: var(--f-ink); box-shadow: var(--f-lift); }
+.sp-sugg { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--f-line); font-size: 13.5px; }
+.sp-sugg .r { font-weight: 650; }
+.sp-sugg .w { color: var(--f-ink-2); font-size: 13px; }
+.sp-foot { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13.5px; color: var(--f-ink-2); padding-top: 6px; border-top: 1px solid var(--f-line); }
+/* The pulpit */
+.sp-pulpit { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; padding: 20px 24px; align-content: start; }
+.sp-notes { display: grid; gap: 14px; }
+.sp-notes .pt { font-size: 26px; font-weight: 750; letter-spacing: -.01em; }
+.sp-notes .say { font-size: 20px; line-height: 1.5; color: var(--f-ink); }
+.sp-big { border-radius: 18px; background: var(--f-surface); padding: 16px 18px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 14px; align-items: center; }
+.sp-big .ref { font-weight: 750; font-size: 18px; }
+.sp-big .txt { font-family: var(--f-read); font-size: 19px; line-height: 1.4; margin-top: 4px; }
+.sp-show { min-height: 56px; min-width: 128px; padding: 0 18px; border: 0; border-radius: 14px; font: 700 17px var(--f-ui); background: var(--f-accent); color: var(--f-accent-ink); cursor: pointer; }
+.sp-show.next { background: var(--f-fill-2); color: var(--f-ink); }
+.sp-live { border-radius: 16px; background: var(--f-surface); padding: 12px; display: grid; gap: 8px; }
+.sp-live .lbl { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+.sp-live .lbl i { width: 9px; height: 9px; border-radius: 50%; background: var(--f-live); }
+.sp-mon { aspect-ratio: 16/9; border-radius: 10px; background: radial-gradient(80% 90% at 50% 40%, #1b2440, #070912); box-shadow: inset 0 0 0 2px var(--f-live); color: #fff; display: grid; place-items: center; text-align: center; padding: 14px; font-family: var(--f-read); font-size: 13.5px; }
+.sp-banner { border-radius: 14px; padding: 12px 14px; background: var(--f-warn-soft); font-size: 14px; }
+.sp-banner b { display: block; }
+.sp-pair { max-width: 560px; margin: 30px auto; display: grid; gap: 14px; }
+.sp-code { display: flex; gap: 8px; }
+.sp-code span { width: 52px; height: 60px; border-radius: 12px; background: var(--f-fill-2); display: grid; place-items: center; font: 750 26px var(--f-ui); }
+.sp-fp { font-family: var(--f-mono); font-weight: 700; letter-spacing: .08em; font-size: 18px; padding: 4px 10px; border-radius: 8px; background: var(--f-fill-2); }
+.sp-how { background: var(--f-win); border-radius: var(--f-r-window); box-shadow: var(--f-float); padding: 6px 0 10px; }
+.f-label { color: var(--f-ink-2); }
+:root[data-theme="light"] .f-btn.soft { color: #8a5a06; }
+/* On the bar's darker paper */
+:root[data-theme="light"] .sp-top .f-btn.soft { color: #6e4700; }
+@media (max-width: 1100px) { .sp-write { grid-template-columns: minmax(0,1fr); } .sp-outline { display: none; } .sp-pulpit { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 820px) { .sp-body { grid-template-columns: minmax(0,1fr); } .sp-side { display: none; } .sp-ipad { padding: 6px; border-radius: 20px; } }
+
+/* The pulpit, steady and listening (1 Dec 2026) */
+.cm-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.cm-mac { border-radius: 18px; padding: 10px; background: #0a090c; box-shadow: var(--f-float), inset 0 0 0 2px rgba(255,255,255,.06); }
+:root[data-theme="light"] .cm-mac { background: #2a2730; }
+.cm-qr-wrap { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 20px; align-items: center; padding: 16px; }
+.cm-qr { width: 220px; height: 220px; border-radius: 16px; background: #fff; padding: 14px; display: grid; }
+.cm-qr svg { width: 100%; height: 100%; }
+.cm-camera { position: relative; aspect-ratio: 4/3; border-radius: 18px; overflow: hidden; background: radial-gradient(90% 80% at 50% 45%, #3a3540, #121016); display: grid; place-items: center; }
+.cm-camera .frame { width: 46%; aspect-ratio: 1; border-radius: 22px; box-shadow: 0 0 0 9999px rgba(0,0,0,.45); outline: 3px solid var(--f-accent); outline-offset: 4px; display: grid; place-items: center; }
+.cm-camera .frame .cm-qr { width: 88%; height: auto; aspect-ratio: 1; transform: rotate(-4deg); }
+.cm-camera .say { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; color: #fff; font-weight: 650; font-size: 15px; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.cm-states { display: grid; gap: 10px; }
+.cm-state { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--f-surface); }
+.cm-state .t { font-weight: 700; font-size: 14.5px; }
+.cm-state .d { font-size: 13px; color: var(--f-ink-2); }
+.sp-conn.ok i { background: var(--f-next); color: #04210d; }
+.sp-conn.warn i { background: var(--f-warn); color: #1a1204; }
+.sp-conn.off i { background: var(--f-fill-2); }
+.cm-pop { border-radius: 16px; background: var(--f-raised); box-shadow: var(--f-float); padding: 14px; display: grid; gap: 10px; width: min(360px, 100%); justify-self: end; }
+.cm-pop .row { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; }
+.cm-pop .row span:first-child { color: var(--f-ink-2); }
+.cm-meter { height: 12px; border-radius: 999px; background: var(--f-fill-2); overflow: hidden; }
+.cm-meter i { display: block; height: 100%; width: 62%; border-radius: inherit; background: linear-gradient(90deg, var(--f-next) 0 75%, var(--f-warn) 75% 100%); }
+.cm-mics { display: grid; gap: 6px; }
+.cm-mic { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 12px; align-items: center; min-height: 56px; padding: 10px 14px; border-radius: 14px; background: var(--f-surface); }
+.cm-mic[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--f-accent); }
+.cm-mic .dot { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--f-ink-2); }
+.cm-mic[aria-checked="true"] .dot { box-shadow: inset 0 0 0 6px var(--f-accent); }
+.cm-mic .t { font-weight: 650; font-size: 14.5px; } .cm-mic .d { font-size: 13px; color: var(--f-ink-2); }
+.cm-hear { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--f-next-soft, rgba(48,209,88,.16)); font-size: 13.5px; font-weight: 650; }
+.cm-hear i { width: 9px; height: 9px; border-radius: 50%; background: var(--f-next); }
+.cm-src { display: grid; gap: 8px; }
+.cm-booth { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 560px; }
+.cm-booth .side { background: var(--f-sunken); padding: 14px 10px; display: grid; align-content: start; gap: 2px; }
+.cm-booth .main { padding: 20px 24px; display: grid; gap: 14px; align-content: start; }
+@media (max-width: 1100px) { .cm-split { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 820px) { .cm-qr-wrap { grid-template-columns: minmax(0,1fr); justify-items: center; } .cm-booth { grid-template-columns: minmax(0,1fr); } .cm-booth .side { display: none; } }
+
+/* Plans and downloads (2 Dec 2026) */
+.pd-web { border-radius: 18px; overflow: hidden; background: var(--f-win); box-shadow: var(--f-float); }
+.pd-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--f-sunken); font-size: 13px; color: var(--f-ink-2); }
+.pd-bar .url { flex: 1; max-width: 420px; margin: 0 auto; text-align: center; padding: 5px 12px; border-radius: 8px; background: var(--f-fill-2); }
+.pd-hero { padding: 40px 40px 26px; display: grid; gap: 14px; justify-items: start; }
+.pd-hero h1 { margin: 0; font-size: 38px; line-height: 1.1; letter-spacing: -.03em; max-width: 20ch; }
+.pd-hero p { margin: 0; color: var(--f-ink-2); font-size: 16px; max-width: 60ch; }
+.pd-dl { display: flex; gap: 10px; flex-wrap: wrap; }
+.pd-dl .f-btn { min-height: 48px; padding: 0 18px; font-size: 15px; }
+.pd-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; padding: 0 40px 34px; }
+.pd-plan { border-radius: 18px; background: var(--f-surface); padding: 20px; display: grid; gap: 10px; align-content: start; }
+.pd-plan.main { box-shadow: inset 0 0 0 2px var(--f-accent); }
+.pd-plan .name { font-size: 20px; font-weight: 750; }
+.pd-plan .price { font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+.pd-plan .price small { font-size: 14px; font-weight: 600; color: var(--f-ink-2); }
+.pd-plan ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 14px; }
+.pd-plan li { display: grid; grid-template-columns: 18px minmax(0,1fr); gap: 8px; }
+.pd-plan li::before { content: "✓"; color: var(--f-next); font-weight: 800; }
+.pd-plan .muted { color: var(--f-ink-2); font-size: 13px; }
+.pd-note { padding: 0 40px 30px; color: var(--f-ink-2); font-size: 13.5px; }
+.pd-set { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 560px; }
+.pd-set .side { background: var(--f-sunken); padding: 14px 10px; display: grid; align-content: start; gap: 2px; }
+.pd-set .main { padding: 22px 26px; display: grid; gap: 14px; align-content: start; }
+.pd-state { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; background: var(--f-surface); flex-wrap: wrap; }
+.pd-state .big { font-size: 20px; font-weight: 750; }
+.pd-lock { border-radius: 16px; background: var(--f-surface); padding: 18px; display: grid; gap: 10px; box-shadow: inset 0 0 0 1px var(--f-line); }
+.pd-check { position: relative; border-radius: 18px; background: #f6f5f3; color: #18171a; padding: 22px; display: grid; gap: 12px; max-width: 420px; margin: 20px auto; box-shadow: var(--f-float); }
+.pd-check .f { height: 42px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px #d8d4ce; display: flex; align-items: center; padding: 0 12px; color: #55525a; font-size: 14px; }
+.pd-check .pay { height: 46px; border-radius: 12px; background: #18171a; color: #fff; display: grid; place-items: center; font-weight: 700; }
+.pd-check .row { display: flex; justify-content: space-between; font-size: 14px; }
+.pd-dim { background: rgba(0,0,0,.55); border-radius: 18px; padding: 10px; }
+@media (max-width: 820px) { .pd-set { grid-template-columns: minmax(0,1fr); } .pd-set .side { display: none; } .pd-hero, .pd-plans, .pd-note { padding-left: 18px; padding-right: 18px; } }
+
+/* After the service and members' phones (3 Dec 2026) */
+.as-two { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap: 18px; align-items: start; }
+.as-phone { width: 340px; max-width: 100%; justify-self: center; border-radius: 44px; padding: 12px; background: #0a090c; box-shadow: var(--f-float), inset 0 0 0 2px rgba(255,255,255,.07); }
+:root[data-theme="light"] .as-phone { background: #2a2730; }
+.as-ps { border-radius: 34px; overflow: hidden; background: var(--f-win); min-height: 640px; display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
+.as-pt { padding: 14px 18px 8px; display: flex; justify-content: space-between; font-size: 12.5px; color: var(--f-ink-2); }
+.as-pm { padding: 6px 18px 18px; display: grid; gap: 12px; align-content: start; }
+.as-tabs { display: grid; grid-template-columns: repeat(4,1fr); gap: 2px; padding: 8px 10px 14px; background: var(--f-sunken); font-size: 11.5px; text-align: center; color: var(--f-ink-2); }
+.as-tabs b { color: var(--f-ink); }
+.as-card { border-radius: 16px; background: var(--f-surface); padding: 14px; display: grid; gap: 6px; }
+.as-card .k { font-size: 12px; font-weight: 700; color: var(--f-ink-2); text-transform: uppercase; letter-spacing: .06em; }
+.as-card .t { font-size: 17px; font-weight: 750; }
+.as-verse { font-family: var(--f-read); font-size: 18px; line-height: 1.45; }
+.as-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.as-days span { display: grid; place-items: center; height: 40px; border-radius: 10px; background: var(--f-fill-2); font-size: 12.5px; font-weight: 700; }
+.as-days span.done { background: var(--f-next); color: #04210d; }
+.as-days span.now { box-shadow: inset 0 0 0 2px var(--f-accent); }
+.as-play { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 12px; align-items: center; }
+.as-play i { width: 44px; height: 44px; border-radius: 50%; background: var(--f-accent); display: grid; place-items: center; color: var(--f-accent-ink); font-style: normal; font-weight: 800; }
+.as-bar { height: 6px; border-radius: 999px; background: var(--f-fill-2); overflow: hidden; } .as-bar i { display:block; height:100%; width: 38%; background: var(--f-accent); }
+.as-wave { height: 56px; border-radius: 10px; background: repeating-linear-gradient(90deg, var(--f-accent-soft) 0 3px, transparent 3px 6px); position: relative; }
+.as-wave::before, .as-wave::after { content: ""; position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--f-accent); border-radius: 2px; }
+.as-wave::before { left: 7%; } .as-wave::after { right: 5%; }
+.as-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px,1fr)); gap: 10px; }
+.as-item { border-radius: 14px; background: var(--f-surface); padding: 12px 14px; display: grid; gap: 4px; }
+.as-item .t { font-weight: 700; font-size: 14.5px; }
+.as-item .d { font-size: 13px; color: var(--f-ink-2); }
+.as-quote { border-radius: 14px; aspect-ratio: 1; background: radial-gradient(90% 90% at 30% 20%, #3b2a12, #120d07); color: #fff; padding: 18px; display: grid; align-content: end; font-family: var(--f-read); font-size: 17px; line-height: 1.35; }
+.as-quote small { font-family: var(--f-ui); font-size: 11.5px; opacity: .8; margin-top: 8px; display: block; }
+@media (max-width: 1000px) { .as-two { grid-template-columns: minmax(0,1fr); } }
+
+/* The run sheet, teams and Voice Verses Online (3 Dec 2026) */
+.rs-tv { border-radius: 16px; padding: 10px; background: #050506; box-shadow: var(--f-float); }
+.rs { aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; background: radial-gradient(120% 120% at 0% 0%, #1d1626, #0b0a0d 60%); color: #f4f1f6; display: grid; grid-template-columns: 1.25fr 1fr; gap: 2.2%; padding: 2.6%; font-family: var(--f-ui); }
+.rs-now { display: grid; grid-template-rows: auto auto 1fr auto; gap: 3%; }
+.rs-air { display: inline-flex; align-items: center; gap: 10px; justify-self: start; padding: .5em 1em; border-radius: 999px; background: hsl(3 80% 46%); color: #fff; font-weight: 900; letter-spacing: .12em; font-size: clamp(11px, 1.3vw, 18px); }
+.rs-air i { width: .7em; height: .7em; border-radius: 50%; background: #fff; }
+.rs-title { font-size: clamp(22px, 4.2vw, 64px); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; }
+.rs-who { font-size: clamp(12px, 1.5vw, 22px); color: #c9c2cf; }
+.rs-ring { justify-self: start; align-self: center; width: clamp(120px, 17vw, 250px); aspect-ratio: 1; border-radius: 50%; background: conic-gradient(#ff453a 0 68%, rgba(255,255,255,.1) 0); display: grid; place-items: center; }
+.rs-ring span { width: 82%; aspect-ratio: 1; border-radius: 50%; background: #0f0d12; display: grid; place-items: center; text-align: center; }
+.rs-ring b { font-size: clamp(22px, 4vw, 58px); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.rs-ring small { display: block; font-size: clamp(10px, 1.1vw, 15px); color: #c9c2cf; }
+.rs-foot { display: flex; gap: 4%; align-items: baseline; font-size: clamp(11px, 1.4vw, 20px); color: #c9c2cf; }
+.rs-foot b { color: #fff; font-variant-numeric: tabular-nums; font-size: 1.5em; }
+.rs-foot .ok { color: #30d158; }
+.rs-list { display: grid; align-content: start; gap: 1.6%; }
+.rs-item { display: grid; grid-template-columns: 4.2em minmax(0,1fr) auto; gap: .8em; align-items: center; padding: .65em .9em; border-radius: 12px; font-size: clamp(10px, 1.35vw, 19px); background: rgba(255,255,255,.05); }
+.rs-item .t { font-variant-numeric: tabular-nums; color: #a9a1b0; }
+.rs-item .n { font-weight: 700; } .rs-item .w { display: block; font-weight: 500; color: #a9a1b0; font-size: .82em; }
+.rs-item.done { background: none; color: #b2abb7; } .rs-item.done .n { font-weight: 600; } .rs-item.done { box-shadow: inset 4px 0 0 rgba(255,255,255,.18); }
+.rs-item.done .s::before { content: "✓ done"; color: #b2abb7; font-size: .85em; }
+.rs-item.on { background: rgba(255,69,58,.16); box-shadow: inset 4px 0 0 #ff453a; } .rs-item.on .s::before { content: "ON AIR"; color: #ff6b62; font-weight: 900; letter-spacing: .1em; font-size: .8em; }
+.rs-item.next { background: rgba(48,209,88,.12); box-shadow: inset 4px 0 0 #30d158; } .rs-item.next .s::before { content: "NEXT"; color: #30d158; font-weight: 900; letter-spacing: .1em; font-size: .8em; }
+.rs-list h4 { margin: 0 0 1%; font-size: clamp(11px, 1.3vw, 18px); color: #a9a1b0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.tm-row { display: grid; grid-template-columns: 40px minmax(0,1fr) auto auto; gap: 12px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--f-line); }
+.tm-row:first-child { border-top: 0; }
+.tm-av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; }
+.tm-role { padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: var(--f-fill-2); }
+/* Where sermons go (3 Dec 2026) */
+.ws-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px; align-items: start; }
+.ws-ep { background: var(--f-surface); border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
+.ws-cover { width: 72px; height: 72px; border-radius: 14px; flex: none; background: linear-gradient(135deg, #3b2a12, #b07a1c); display: grid; place-items: center; color: #fff; font: 800 26px var(--f-display); }
+.ws-dest { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; min-height: 64px; }
+.ws-dest + .ws-dest { border-top: 1px solid var(--f-line); }
+.ws-dest .t { display: block; font-size: 14.5px; font-weight: 600; }
+.ws-dest .d { display: block; font-size: 13px; color: var(--f-ink-2); }
+.ws-check { box-sizing: border-box; width: 22px !important; height: 22px; justify-self: start; align-self: center; border-radius: 6px; background: var(--f-accent); color: var(--f-accent-ink); display: grid; place-items: center; font-weight: 800; font-size: 14px; flex: none; }
+.ws-check svg { width: 15px; height: 15px; }
+.ws-check.off { background: none; box-shadow: inset 0 0 0 2px var(--f-ink-3); }
+.ws-bar { display: block; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--f-accent) 62%, var(--f-fill-2) 62%); margin-top: 6px; overflow: hidden; max-width: 260px; }
+.ws-bar i { display: block; height: 100%; width: 62%; background: var(--f-accent); }
+.ws-branch { background: var(--f-surface); border-radius: 16px; padding: 14px 16px; display: grid; gap: 10px; }
+.ws-branch h4 { font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.ws-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ws-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: 10px; background: var(--f-fill-2); font-size: 13.5px; font-weight: 600; }
+.ws-chip small { font-weight: 500; color: var(--f-ink-2); font-size: 13px; }
+.ws-hosts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.ws-host { min-height: 48px; border: 0; border-radius: 12px; background: var(--f-fill-2); color: var(--f-ink); font: 650 14px var(--f-ui); display: flex; align-items: center; gap: 10px; padding: 0 12px; cursor: pointer; }
+.ws-host[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--f-accent); }
+.ws-dot { width: 26px; height: 26px; border-radius: 7px; flex: none; display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 800; }
+.ws-field { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--f-ink-2); }
+.ws-field .f-input { width: 100%; }
+.ws-steps { display: grid; gap: 8px; }
+.ws-step { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 12px; background: var(--f-surface); min-height: 56px; }
+.ws-num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--f-accent-soft); color: var(--f-accent); font-weight: 800; }
+.ws-ok { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--f-next) 20%, transparent); color: var(--f-next); font-weight: 800; }
+.ws-feed { font-family: var(--f-mono); font-size: 13.5px; padding: 8px 12px; border-radius: 10px; background: var(--f-fill-2); overflow-wrap: anywhere; }
+.ws-where { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+:root[data-theme="light"] .ws-num { color: #8a5a06; }
+:root[data-theme="light"] .ws-ok, :root[data-theme="light"] .f-pill.next { color: #0f6b2c; }
+:root[data-theme="light"] .f-pill.accent, :root[data-theme="light"] .f-btn.soft { color: #8a5a06; }
+.ws-strip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr); gap: 4px; }
+.ws-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ws-rec .f-pill { justify-self: end; }
+.ws-seg2 { border-radius: 10px; padding: 8px 10px; min-height: 52px; display: grid; align-content: center; gap: 2px; font-size: 13px; background: var(--f-fill-2); }
+.ws-seg2 b { font-size: 13.5px; } .ws-seg2 span { color: var(--f-ink-2); }
+.ws-seg2.sermon { background: var(--f-accent-soft); }
+.ws-wave { height: 44px; border-radius: 10px; background: repeating-linear-gradient(90deg, var(--f-ink-3) 0 2px, transparent 2px 5px); -webkit-mask: linear-gradient(#000 0 0) center/100% 60% no-repeat; mask: radial-gradient(60% 50% at 50% 50%, #000 60%, rgba(0,0,0,.35)); }
+.ws-slot { background: var(--f-surface); border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
+.ws-slot h4 { font-size: 16px; }
+.ws-rec { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.ws-play { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--f-fill-2); color: var(--f-ink); display: grid; place-items: center; cursor: pointer; }
+@media (max-width: 600px) { .ws-strip { grid-template-columns: minmax(0, 1fr); } .ws-rec { grid-template-columns: auto minmax(0, 1fr); } .ws-rec .f-pill { grid-column: 1 / -1; justify-self: start; } }
+@media (max-width: 860px) { .ws-two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .ws-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .ws-seg { display: grid; width: 100%; } .ws-seg button { justify-content: flex-start; min-height: 40px; } .ws-chip { flex-wrap: wrap; gap: 2px 8px; padding: 6px 12px; } }
+/* People and roles (3 Dec 2026) */
+.rl-signin { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.rl-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.rl-person { border: 0; text-align: left; cursor: pointer; min-height: 72px; padding: 12px; border-radius: 16px; background: var(--f-surface); color: var(--f-ink); display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: center; font: inherit; }
+.rl-person[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--f-accent); }
+.rl-person b { display: block; font-size: 14.5px; } .rl-person span span { display: block; font-size: 13px; color: var(--f-ink-2); }
+.rl-av { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 15px; flex: none; }
+.rl-pad { background: var(--f-surface); border-radius: 18px; padding: 18px; display: grid; gap: 14px; justify-items: center; text-align: center; }
+.rl-dots { display: flex; gap: 12px; } .rl-dots i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--f-ink-3); } .rl-dots i.on { background: var(--f-ink); box-shadow: none; }
+.rl-keys { display: grid; grid-template-columns: repeat(3, 64px); gap: 10px; }
+.rl-keys button { height: 56px; border: 0; border-radius: 14px; background: var(--f-fill-2); color: var(--f-ink); font: 650 20px var(--f-ui); cursor: pointer; }
+.rl-who { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 2px 4px 2px 2px; border-radius: 999px; background: var(--f-fill-2); font-size: 13.5px; font-weight: 600; }
+.rl-who .rl-av { width: 32px; height: 32px; font-size: 12px; }
+.rl-who button { min-height: 32px; border: 0; border-radius: 999px; padding: 0 12px; background: var(--f-raised); color: var(--f-ink); font: 600 13px var(--f-ui); cursor: pointer; }
+.rl-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; min-height: 68px; }
+.rl-row + .rl-row { border-top: 1px solid var(--f-line); }
+.rl-row .t { display: block; font-size: 14.5px; font-weight: 650; } .rl-row .d { display: block; font-size: 13px; color: var(--f-ink-2); }
+.rl-parts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.rl-part { display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px; border-radius: 8px; background: var(--f-fill-2); font-size: 12.5px; font-weight: 600; color: var(--f-ink); }
+.rl-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 18px; align-items: start; }
+.rl-table { background: var(--f-surface); border-radius: 16px; overflow: hidden; }
+.rl-tr { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 16px; min-height: 60px; }
+.rl-tr + .rl-tr { border-top: 1px solid var(--f-line); }
+.rl-tr .t { display: block; font-size: 14.5px; font-weight: 650; } .rl-tr .d { display: block; font-size: 13px; color: var(--f-ink-2); }
+.rl-sq { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #fff; }
+.rl-sq svg { width: 17px; height: 17px; }
+.rl-lvl { display: inline-flex; padding: 3px; gap: 2px; border-radius: 11px; background: var(--f-fill); }
+.rl-lvl button { min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: 600 13px var(--f-ui); color: var(--f-ink-2); cursor: pointer; }
+.rl-lvl button[aria-pressed="true"] { background: var(--f-raised); color: var(--f-ink); box-shadow: var(--f-lift); }
+.rl-presets { display: grid; gap: 8px; }
+.rl-preset { border: 0; text-align: left; cursor: pointer; padding: 12px 14px; border-radius: 14px; background: var(--f-surface); color: var(--f-ink); font: inherit; display: grid; gap: 2px; min-height: 56px; }
+.rl-preset b { font-size: 14.5px; } .rl-preset span { font-size: 13px; color: var(--f-ink-2); }
+.rl-preset[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--f-accent); }
+.rl-locked { background: var(--f-surface); border-radius: 18px; padding: 22px; display: grid; gap: 12px; max-width: 640px; }
+.rl-lockicon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--f-fill-2); color: var(--f-ink); }
+.rl-lockicon svg { width: 24px; height: 24px; }
+.rl-dim { display: grid; gap: 8px; }
+.rl-dim .f-row { background: var(--f-surface); border-radius: 14px; }
+.rl-log { display: grid; grid-template-columns: 64px 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 16px; min-height: 60px; }
+.rl-log + .rl-log { border-top: 1px solid var(--f-line); }
+.rl-log .rl-av { width: 36px; height: 36px; font-size: 12px; }
+.rl-log time { font-size: 13px; color: var(--f-ink-2); font-variant-numeric: tabular-nums; }
+.rl-log .t { display: block; font-size: 14.5px; font-weight: 600; } .rl-log .d { display: block; font-size: 13px; color: var(--f-ink-2); }
+.rl-onair { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 12px; border-radius: 999px; background: color-mix(in srgb, var(--f-live) 18%, transparent); color: var(--f-live); font-weight: 800; font-size: 12.5px; letter-spacing: .06em; }
+.rl-onair i { width: 8px; height: 8px; border-radius: 50%; background: var(--f-live); }
+:root[data-theme="light"] .rl-onair { color: #9a120a; }
+:root[data-theme="light"] .f-pill.live { color: #b3160d; }
+@media (max-width: 900px) { .rl-signin, .rl-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .rl-row { grid-template-columns: 44px minmax(0, 1fr); } .rl-row > :last-child { grid-column: 2; justify-self: start; } .rl-tr { grid-template-columns: 30px minmax(0, 1fr); } .rl-tr > :last-child { grid-column: 2; justify-self: start; } .rl-log { grid-template-columns: 36px minmax(0, 1fr); } .rl-log time { grid-column: 2; } .rl-log .rl-av { grid-row: 1 / span 2; } .rl-log > :last-child { grid-column: 2; justify-self: start; } .sp-main { padding: 18px 16px; } }
+/* Serving teams (4 Dec 2026) */
+.sv-teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.sv-team { background: var(--f-surface); border-radius: 16px; padding: 14px 16px; display: grid; gap: 10px; }
+.sv-team h4 { font-size: 16px; display: flex; align-items: center; gap: 10px; }
+.sv-team .d { font-size: 13px; color: var(--f-ink-2); }
+.sv-faces { display: flex; align-items: center; }
+.sv-faces .rl-av { width: 32px; height: 32px; font-size: 11.5px; box-shadow: 0 0 0 2px var(--f-surface); }
+.sv-faces .rl-av + .rl-av { margin-left: -6px; }
+.sv-sched { background: var(--f-surface); border-radius: 16px; overflow-x: auto; }
+.sv-sched table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 13.5px; }
+.sv-sched th, .sv-sched td { padding: 10px 12px; text-align: left; vertical-align: middle; border-top: 1px solid var(--f-line); }
+.sv-sched thead th { border-top: 0; font-size: 13px; color: var(--f-ink-2); font-weight: 700; }
+.sv-sched thead th b { display: block; color: var(--f-ink); font-size: 14px; }
+.sv-sched tbody th { font-weight: 650; white-space: nowrap; }
+.sv-cell { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px; border-radius: 10px; background: var(--f-fill); }
+.sv-cell .rl-av { width: 28px; height: 28px; font-size: 11px; }
+.sv-cell span { display: grid; line-height: 1.25; } .sv-cell small { font-size: 12.5px; color: var(--f-ink-2); }
+.sv-cell.open { background: var(--f-warn-soft); justify-content: center; font-weight: 700; color: var(--f-ink); }
+.sv-ok { color: var(--f-next); font-weight: 800; } .sv-ask { color: var(--f-ink-2); }
+:root[data-theme="light"] .sv-ok { color: #0f6b2c; }
+:root[data-theme="light"] .f-pill.warn { color: #7a4f05; }
+.sv-phone { width: 340px; max-width: 100%; justify-self: center; border-radius: 40px; padding: 12px; background: #0a090c; box-shadow: var(--f-float), inset 0 0 0 2px rgba(255,255,255,.06); }
+.sv-phone-in { border-radius: 30px; background: var(--f-win); padding: 18px 16px 14px; display: grid; gap: 12px; min-height: 620px; align-content: start; }
+.sv-ask-card { background: var(--f-surface); border-radius: 18px; padding: 16px; display: grid; gap: 8px; }
+.sv-ask-card .big { font: 750 20px var(--f-display); letter-spacing: -.02em; }
+.sv-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--f-line); }
+.sv-tabs span { display: grid; justify-items: center; gap: 2px; font-size: 12.5px; font-weight: 600; color: var(--f-ink-2); min-height: 44px; align-content: center; }
+.sv-tabs span[aria-current] { color: var(--f-ink); }
+.sv-tabs svg { width: 20px; height: 20px; }
+.sv-pair { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.sv-msgs { display: grid; gap: 10px; }
+.sv-msg { background: var(--f-surface); border-radius: 16px; padding: 14px 16px; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; }
+.sv-msg .rl-av { width: 40px; height: 40px; font-size: 13px; }
+.sv-msg .who { font-size: 13px; color: var(--f-ink-2); } .sv-msg .who b { color: var(--f-ink); font-size: 14px; }
+.sv-msg p { margin: 4px 0 0; font-size: 14.5px; }
+.sv-msg .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+.sv-compose { background: var(--f-surface); border-radius: 16px; padding: 14px 16px; display: grid; gap: 10px; }
+.sv-to { display: flex; flex-wrap: wrap; gap: 6px; }
+.sv-to button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--f-fill-2); color: var(--f-ink); font: 600 13.5px var(--f-ui); cursor: pointer; }
+.sv-to button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--f-accent); }
+.sv-text { min-height: 84px; border-radius: 12px; background: var(--f-fill); padding: 10px 12px; font-size: 14.5px; }
+.sv-here { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 10px 16px; min-height: 60px; }
+.sv-here + .sv-here { border-top: 1px solid var(--f-line); }
+.sv-here .rl-av { width: 36px; height: 36px; font-size: 12px; }
+.sv-here .t { display: block; font-size: 14.5px; font-weight: 650; } .sv-here .d { display: block; font-size: 13px; color: var(--f-ink-2); }
+@media (max-width: 900px) { .sv-pair { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .sv-here { grid-template-columns: 36px minmax(0, 1fr); } .sv-here > :nth-child(3), .sv-here > :nth-child(4) { grid-column: 2; justify-self: start; } .sp-main { padding: 18px 16px; } }
+/* Away days (4 Dec 2026) */
+.aw-phones { display: flex; flex-wrap: wrap; gap: 22px; justify-content: center; align-items: flex-start; }
+.aw-phones .sv-phone-in { min-height: 680px; }
+.aw-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 13px; }
+.aw-cal .h { color: var(--f-ink-2); font-weight: 700; padding: 2px 0; }
+.aw-cal span { min-height: 38px; border-radius: 9px; display: grid; place-items: center; align-content: center; font-variant-numeric: tabular-nums; font-weight: 600; line-height: 1.05; }
+.aw-cal span small { display: block; font-size: 10.5px; font-weight: 700; }
+.aw-cal .sun { background: var(--f-fill); }
+.aw-cal .away { background: var(--f-sunken); box-shadow: inset 0 0 0 1.5px var(--f-ink-3); color: var(--f-ink-2); }
+.aw-cal .serve { background: var(--f-accent-soft); box-shadow: inset 0 0 0 2px var(--f-accent); }
+.aw-cal .part { background: linear-gradient(180deg, var(--f-fill) 50%, var(--f-fill-2) 50%); }
+.aw-cal .x { color: var(--f-ink-2); font-weight: 500; }
+.aw-key { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12.5px; color: var(--f-ink-2); }
+.aw-key i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 5px; }
+.aw-sheet { background: var(--f-surface); border-radius: 18px; padding: 14px; display: grid; gap: 10px; }
+.aw-sheet .f-seg { display: grid; grid-template-columns: repeat(2, 1fr); }
+.aw-sheet .f-seg button { padding: 0 4px; font-size: 12.5px; justify-content: center; }
+.aw-opt { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 0; font-size: 13.5px; }
+.aw-opt + .aw-opt { border-top: 1px solid var(--f-line); }
+.aw-radio { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--f-ink-3); margin-top: 1px; }
+.aw-radio.on { box-shadow: inset 0 0 0 7px var(--f-accent); }
+.aw-opt b { display: block; font-size: 14px; } .aw-opt span span { color: var(--f-ink-2); font-size: 13px; }
+.aw-alert { background: var(--f-surface); border-radius: 16px; padding: 14px 16px; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; box-shadow: inset 4px 0 0 var(--f-warn); }
+.aw-alert .rl-av { width: 40px; height: 40px; font-size: 13px; }
+.aw-alert .t { display: block; font-size: 14.5px; font-weight: 650; } .aw-alert .d { display: block; font-size: 13.5px; color: var(--f-ink-2); margin-top: 2px; }
+.aw-bar { height: 8px; border-radius: 4px; background: var(--f-fill-2); overflow: hidden; } .aw-bar i { display: block; height: 100%; width: 79%; background: var(--f-accent); }
+
+/* Groups, moving teams, checklists (5 Dec 2026) */
+.ck-item { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; min-height: 52px; }
+.ck-item + .ck-item { border-top: 1px solid var(--f-line); }
+.ck-box { width: 26px; height: 26px; border-radius: 7px; box-shadow: inset 0 0 0 2px var(--f-ink-3); display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+.ck-box.on { background: var(--f-accent); box-shadow: none; color: var(--f-accent-ink); }
+.ck-box.bad { background: var(--f-warn-soft); box-shadow: inset 0 0 0 2px var(--f-warn); color: var(--f-ink); }
+.ck-box.auto { background: var(--f-fill-2); box-shadow: none; color: var(--f-ink); }
+.ck-item .t { display: block; font-size: 14px; font-weight: 600; } .ck-item .d { display: block; font-size: 13px; color: var(--f-ink-2); }
+.ck-ready { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 16px; min-height: 64px; }
+.ck-ready + .ck-ready { border-top: 1px solid var(--f-line); }
+.ck-ready .t { display: block; font-size: 14.5px; font-weight: 650; } .ck-ready .d { display: block; font-size: 13px; color: var(--f-ink-2); }
+.ck-meter { height: 6px; border-radius: 3px; background: var(--f-fill-2); overflow: hidden; margin-top: 6px; max-width: 220px; } .ck-meter i { display: block; height: 100%; background: var(--f-accent); }
+.ck-three { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.ck-three .sv-phone { width: 100%; }
+.ck-three .sv-phone-in { min-height: 0; }
+.gp-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; min-height: 64px; }
+.gp-row + .gp-row { border-top: 1px solid var(--f-line); }
+.gp-row .t { display: block; font-size: 14.5px; font-weight: 650; } .gp-row .d { display: block; font-size: 13px; color: var(--f-ink-2); }
+.gp-move { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.gp-move .box { background: var(--f-fill); border-radius: 12px; padding: 10px 12px; min-height: 56px; display: grid; align-content: center; }
+.gp-move .box b { font-size: 14px; } .gp-move .box span { font-size: 13px; color: var(--f-ink-2); }
+@media (max-width: 1000px) { .ck-three { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .ck-item { grid-template-columns: 26px minmax(0, 1fr); } .ck-item > :nth-child(3) { grid-column: 2; justify-self: start; } .gp-row { grid-template-columns: 40px minmax(0, 1fr); } .gp-row > :nth-child(3) { grid-column: 2; justify-self: start; } .gp-move { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="f-root bp-root" id="root">
+<div class="sp-wrap">
+
+  <!-- 1 Teams and their leaders -->
+  <div data-in="a" class="cm-mac"><div class="sp-screen" style="min-height:0">
+    <div class="sp-top"><span class="title">Voice Verses Online · Grace Chapel · Teams</span><span class="rl-who"><span class="rl-av" style="background:#7c3aed">PD</span>Pastor Daniel · Super admin<button>Switch</button></span></div>
+    <div class="sp-main">
+      <div class="sp-row" style="justify-content:space-between"><span><h2 class="sp-h">Serving teams</h2><p class="sp-sub">Each team has its own leaders. They schedule, message and look after their team only; you see every team.</p></span><button class="f-btn primary">Add a team</button></div>
+      <div class="sv-teams">
+        <div class="sv-team"><h4><span class="rl-sq" style="background:var(--f-i-indigo)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>Media</h4>
+          <span class="d">Leaders: Samuel, Brother James · 14 people · Presentation, Stream, Cameras, Sound</span>
+          <div class="sp-row" style="justify-content:space-between"><span class="sv-faces"><span class="rl-av" style="background:#156e37">SA</span><span class="rl-av" style="background:#1f5fa3">BJ</span><span class="rl-av" style="background:#9a3a27">SR</span><span class="rl-av" style="background:#5b4bd8">DA</span></span><span class="f-pill warn">1 place open Sunday</span></div></div>
+        <div class="sv-team"><h4><span class="rl-sq" style="background:var(--f-i-violet)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>Choir and band</h4>
+          <span class="d">Leader: Miriam · 22 people · Lead, Sopranos, Altos, Tenors, Keys, Drums, Bass</span>
+          <div class="sp-row" style="justify-content:space-between"><span class="sv-faces"><span class="rl-av" style="background:#1c6e65">MI</span><span class="rl-av" style="background:#8f5410">ES</span><span class="rl-av" style="background:#9a3a27">AB</span></span><span class="f-pill">All filled</span></div></div>
+        <div class="sv-team"><h4><span class="rl-sq" style="background:var(--f-i-teal)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M14 20a4.5 4.5 0 0 1 8 0"/></svg></span>Ushers and welcome</h4>
+          <span class="d">Leaders: Brother Peter, Sister Joy · 18 people · Doors, Seating, Offering</span>
+          <div class="sp-row" style="justify-content:space-between"><span class="sv-faces"><span class="rl-av" style="background:#1f5fa3">BP</span><span class="rl-av" style="background:#7c3aed">SJ</span></span><span class="f-pill warn">2 places open Sunday</span></div></div>
+        <div class="sv-team"><h4><span class="rl-sq" style="background:var(--f-i-gold)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="7" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3"/></svg></span>Children’s church</h4>
+          <span class="d">Leader: Sister Grace · 9 people · Teacher, Helper, Check-in</span>
+          <div class="sp-row" style="justify-content:space-between"><span class="sv-faces"><span class="rl-av" style="background:#8f5410">SG</span></span><span class="f-pill">All filled</span></div></div>
+        <div class="sv-team"><h4><span class="rl-sq" style="background:var(--f-i-orange)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 11h16M6 11V7a6 6 0 0 1 12 0v4M5 11l1 9h12l1-9"/></svg></span>Hospitality</h4>
+          <span class="d">Leader: Esther · 11 people · Kitchen, Coffee, Guests</span>
+          <div class="sp-row" style="justify-content:space-between"><span class="sv-faces"><span class="rl-av" style="background:#8f5410">ES</span></span><span class="f-pill">All filled</span></div></div>
+        <div class="sv-team"><h4><span class="rl-sq" style="background:var(--f-i-slate)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></span>Add a team</h4>
+          <span class="d">Start from one of these: Prayer, Protocol, Security, Parking, Sanctuary, Drama, Sign language, Follow-up.</span></div>
+      </div>
+      <div class="f-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span><b>Leaders are the team’s admins.</b> A super admin makes someone a leader; a team can have several. Being on the Media team doesn’t change what someone can do at the booth: that is still their role (People and roles).</span></div>
+    </div>
+  </div></div>
+
+  <!-- 2 The team's schedule -->
+  <div data-in="b" class="cm-mac"><div class="sp-screen" style="min-height:0">
+    <div class="sp-top"><span class="title">Voice Verses Online · Media team · Schedule</span><span class="rl-who"><span class="rl-av" style="background:#156e37">SA</span>Samuel · Media leader<button>Switch</button></span></div>
+    <div class="sp-main">
+      <div class="sp-row" style="justify-content:space-between"><span><h2 class="sp-h">Who serves when</h2><p class="sp-sub">Every service and event in December. People are asked when you press Send; nobody is told before.</p></span><span class="sp-row"><button class="f-btn soft">Fill the open places</button><button class="f-btn primary">Send 5 requests</button></span></div>
+      <div class="sv-sched">
+        <table>
+          <thead><tr><th scope="col">Position</th><th scope="col"><b>Sun 6 Dec</b>Sunday Celebration 9:00</th><th scope="col"><b>Wed 9 Dec</b>Bible study 19:00</th><th scope="col"><b>Sun 13 Dec</b>Sunday Celebration 9:00</th><th scope="col"><b>Thu 24 Dec</b>Carols by candlelight 18:00</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Presentation</th>
+              <td><span class="sv-cell"><span class="rl-av" style="background:#9a3a27">SR</span><span>Sister Ruth<small class="sv-ok">✓ Coming</small></span></span></td>
+              <td><span class="sv-cell"><span class="rl-av" style="background:#156e37">SA</span><span>Samuel<small class="sv-ok">✓ Coming</small></span></span></td>
+              <td><span class="sv-cell"><span class="rl-av" style="background:#5b4bd8">DA</span><span>David<small class="sv-ask">Asked · no answer yet</small></span></span></td>
+              <td><span class="sv-cell"><span class="rl-av" style="background:#9a3a27">SR</span><span>Sister Ruth<small>To ask</small></span></span></td></tr>
+            <tr><th scope="row">Stream</th>
+              <td><span class="sv-cell"><span class="rl-av" style="background:#5b4bd8">DA</span><span>David<small class="sv-ok">✓ Coming</small></span></span></td>
+              <td><span class="sv-cell"><span>Not needed<small>Bible study isn’t streamed</small></span></span></td>
+              <td><span class="sv-cell"><span class="rl-av" style="background:#1f5fa3">BJ</span><span>Brother James<small class="sv-ok">✓ Coming</small></span></span></td>
+              <td><span class="sv-cell"><span class="rl-av" style="background:#5b4bd8">DA</span><span>David<small>To ask</small></span></span></td></tr>
+            <tr><th scope="row">Camera 1</th>
+              <td><span class="sv-cell open">Open · Tobi can’t make it</span></td>
+              <td><span class="sv-cell"><span>Not needed<small></small></span></span></td>
+              <td><span class="sv-cell"><span class="rl-av" style="background:#8f5410">TO</span><span>Tobi<small class="sv-ask">Asked · no answer yet</small></span></span></td>
+              <td><span class="sv-cell"><span class="rl-av" style="background:#1c6e65">KE</span><span>Kemi<small>To ask · away 20–23 Dec, back in time</small></span></span></td></tr>
+            <tr><th scope="row">Sound</th>
+              <td><span class="sv-cell"><span class="rl-av" style="background:#1f5fa3">BJ</span><span>Brother James<small class="sv-ok">✓ Coming</small></span></span></td>
+              <td><span class="sv-cell"><span class="rl-av" style="background:#1f5fa3">BJ</span><span>Brother James<small class="sv-ok">✓ Coming</small></span></span></td>
+              <td><span class="sv-cell"><span class="rl-av" style="background:#156e37">SA</span><span>Samuel<small class="sv-ok">✓ Coming</small></span></span></td>
+              <td><span class="sv-cell"><span class="rl-av" style="background:#156e37">SA</span><span>Samuel<small>To ask</small></span></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="f-list plain">
+        <div class="f-row"><span class="text"><span class="t">Fill the open places</span><span class="d">Suggests people who serve in that position, aren’t away, haven’t served the most this month, and keeps families on the same service. You check before anything is sent.</span></span></div>
+        <div class="f-row"><span class="text"><span class="t">Rules for this team</span><span class="d">At most twice a month each · ask 2 weeks ahead · remind 3 days before and on the morning</span></span><button class="f-btn ghost">Change</button></div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- 3 A volunteer's phone -->
+  <div data-in="c" class="cm-mac"><div class="sp-screen" style="min-height:0">
+    <div class="sp-top"><span class="title">Grace Chapel app · Tobi’s phone</span><span class="f-pill">Saved from the browser, or the app stores later</span></div>
+    <div class="sp-main">
+      <div class="sv-pair">
+        <div class="sv-phone"><div class="sv-phone-in">
+          <span class="sp-sub" style="margin:0">Serving</span>
+          <div class="sv-ask-card">
+            <span class="f-pill accent" style="justify-self:start">Samuel asks</span>
+            <span class="big">Camera 1 on Sunday 13 December</span>
+            <span class="sp-sub" style="margin:0">Sunday Celebration · arrive 8:15 for the sound check · Media team</span>
+            <div class="sp-row"><button class="f-btn primary">I’ll be there</button><button class="f-btn ghost">I can’t</button></div>
+          </div>
+          <div class="f-list plain">
+            <div class="f-row"><span class="text"><span class="t">Sun 6 Dec · Camera 1</span><span class="d">You said you can’t: family visit. Kemi is asked instead.</span></span></div>
+            <div class="f-row"><span class="text"><span class="t">Thu 24 Dec · Camera 1</span><span class="d">Not asked yet</span></span></div>
+            <div class="f-row"><span class="text"><span class="t">Away</span><span class="d">5–7 Dec, 20–23 Dec</span></span><button class="f-btn link">Add</button></div>
+          </div>
+          <button class="f-btn soft" style="justify-self:start">Swap a Sunday with someone</button>
+          <div class="sv-tabs"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/></svg>Church</span><span aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Serving</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg>Team</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Me</span></div>
+        </div></div>
+        <div style="display:grid;gap:12px;align-content:start">
+          <div class="sp-card"><span class="t">The member’s app, one more tab</span><span class="d">Tobi is a member who serves, so the church’s app shows Serving and Team beside the sermons, the podcast and the week’s devotionals. Someone who doesn’t serve never sees them.</span></div>
+          <div class="sp-card"><span class="t">Asked where they’ll see it</span><span class="d">A notification in the app, and an email or a WhatsApp message through the church’s own WhatsApp Business account, with I’ll be there / I can’t in it.</span></div>
+          <div class="sp-card"><span class="t">Swaps without the leader chasing</span><span class="d">Tobi picks a Sunday and someone from the same position; when they say yes, the schedule changes and Samuel is told.</span></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- 4 Team messages -->
+  <div data-in="d" class="cm-mac"><div class="sp-screen" style="min-height:0">
+    <div class="sp-top"><span class="title">Voice Verses Online · Media team · Messages</span><span class="rl-who"><span class="rl-av" style="background:#156e37">SA</span>Samuel · Media leader<button>Switch</button></span></div>
+    <div class="sp-main">
+      <div><h2 class="sp-h">Messages to the Media team</h2><p class="sp-sub">Write once; each person gets it the way they chose. You see who has read it.</p></div>
+      <div class="sv-pair">
+        <div class="sv-msgs">
+          <div class="sv-msg"><span class="rl-av" style="background:#156e37">SA</span><span><span class="who"><b>Samuel</b> · to everyone serving Sun 13 Dec · Tue 18:40</span><p>Sound check moves to 8:00 on Sunday: the choir starts at 8:30. The run sheet is attached.</p><span class="meta"><span class="f-pill">4 of 5 read</span><span class="f-pill accent">Run sheet · Sunday Celebration</span><button class="f-btn link">Remind David</button></span></span></div>
+          <div class="sv-msg"><span class="rl-av" style="background:#1f5fa3">BJ</span><span><span class="who"><b>Brother James</b> · to the whole team · pinned</span><p>Training for new camera volunteers: Thursday 10 December, 19:00 in the booth. Bring your phone for the Training lessons.</p><span class="meta"><span class="f-pill">12 of 14 read</span><span class="f-pill">3 going</span></span></span></div>
+          <div class="sv-msg"><span class="rl-av" style="background:#9a3a27">SR</span><span><span class="who"><b>Sister Ruth</b> · reply to Samuel</span><p>I’ll bring the new clicker. Can someone check the lower-third look before 8:30?</p></span></div>
+        </div>
+        <div class="sv-compose">
+          <b>New message</b>
+          <span class="ws-field">To</span>
+          <div class="sv-to" role="group" aria-label="Who it goes to"><button aria-pressed="false">The whole team</button><button aria-pressed="true">Serving on Sun 13 Dec</button><button aria-pressed="false">Cameras only</button><button aria-pressed="false">Leaders</button></div>
+          <div class="sv-text">Please arrive by 8:00 for the Christmas sound check.</div>
+          <div class="sp-row"><button class="f-btn ghost">Attach the run sheet</button><button class="f-btn ghost">Ask who is coming</button></div>
+          <span class="f-hint">In the app for everyone; by email or WhatsApp for those who chose it. Phone numbers are seen by leaders only.</span>
+          <button class="f-btn primary" style="justify-self:start">Send to 5 people</button>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- 5 On the day -->
+  <div data-in="e" class="cm-mac"><div class="sp-screen" style="min-height:0">
+    <div class="sp-top"><span class="title">Voice Verses · Grace Chapel booth · Serving today</span><span class="f-pill">Sunday Celebration · 8:21</span></div>
+    <div class="sp-main">
+      <div class="sp-row" style="justify-content:space-between"><span><h2 class="sp-h">Serving today</h2><p class="sp-sub">Who is here, by team. People check in on their phone when they arrive, or a leader ticks them here.</p></span><span class="f-pill warn">1 not here yet</span></div>
+      <div class="sv-pair">
+        <div class="f-list">
+          <div class="sv-here"><span class="rl-av" style="background:#9a3a27">SR</span><span><span class="t">Sister Ruth · Presentation</span><span class="d">Here since 8:02</span></span><span class="f-pill">Here</span><span></span></div>
+          <div class="sv-here"><span class="rl-av" style="background:#5b4bd8">DA</span><span><span class="t">David · Stream</span><span class="d">Here since 8:10</span></span><span class="f-pill">Here</span><span></span></div>
+          <div class="sv-here"><span class="rl-av" style="background:#1c6e65">KE</span><span><span class="t">Kemi · Camera 1</span><span class="d">Said yes on Thursday · not checked in</span></span><span class="f-pill warn">Not here yet</span><button class="f-btn soft">Message her</button></div>
+          <div class="sv-here"><span class="rl-av" style="background:#1f5fa3">BJ</span><span><span class="t">Brother James · Sound</span><span class="d">Here since 7:55</span></span><span class="f-pill">Here</span><span></span></div>
+        </div>
+        <div style="display:grid;gap:12px;align-content:start">
+          <div class="sp-card"><span class="t">Who is at the booth?</span><span class="d">Today’s Presentation and Sound people come first on the booth’s sign-in, so Sister Ruth finds her name at once.</span></div>
+          <div class="sp-card"><span class="t">Ask a stand-in</span><span class="d">If Kemi isn’t here by 8:45, Samuel can ask the people who serve on Camera 1 and are in church today, with one press.</span><button class="f-btn ghost" style="justify-self:start">Ask a stand-in</button></div>
+          <div class="sp-card"><span class="t">On the run sheet</span><span class="d">Each part shows who leads it and who is on the desk, so everyone sees who’s on next.</span></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- 6 My away days -->
+  <div data-in="f" class="cm-mac"><div class="sp-screen" style="min-height:0">
+    <div class="sp-top"><span class="title">Grace Chapel app · Tobi’s phone · When I can serve</span><span class="f-pill">For every team Tobi is on</span></div>
+    <div class="sp-main">
+      <div class="aw-phones">
+        <div class="sv-phone"><div class="sv-phone-in">
+          <div class="sp-row" style="justify-content:space-between"><b style="font-size:18px">When I can serve</b><span class="f-pill">December</span></div>
+          <div class="aw-cal" aria-label="December: away days and the days Tobi serves">
+            <span class="h">M</span><span class="h">T</span><span class="h">W</span><span class="h">T</span><span class="h">F</span><span class="h">S</span><span class="h">S</span>
+            <span class="x">30</span><span>1</span><span>2</span><span>3</span><span>4</span><span class="away">5<small>away</small></span><span class="away">6<small>away</small></span>
+            <span class="away">7<small>away</small></span><span>8</span><span class="part">9<small>day</small></span><span>10</span><span>11</span><span>12</span><span class="serve">13<small>Cam 1</small></span>
+            <span>14</span><span>15</span><span class="part">16<small>day</small></span><span>17</span><span>18</span><span>19</span><span class="away">20<small>away</small></span>
+            <span class="away">21<small>away</small></span><span class="away">22<small>away</small></span><span class="away">23<small>away</small></span><span class="serve">24<small>Cam 1</small></span><span>25</span><span>26</span><span class="sun">27</span>
+          </div>
+          <div class="aw-key"><span><i style="background:var(--f-sunken);box-shadow:inset 0 0 0 1.5px var(--f-ink-3)"></i>Away</span><span><i style="box-shadow:inset 0 0 0 2px var(--f-accent)"></i>Serving</span><span><i style="background:linear-gradient(180deg,var(--f-fill) 50%,var(--f-ink-3) 50%)"></i>Day only, not evening</span></div>
+          <div class="f-list plain">
+            <div class="f-row"><span class="text"><span class="t">5–7 Dec · Away</span><span class="d">Family visit · only you see why</span></span></div>
+            <div class="f-row"><span class="text"><span class="t">20–23 Dec · Away</span><span class="d">Back for Carols on the 24th</span></span></div>
+            <div class="f-row"><span class="text"><span class="t">Wednesdays · not evenings</span><span class="d">Repeats until 31 Mar · work</span></span></div>
+          </div>
+          <button class="f-btn primary" style="justify-self:start">Add away days</button>
+          <div class="f-list plain">
+            <div class="f-row"><span class="text"><span class="t">The most I’ll serve</span><span class="d">Twice a month</span></span><button class="f-btn link">Change</button></div>
+            <div class="f-row"><span class="text"><span class="t">With my household</span><span class="d">Same service as Kemi</span></span><button class="f-btn link">Change</button></div>
+          </div>
+        </div></div>
+        <div class="sv-phone"><div class="sv-phone-in">
+          <b style="font-size:18px">Add away days</b>
+          <div class="aw-sheet">
+            <div class="f-seg" role="radiogroup" aria-label="What kind"><button role="radio" aria-checked="false">Days</button><button role="radio" aria-checked="false">Part of a day</button><button role="radio" aria-checked="true">Repeats</button><button role="radio" aria-checked="false">For a while</button></div>
+            <div>
+              <div class="aw-opt"><span class="aw-radio on" aria-hidden="true"></span><span><b>The first Sunday of every month</b><span>I work that weekend</span></span></div>
+              <div class="aw-opt"><span class="aw-radio" aria-hidden="true"></span><span><b>Every other Sunday, from 6 Dec</b><span>Shared care, shifts</span></span></div>
+              <div class="aw-opt"><span class="aw-radio" aria-hidden="true"></span><span><b>Every Wednesday evening</b><span>Classes, work</span></span></div>
+            </div>
+            <span class="ws-field">Until<span class="f-input" style="display:flex;align-items:center">31 March 2027</span></span>
+            <span class="ws-field">For<span class="f-seg" style="display:grid;grid-template-columns:1fr 1fr"><button aria-pressed="true">All my teams</button><button aria-pressed="false">Media only</button></span></span>
+            <span class="ws-field">Why (optional)<span class="f-input" style="display:flex;align-items:center">Work rota</span></span>
+            <div class="f-row" style="padding:4px 0;min-height:44px"><span class="text"><span class="t" style="font-size:13.5px">Let my leaders see why</span></span><button class="f-switch" role="switch" aria-checked="false" aria-label="Let my leaders see why"></button></div>
+          </div>
+          <div class="f-note warn" style="padding:10px 12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17h.01"/></svg><span>You’re on Camera 1 on Sun 3 Jan, a first Sunday. Saving this asks you to find a swap.</span></div>
+          <button class="f-btn primary" style="justify-self:start">Save, and find a swap for 3 Jan</button>
+        </div></div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- 7 What the leader sees -->
+  <div data-in="g" class="cm-mac"><div class="sp-screen" style="min-height:0">
+    <div class="sp-top"><span class="title">Voice Verses Online · Media team · Planning January</span><span class="rl-who"><span class="rl-av" style="background:#156e37">SA</span>Samuel · Media leader<button>Switch</button></span></div>
+    <div class="sp-main">
+      <div class="sp-row" style="justify-content:space-between"><span><h2 class="sp-h">Planning January</h2><p class="sp-sub">You plan each month on the 20th. Everyone was asked on the 13th to add their away days for January.</p></span><button class="f-btn primary">Plan January</button></div>
+      <div class="sv-pair">
+        <div style="display:grid;gap:12px;align-content:start">
+          <div class="sp-card"><span class="t">11 of 14 have checked January</span><span class="aw-bar" aria-hidden="true"><i></i></span><span class="d">Not yet: David, Kemi, Mama Comfort. Mama Comfort has no phone: you add hers.</span><div class="sp-row"><button class="f-btn soft">Remind David and Kemi</button><button class="f-btn ghost">Add for Mama Comfort</button></div></div>
+          <div class="aw-alert"><span class="rl-av" style="background:#1c6e65">KE</span><span><span class="t">Kemi is now away on Thu 24 Dec, after saying yes</span><span class="d">She’s asked to find a swap from Camera 1. If nobody takes it by Thu 17 Dec, the place opens for you. Nothing is taken off without you knowing.</span><span class="sp-row" style="margin-top:8px"><button class="f-btn soft">Find someone now</button><button class="f-btn ghost">Wait for her swap</button></span></span></div>
+          <div class="f-list plain">
+            <div class="f-row"><span class="text"><span class="t">Brother James, Sun 10 Jan</span><span class="d">Already on Choir and band at 9:00, so not offered for Sound then</span></span><span class="f-pill">Another team</span></div>
+            <div class="f-row"><span class="text"><span class="t">Sister Ruth and Samuel</span><span class="d">Not at the same service: one of them looks after the children</span></span><span class="f-pill">Household</span></div>
+            <div class="f-row"><span class="text"><span class="t">David</span><span class="d">Resting from serving until 1 February, his choice</span></span><span class="f-pill">Resting</span></div>
+          </div>
+        </div>
+        <div style="display:grid;gap:12px;align-content:start">
+          <div class="sp-card"><span class="t">Never asked</span><span class="d">On an away day, in another team at the same time, or resting. Fill the open places skips them, and you can’t send them a request by mistake.</span></div>
+          <div class="sp-card"><span class="t">Asked only if needed</span><span class="d">Over their most a month, not their usual service, or apart from their household. You can still ask; it says why it may be a lot to ask.</span></div>
+          <div class="sp-card"><span class="t">Private by default</span><span class="d">You see “Away”, not why, unless they choose to share it. Team-mates see only who can swap.</span></div>
+          <div class="sp-card"><span class="t">In their own calendar</span><span class="d">Each person can add a calendar link to their phone: their serving days appear there and keep up when the schedule changes.</span></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- 8 Groups and moving between teams -->
+  <div data-in="h" class="cm-mac"><div class="sp-screen" style="min-height:0">
+    <div class="sp-top"><span class="title">Voice Verses Online · Grace Chapel · Groups and people</span><span class="rl-who"><span class="rl-av" style="background:#7c3aed">PD</span>Pastor Daniel · Super admin<button>Switch</button></span></div>
+    <div class="sp-main">
+      <div class="sv-pair">
+        <div style="display:grid;gap:10px;align-content:start">
+          <div class="sp-row" style="justify-content:space-between"><span><h2 class="sp-h">Groups</h2><p class="sp-sub">People from any team, to message together and to share a checklist. A group has no schedule of its own.</p></span><button class="f-btn primary">Make a group</button></div>
+          <div class="f-list">
+            <div class="gp-row"><span class="rl-sq" style="background:var(--f-i-gold)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M14 20a4.5 4.5 0 0 1 8 0"/></svg></span><span><span class="t">All workers</span><span class="d">Everyone on any team · 74 people from 6 teams · kept up by itself</span></span><button class="f-btn soft">Message</button></div>
+            <div class="gp-row"><span class="rl-sq" style="background:var(--f-i-violet)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l3 6 6 .9-4.5 4.3 1 6.3L12 17.5 6.5 20.5l1-6.3L3 9.9 9 9z"/></svg></span><span><span class="t">Heads of department</span><span class="d">Every team’s leaders · 9 people · kept up by itself</span></span><button class="f-btn soft">Message</button></div>
+            <div class="gp-row"><span class="rl-sq" style="background:var(--f-i-blue)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span><span class="t">Ministers and pastors</span><span class="d">Chosen by name · 5 people</span></span><button class="f-btn soft">Message</button></div>
+            <div class="gp-row"><span class="rl-sq" style="background:var(--f-i-green)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></span><span><span class="t">New workers 2026</span><span class="d">Chosen by name, from 4 teams · 12 people · their welcome checklist</span></span><button class="f-btn soft">Message</button></div>
+          </div>
+        </div>
+        <div style="display:grid;gap:10px;align-content:start">
+          <h2 class="sp-h" style="font-size:20px">Brother James</h2>
+          <div class="f-list">
+            <div class="gp-row"><span class="rl-sq" style="background:var(--f-i-indigo)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span><span class="t">Media · leader</span><span class="d">Sound, Stream · since March 2024</span></span><button class="f-btn ghost">Move</button></div>
+            <div class="gp-row"><span class="rl-sq" style="background:var(--f-i-violet)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span><span class="t">Choir and band</span><span class="d">Tenor · since June 2025</span></span><button class="f-btn ghost">Move</button></div>
+          </div>
+          <button class="f-btn soft" style="justify-self:start">Add to another team</button>
+          <div class="sp-card">
+            <span class="t">Move Brother James to another team</span>
+            <div class="gp-move"><span class="box"><b>Choir and band</b><span>Tenor</span></span><span aria-hidden="true" style="font-weight:800">→</span><span class="box"><b>Protocol</b><span>Usher at the front</span></span></div>
+            <div class="aw-opt"><span class="aw-radio on" aria-hidden="true"></span><span><b>Hand back his 2 Choir dates to Miriam</b><span>Sun 13 and Thu 24 Dec: the places open for her now</span></span></div>
+            <div class="aw-opt"><span class="aw-radio" aria-hidden="true"></span><span><b>Keep them, then move</b><span>He sings on the 13th and 24th; he’s in Protocol from 1 January</span></span></div>
+            <span class="d">What he served stays with him. Miriam and Protocol’s leaders are told. He stays in Media.</span>
+            <button class="f-btn primary" style="justify-self:start">Move to Protocol</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- 9 Ready before the service -->
+  <div data-in="i" class="cm-mac"><div class="sp-screen" style="min-height:0">
+    <div class="sp-top"><span class="title">Checklists · Sunday Celebration, 6 December</span><span class="f-pill">Starts 9:00 · it is 8:38</span></div>
+    <div class="sp-main">
+      <div><h2 class="sp-h">Ready before the service</h2><p class="sp-sub">A leader makes the list once; the people serving tick it each time, on their phone or at the booth.</p></div>
+      <div class="ck-three">
+        <div class="sp-card" style="gap:10px">
+          <span class="sp-row" style="justify-content:space-between"><span class="t">Camera before the service</span><span class="f-pill">Made by Samuel</span></span>
+          <span class="d">For: <b style="color:var(--f-ink)">Camera 1, Camera 2</b> · Sunday Celebration and Carols · done by 8:45, 15 minutes before</span>
+          <div class="f-list" style="background:var(--f-fill)">
+            <div class="ck-item"><span class="ck-box" aria-hidden="true"></span><span><span class="t">Battery charged, and the spare in the bag</span></span><span class="f-pill">Tick</span></div>
+            <div class="ck-item"><span class="ck-box" aria-hidden="true"></span><span><span class="t">Card has room: at least an hour</span></span><span class="f-pill">Tick</span></div>
+            <div class="ck-item"><span class="ck-box" aria-hidden="true"></span><span><span class="t">White balance set on the pulpit</span></span><span class="f-pill">Tick</span></div>
+            <div class="ck-item"><span class="ck-box" aria-hidden="true"></span><span><span class="t">Headset: talk to the booth</span><span class="d">Write who answered</span></span><span class="f-pill">A note</span></div>
+          </div>
+          <div class="sp-row"><button class="f-btn soft">Add a step</button><button class="f-btn ghost">Change who and when</button></div>
+          <span class="d">If a step can’t be done, Samuel is told at once.</span>
+        </div>
+        <div class="sv-phone"><div class="sv-phone-in">
+          <span class="sp-sub" style="margin:0">Kemi · Camera 1 · due 8:45</span>
+          <b style="font-size:18px">Camera before the service</b>
+          <div class="f-list">
+            <div class="ck-item"><span class="ck-box on" aria-label="Done">✓</span><span><span class="t">Battery charged, and the spare in the bag</span><span class="d">8:31</span></span><span></span></div>
+            <div class="ck-item"><span class="ck-box on" aria-label="Done">✓</span><span><span class="t">Card has room</span><span class="d">8:32</span></span><span></span></div>
+            <div class="ck-item"><span class="ck-box bad" aria-label="Can’t be done">!</span><span><span class="t">White balance set</span><span class="d">Can’t: the pulpit light is off · Samuel told</span></span><span></span></div>
+            <div class="ck-item"><span class="ck-box" aria-label="Not done"></span><span><span class="t">Headset: talk to the booth</span></span><span></span></div>
+          </div>
+          <div class="sp-row"><button class="f-btn primary">Done</button><button class="f-btn ghost">Can’t do this one</button></div>
+        </div></div>
+        <div style="display:grid;gap:10px;align-content:start">
+          <b>Who is ready · at the booth</b>
+          <div class="f-list">
+            <div class="ck-ready"><span><span class="t">Presentation · Sister Ruth</span><span class="d">6 of 6 · 2 ticked by the app: the projector is showing, the microphone is heard</span><span class="ck-meter" aria-hidden="true"><i style="width:100%"></i></span></span><span class="f-pill">Ready</span></div>
+            <div class="ck-ready"><span><span class="t">Sound · Brother James</span><span class="d">5 of 7</span><span class="ck-meter" aria-hidden="true"><i style="width:71%"></i></span></span><span class="f-pill">5 of 7</span></div>
+            <div class="ck-ready"><span><span class="t">Camera 1 · Kemi</span><span class="d">Can’t: white balance, the pulpit light is off</span><span class="ck-meter" aria-hidden="true"><i style="width:50%"></i></span></span><span class="f-pill warn">A problem</span></div>
+            <div class="ck-ready"><span><span class="t">Stream · David</span><span class="d">Not started · due 8:45</span><span class="ck-meter" aria-hidden="true"><i style="width:0"></i></span></span><span class="f-pill">Not started</span></div>
+          </div>
+          <span class="d" style="font-size:13px;color:var(--f-ink-2)">Shown in the booth check too. The service is never held up: Live works whatever the lists say.</span>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+<section class="sp-how">
+  <div class="f-page" style="max-width:none">
+    <section class="f-section">
+      <header><h3>How it works</h3></header>
+      <div class="f-list plain">
+        <div class="f-row"><span class="text"><span class="t">Teams and their leaders (1)</span><span class="d">The super admins (at most two) add teams and make one or more leaders for each. Leaders are the team’s admins: they add people, positions and the team’s rules, schedule, and message their own team. Ready-made teams to start from, and any team the church needs.</span></span></div>
+        <div class="f-row"><span class="text"><span class="t">Who serves when (2)</span><span class="d">Every service and every event (midweek, conferences, carols, weddings, funerals) from the order of service, each with the positions it needs. Fill the open places suggests fairly; the leader checks; Send asks. Answers, away dates and swaps update it by themselves.</span></span></div>
+        <div class="f-row"><span class="text"><span class="t">The volunteer (3)</span><span class="d">The same church app members use, with Serving and Team for people who serve. Asked, reminded and thanked there, by email, or by WhatsApp through the church’s own account. No password: a link, then the app remembers them.</span></span></div>
+        <div class="f-row"><span class="text"><span class="t">Messages (4)</span><span class="d">To the whole team, a position, the leaders, or whoever serves on a date, with who has read it, replies, pinned notes, the run sheet and the set list (song titles and keys; the words stay in the booth under the church’s CCLI licence).</span></span></div>
+        <div class="f-row"><span class="text"><span class="t">On the day (5)</span><span class="d">Check in on arrival; who’s missing, and a stand-in in one press. The booth knows who is serving: they come first on Who is at the booth?, and the run sheet shows who is on each part.</span></span></div>
+        <div class="f-row"><span class="text"><span class="t">Away days (6)</span><span class="d">Days, part of a day (“Sunday mornings only”), repeats (the first Sunday of every month, every other Sunday, every Wednesday evening, until a date), or for a while (exams, a new baby, rest from serving, with a date to check back). For all their teams or one. The reason is theirs; leaders see it only if they share it. Added in the app, or by a leader for someone without a phone.</span></span></div>
+        <div class="f-row"><span class="text"><span class="t">Planning a month (7)</span><span class="d">Each team plans on a set day (the 20th, say); a week before, everyone is asked to check the next month, and the leader sees who has. Away days, the same time in another team and rest are never asked; the most a month, their usual service and household together or apart are kept where possible, and the leader is told why when not. Away after saying yes is never dropped quietly: they look for a swap first, then the place opens for the leader by a set day.</span></span></div>
+        <div class="f-row"><span class="text"><span class="t">Groups, several teams, moving (8)</span><span class="d">“All workers” and “Heads of department” keep up by themselves; admins make others from people of any team or whole teams, to message and to share a checklist. A person can be on several teams, with a position in each. Moving keeps what they served; their planned dates in the old team are handed back or kept until done; both leaders are told.</span></span></div>
+        <div class="f-row"><span class="text"><span class="t">Checklists before the service (9)</span><span class="d">Made by an admin or leader for a team, a position or a group, for the types of service it fits, due a set time before the start. Steps are a tick or a short note. The people serving tick them on their phone or at the booth; “Can’t do this one” tells the leader at once. What the app can see for itself ticks itself. The booth shows who is ready; a checklist never stops the service.</span></span></div>
+        <div class="f-row"><span class="text"><span class="t">Where it lives</span><span class="d">On Voice Verses Online (D46), because phones need it. The booth keeps today’s schedule, so a Sunday with no internet still works; it catches up when the internet is back.</span></span></div>
+        <div class="f-row"><span class="text"><span class="t">Already using Planning Center?</span><span class="d">Keep it: Voice Verses already brings in its plans, and will bring in who is scheduled too, so the booth and the run sheet know. A church moves its teams over only if it wants to.</span></span></div>
+      </div>
+    </section>
+  </div>
+</section>
+</div>
+
+<div class="bp-demo" role="toolbar" aria-label="Mock-up controls">
+  <span class="grp"><button data-state="a" aria-pressed="true">1 Teams</button><button data-state="b">2 Schedule</button><button data-state="c">3 Volunteer’s phone</button><button data-state="d">4 Messages</button><button data-state="e">5 On the day</button><button data-state="f">6 Away days</button><button data-state="g">7 Planning a month</button><button data-state="h">8 Groups and moving</button><button data-state="i">9 Checklists</button></span>
+  <span class="grp"><button data-theme-set="dark" aria-pressed="true">Dark</button><button data-theme-set="light">Light</button></span>
+</div>
+</div>
+<script>
+const set = (st) => {
+  document.querySelectorAll('[data-in]').forEach((el) => el.classList.toggle('shown', el.dataset.in.includes(st)));
+  document.querySelectorAll('[data-state]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.state === st)));
+};
+document.querySelectorAll('[data-state]').forEach((b) => b.addEventListener('click', () => set(b.dataset.state)));
+document.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => { document.documentElement.dataset.theme = b.dataset.themeSet; document.querySelectorAll('[data-theme-set]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
+set(new URLSearchParams(location.search).get('s') || 'a');
+</script>
+</body>
+</html>

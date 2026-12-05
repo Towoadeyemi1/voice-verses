@@ -661,5 +661,38 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 ## "Can we have Role based assignable control to admin that are added by the super admin (Who can be up to 2) or who runs the presentation so that people won't touch and mess up what they have no business with? Why am I seeing only Spotify as option?"
 
 (3 Dec 2026, after 1.19.37's PR.)
-- ⏳ **Roles in the app:** up to 2 super admins add admins and give each person a role, and each role can touch only its own parts (the person running the presentation runs Live and nothing else they shouldn't). Proposed in the answer (one sign-in per person at the booth by name and a short code, working offline; what each role can change; a locked part says who can change it and lets a super admin open it once; the live controls never lock during a service; the same roles online with Voice Verses Online). Mock-up next, then build after the owner's yes.
+- ⏳ **Roles in the app:** up to 2 super admins add admins and give each person a role, and each role can touch only its own parts (the person running the presentation runs Live and nothing else they shouldn't). Proposed in the answer (one sign-in per person at the booth by name and a short code, working offline; what each role can change; a locked part says who can change it and lets a super admin open it once; the live controls never lock during a service; the same roles online with Voice Verses Online). Mock-up made: `docs/design/roles.html` (1 Who is at the booth, 2 People and roles, 3 What a person can change, 4 A part someone else looks after, 5 Who changed what). Waiting for the owner's yes.
 - ✅ **Only Spotify as an option:** a fault in 1.19.37 before it merged. The approved mock-up's "Add a place" named eight hosts, but only Spotify for Creators and "Another host" had been built, because sending straight to the six that allow it (Buzzsprout, Transistor, Podbean, Captivate, Spreaker, Podigee) is the next part. Fixed in the same PR: **Add where your podcast is** names all eight, plus another folder; the six are made ready until they are sent straight (C2). The page also says Apple Podcasts, Spotify, YouTube Music and Amazon Music list a podcast from its host's feed, so a church that uses Buzzsprout is already on Spotify and needs no Spotify place.
+
+## "They should be able to add admin/s for different teams in the app and use it for team serving scheduling, communication and every need for service teams in churches and events."
+
+(4 Dec 2026, after the roles mock-up.)
+- ⏳ **Team admins:** the super admins add one or more admins (leaders) for each team (media, choir, ushers, sound, children, hospitality…); a team's leaders run only their team.
+- ⏳ **Serving schedules:** who serves which service or event in which position; asked by app, email or WhatsApp, accepted or declined; away dates; swaps; filled fairly; reminders; for Sundays and every other event (midweek, conferences, weddings, funerals).
+- ⏳ **Team communication:** messages to a team, a position or the people serving on a date; what was read; rehearsal notes, the set list and the run sheet with it.
+- ⏳ **Every need for service teams:** checking in on the day, who is missing and a stand-in, and the booth knowing who is serving today (Who is at the booth? shows them first).
+- Mock-up made: `docs/design/serving-teams.html`, with the roles mock-up (`docs/design/roles.html`). Needs Voice Verses Online (D46) for phones; the booth keeps a copy for working offline. Waiting for the owner's yes.
+
+## "They should be able to block out days etc... think hard how this should work"
+
+(4 Dec 2026.)
+- ⏳ **Away days, thought through:** added to `docs/design/serving-teams.html` as screens 6 (a volunteer's away days) and 7 (a leader planning a month).
+  - Four kinds: days (a range), part of a day ("not evenings"), repeats (the first Sunday of every month, every other Sunday, every Wednesday evening, until a date), and for a while (exams, a new baby, rest from serving, with a date to check back).
+  - For all of a person's teams, or one. The reason is private unless they share it; leaders see "Away".
+  - Their own limits: the most they'll serve a month; with their household at the same service, or never at the same time (childcare).
+  - Never asked: away, already serving in another team at that time, or resting. Asked only if needed, with the reason shown: over their monthly most, not their usual service, apart from their household.
+  - Away after saying yes is never dropped quietly: the person is asked to find a swap first; if none by a set day, the place opens for the leader.
+  - Each team plans on a set day; a week before, everyone is asked to check the next month, and the leader sees who has; a leader adds away days for someone without a phone.
+  - Their serving days in their own phone's calendar by a link that keeps up with changes.
+  Waiting for the owner's yes.
+
+## "Yes and you chooses what is best to come first. You deceive the best booth codes. Also there should be a general team that admins can create with members of all teams Addable because the church management might want to connect or pass a message to all team members. Something like that, workers can also transfer from one team to another, or be in more than 1 team at once, do you understand? Also there are preparatory checklists that must be completed by volunteers before services start. Admin should be able to add this and assign to a group e.g camera, or sound so that they can mark it completed before services begin. What do you think?"
+
+(5 Dec 2026.)
+- ✅ **Approved:** the roles mock-up (`docs/design/roles.html`), serving teams and away days (`docs/design/serving-teams.html` screens 1 to 7).
+- ✅ **Order, Claude's choice:** roles at the booth first (works offline, protects Sunday now), then the booth's own checklists, then sending straight to podcast hosts (C2), then Voice Verses Online with serving teams, away days, groups and checklists on phones.
+- ✅ **Booth codes, Claude's choice:** 4 digits (quick in a dark booth; the codes stop mistakes, not thieves; 5 wrong tries wait a minute).
+- ⏳ **Groups across teams:** "All workers" made by itself (everyone on any team), and groups the admins make from people of any team or whole teams (heads of department, ministers, new workers), to message and to share checklists; a group has no schedule of its own.
+- ⏳ **More than one team, and moving between teams:** a person can be on several teams at once (a different position in each); moving keeps what they served; their dates already planned in the old team are handed back or kept until done, and both leaders are told.
+- ⏳ **Checklists before the service:** admins and leaders make a checklist for a team, a position (Camera, Sound) or a group, for a type of service, due a set time before it starts; volunteers tick it on their phone or at the booth; a problem is sent to the leader at once; the booth shows who is ready; what the app can check itself (the projector showing, the microphone heard) ticks itself. A checklist never stops the service.
+- Mock-up: `docs/design/serving-teams.html` screens 8 (groups and moving between teams) and 9 (ready before the service).
