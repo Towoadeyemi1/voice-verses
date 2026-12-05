@@ -981,6 +981,80 @@ AFTER = {
 }
 _insert_after("sermons", AFTER)
 
+PEOPLE = {
+    "id": "people",
+    "title": "People and roles",
+    "intro": "On a booth computer many people share, **People and roles** asks who is at the booth and lets each person change only what their role looks after. Everyone still sees every page. It is off until a church turns it on, works with no internet, and stays on this computer. **Live, Clear, Logo and alerts are never locked**, so the service never waits for a code, and **Show me the fix** always opens what it needs.",
+    "figures": [
+        {
+            "img": "people-2-list",
+            "caption": "Settings → People and roles",
+            "steps": [
+                "Turn on **Ask who is at the booth** at the bottom of the page (Settings → This computer → **People and roles**). You type your name and choose a 4-digit code, and you become the first **super admin**. Then type the name of someone who uses the booth.",
+                "Choose their role (Runs the presentation, Plans services, Songs, Sound and listening, Podcast or Admin) and press **Add**. They choose their own code the first time they tap their name.",
+                "**Super admins**: at most two. Only they add and remove people, choose roles and set new codes. Two, so one being away never locks the church out.",
+                "Everyone else, with the parts they change.",
+                "**Change** opens what that person can change.",
+            ],
+        },
+        {
+            "img": "people-3-person",
+            "caption": "What one person can change",
+            "steps": [
+                "**Start from a role**: it sets the parts below.",
+                "**Live** and **Alerts and countdowns** are always theirs: they are never locked.",
+                "**See** or **Change** for each part: Screens and outputs, Services, Songs, Media and looks, Listening (with Bibles, spirit and cues), connections to other apps, After the service and the podcast, and This computer.",
+                "**New code**: they choose another the next time they tap their name (for a forgotten code).",
+                "**Make a super admin** (when there is room), or **Remove** them. The last super admin always stays.",
+            ],
+        },
+        {
+            "img": "people-1-who",
+            "caption": "Who is at the booth?",
+            "steps": [
+                "Tap your name. The app opens here when nobody has signed in yet, and after **Switch**.",
+                "Type your 4-digit code (the first time, choose one and type it again). Easy codes like 1234 or 1111 aren’t allowed.",
+                "The keys, or the keyboard. After 5 wrong codes, the pad waits a minute.",
+                "Forgot your code? A super admin presses **New code** for you.",
+                "**Stay as …** goes back to whoever was signed in. What is on the screens stays on all the time.",
+            ],
+        },
+        {
+            "img": "people-4-locked",
+            "caption": "A part someone else looks after",
+            "steps": [
+                "Who is at the booth, with **Switch**. It stays with the last person, even after a restart, until someone switches.",
+                "Who looks after this part. You can see everything on the page, but not change it.",
+                "**A super admin will type their code** opens it for you once, until you leave the page. It is written down.",
+                "**Back to Live**.",
+            ],
+        },
+        {
+            "img": "people-4b-open-once",
+            "caption": "Open it once",
+            "steps": [
+                "Which super admin is here.",
+                "Their code. You stay signed in as yourself.",
+            ],
+        },
+        {
+            "img": "people-5-log",
+            "caption": "Who changed what",
+            "steps": [
+                "**Who changed what**, from People and roles: the last 30 days on this computer. Show everything, settings only, or songs and services.",
+                "Each change: who, what and when. Changes sent in by Planning Center or the pulpit are named as such.",
+                "**Put it back** undoes that one change, only if nothing has changed it since.",
+            ],
+        },
+    ],
+    "points": [
+        "It protects against mistakes and curious hands on a shared booth computer. Someone determined who owns the computer could still get round it.",
+        "Each booth computer keeps its own list for now. With Voice Verses Online, the same people and roles will be on every booth computer and in every branch.",
+        "Turning **Ask who is at the booth** off lets anyone change anything again. People and their codes are kept for when you turn it on again.",
+    ],
+}
+_insert_after("after", PEOPLE)
+
 _settings = _sec("settings")["figures"]
 _settings.insert([f["img"] for f in _settings].index("settings-3-listening") + 1, {
     "img": "settings-3b-engine",
@@ -1132,6 +1206,7 @@ FEATURES = [
     ("In the pulpit: Show from the pulpit; taps wait in Next while the booth pauses devices", "sermons"),
     ("Connect by scanning the booth’s QR code; the connection in words", "sermons"),
     ("Listen with this computer: a microphone on the preacher; where the booth hears the preacher from", "sermons"),
+    ("People and roles: who is at the booth, what each person changes, open once, who changed what", "people"),
     ("Features and presets", "settings"),
     ("Microphone, desk channel and sound check", "settings"),
     ("Speech engines: on this computer, browser, OpenAI", "settings"),

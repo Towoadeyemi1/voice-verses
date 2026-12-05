@@ -871,7 +871,7 @@ const ServiceBuilder = () => {
   const when = new Date(service.date).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
-    <AppShell
+    <AppShell part="services"
       wide
       title={(service.isTemplate ? service.templateName || service.name : service.name) || 'Untitled service'}
       subtitle={service.isTemplate ? `Template for ${serviceType(service)} · services made from it start with this order` : `${when} · starts ${service.startTime}`}

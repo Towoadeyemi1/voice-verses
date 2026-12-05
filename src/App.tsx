@@ -39,6 +39,9 @@ import { HelpAssistant } from "./components/HelpAssistant";
 import { startModules } from "./core/modules";
 import { recentEvents } from "./core/bus";
 import { listModules } from "./core/registry";
+import { BoothPeople } from "./components/people/WhoIsHere";
+import { setLogStore, watchSettings } from "./lib/people";
+import { indexedDBService } from "./lib/indexedDBService";
 
 const queryClient = new QueryClient();
 
@@ -48,6 +51,9 @@ const App = () => {
     if (isDisplayWindow() || isNetworkViewer) return;
     // The modules register and start listening on the event bus (D33)
     startModules();
+    // People and roles (1.19.38): who changed what is kept with the services, settings changes noted as they are made
+    setLogStore(indexedDBService);
+    watchSettings();
     // Read-only view of the bus, for the end-to-end checks and for support
     (window as unknown as { __voiceVersesBus?: unknown }).__voiceVersesBus = { recent: recentEvents, modules: listModules };
     librarySync.start();
@@ -121,6 +127,7 @@ const App = () => {
           {!isNetworkViewer && !isDisplayWindow() && <GuideHost />}
           {!isNetworkViewer && !isDisplayWindow() && <PracticeBand />}
           {!isNetworkViewer && !isDisplayWindow() && desktop?.booth && <ConnectBooth />}
+          {!isNetworkViewer && !isDisplayWindow() && loadRole() !== 'pulpit' && <BoothPeople />}
         </HashRouter>
       </TooltipProvider>
     </QueryClientProvider>

@@ -71,7 +71,7 @@ const AfterService = () => {
   const subtitle = 'The sermon as Voice Verses heard it, kept on this computer. Nothing leaves it until you save a copy.';
   if (!rec)
     return (
-      <AppShell title="After the service" subtitle={subtitle}>
+      <AppShell title="After the service" subtitle={subtitle} part="after">
         <Section>
           <Empty icon={Mic} title="After the service is in the desktop app" text="The desktop app keeps the sermon while it listens, for the podcast, the notes and the transcript." />
         </Section>
@@ -79,7 +79,7 @@ const AfterService = () => {
     );
 
   return (
-    <AppShell title="After the service" subtitle={subtitle} wide>
+    <AppShell title="After the service" subtitle={subtitle} wide part="after">
       {problem ? (
         <Section>
           <Problem title="The recordings couldn’t be read" text={`${problem}. Nothing was changed.`} action={{ label: 'Try again', onClick: load }} />

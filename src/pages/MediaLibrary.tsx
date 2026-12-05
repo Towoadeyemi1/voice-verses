@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { isSongFile, parseSongSelectFile } from '@/lib/songSelectImport';
+import { canChange, type PartId } from '@/lib/people';
 
 const MediaLibrary = () => {
   const [media, setMedia] = useState<MediaItem[]>([]);
@@ -132,6 +133,9 @@ const MediaLibrary = () => {
   useEffect(() => {
     if (!wantSong || loadState !== 'ready' || askedFor === wantSong) return;
     setAskedFor(wantSong);
+    setFilter('song');
+    // Someone else looks after the songs (People and roles, 1.19.38): the page says who
+    if (!canChange('songs')) return;
     const known = media.find((m) => m.type === 'song' && m.name.trim().toLowerCase() === wantSong.trim().toLowerCase());
     handleEditSong(known ?? { id: `song-${Date.now()}`, type: 'song', name: wantSong, lyrics: '', category: 'Planning Center', createdAt: new Date() });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -211,11 +215,26 @@ const MediaLibrary = () => {
     </Button>
   );
 
+  // People and roles (1.19.38): songs are one part, pictures, videos and slides another
+  const part: PartId = filter === 'song' ? 'songs' : filter !== 'all' ? 'media' : !canChange('media') ? 'media' : 'songs';
+
   return (
     <AppShell
       title="Media"
       subtitle="Pictures, videos and songs for your services. Songs here are recognised when the church sings them."
       actions={addButton}
+      part={part}
+      gateExtra={
+        part === 'media' && filter !== 'song' && canChange('songs') ? (
+          <button type="button" className="st-btn soft" onClick={() => setFilter('song')} data-songs-only>
+            Show the songs: you can change those
+          </button>
+        ) : part === 'songs' && filter === 'all' && canChange('media') ? (
+          <button type="button" className="st-btn soft" onClick={() => setFilter('image')} data-pictures-only>
+            Show pictures and videos: you can change those
+          </button>
+        ) : undefined
+      }
     >
       <div
         className="relative"
