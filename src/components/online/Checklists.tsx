@@ -171,7 +171,7 @@ function Editor({ church, owner, kinds, list, onDone }: { church: MyChurch; owne
   const toggle = (xs: string[], x: string) => (xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
 
   return (
-    <div className="ck-card" data-online-checklist-editor>
+    <div className="ck-card" style={{ gridColumn: '1 / -1', maxWidth: 720 }} data-online-checklist-editor>
       <b style={{ fontSize: 16 }}>{list ? `Change ${list.name}` : 'A new checklist'}</b>
       {!list && (
         <label className="ck-field">

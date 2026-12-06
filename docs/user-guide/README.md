@@ -27,12 +27,13 @@ How to use every part of Voice Verses, step by step. The numbers in each picture
 - [20. Planning a month](#online-planning)
 - [21. On the day](#online-today)
 - [22. Groups and moving between teams](#online-groups)
-- [23. Settings, page by page](#settings)
-- [24. spirit: let it run the service](#spirit)
-- [25. Plan your services](#planning)
-- [26. Media, the Screens page and Presenter](#pages)
-- [27. Training](#training)
-- [28. What the room sees](#room)
+- [23. Checklists on phones](#online-checklists)
+- [24. Settings, page by page](#settings)
+- [25. spirit: let it run the service](#spirit)
+- [26. Plan your services](#planning)
+- [27. Media, the Screens page and Presenter](#pages)
+- [28. Training](#training)
+- [29. What the room sees](#room)
 - [Keyboard](#keyboard)
 - [When something goes wrong](#trouble)
 - [Every feature, and where to find it](#features)
@@ -1140,9 +1141,53 @@ Groups are people from any team, to write to together. **All workers** and **Hea
 - **Take off** a team keeps what someone served there; only their dates still to come open.
 - A group’s messages say which group they went to, for example “to All workers”.
 
+<a id="online-checklists"></a>
+
+## 23. Checklists on phones
+
+A team’s leaders make a checklist once, for some or all of the team’s positions; an admin can make one for a group. Each time someone serves, their own copy is on their phone from 4 hours before. If a step can’t be done, they say why and the leaders are emailed at once. A checklist is a help, never a gate: nothing waits for it. The booth’s own checklists (Checklists before the service) stay at the booth.
+
+### Making a checklist for a team (a leader, the Checklists tab of a team)
+
+![Making a checklist for a team (a leader, the Checklists tab of a team)](img/online-22-checklist.jpg)
+
+1. **Checklists**: the team’s lists. Leaders and admins make and change them.
+2. **Start from a ready-made list**, or from nothing. You can change every word.
+3. **For**: the positions it is for, or everyone serving on the team.
+4. **Services**: every service, or only the types you choose.
+5. **Done by**: how long before the start it should be finished.
+6. Each step is **a tick**, or **a note** they write (for example, who they handed over to).
+7. **Make it**. Changes later apply from the next time it is ticked.
+
+### Ticking it on the phone (Serving, on the day)
+
+![Ticking it on the phone (Serving, on the day)](img/online-23-tick.jpg)
+
+1. Whose it is, the position, and when it should be done.
+2. Tap a box to tick a step; tap again to take it back. The time it was ticked shows under it.
+3. **Can’t do this one**: the step shows why, and who was told.
+4. A note step: write it here, then **Done**.
+5. **Done** ticks the next step still to do.
+6. **Can’t do this one** asks why, then tells the team’s leaders by email.
+
+### Who is ready (Today, for leaders and admins)
+
+![Who is ready (Today, for leaders and admins)](img/online-24-ready.jpg)
+
+1. **A problem**: someone said a step can’t be done, and why.
+2. How far someone is, for example **2 of 3**.
+3. **Not started**, and when it should be done.
+4. **Tick for them**: for someone without a phone, or who asks you to.
+
+**Good to know**
+
+- A group’s checklist (for example Ministers before the service) is for the people in the group who serve that day.
+- Only the person serving, someone who answers for them, or the leaders can tick a step, and only on the day.
+- Who is ready shows only when there is internet; the booth’s own checklists work without it.
+
 <a id="settings"></a>
 
-## 23. Settings, page by page
+## 24. Settings, page by page
 
 Open Settings with the gear. Everything saves as you change it; there is no Save button to forget. Screens and ProPresenter have their own sections above.
 
@@ -1219,7 +1264,7 @@ Open Settings with the gear. Everything saves as you change it; there is no Save
 
 <a id="spirit"></a>
 
-## 24. spirit: let it run the service
+## 25. spirit: let it run the service
 
 spirit learns how your church runs its service, gets the next thing ready, and earns your trust one move at a time. It never puts a verse up that wasn’t said.
 
@@ -1267,7 +1312,7 @@ spirit learns how your church runs its service, gets the next thing ready, and e
 
 <a id="planning"></a>
 
-## 25. Plan your services
+## 26. Plan your services
 
 Open **Services** from the page bar (or the service name on the live screen).
 
@@ -1331,7 +1376,7 @@ Open **Services** from the page bar (or the service name on the live screen).
 
 <a id="pages"></a>
 
-## 26. Media, the Screens page and Presenter
+## 27. Media, the Screens page and Presenter
 
 ### Media
 
@@ -1361,7 +1406,7 @@ Every slide of the service by section. Click one to show it; **Start presenting*
 
 <a id="training"></a>
 
-## 27. Training
+## 28. Training
 
 Short lessons on the real screens, in practice: nothing reaches the projector, the stream, the stage or ProPresenter. Each lesson and the demo first asks whether to play the guide’s voice. During a service the guide is never heard.
 
@@ -1399,7 +1444,7 @@ Short lessons on the real screens, in practice: nothing reaches the projector, t
 
 <a id="room"></a>
 
-## 28. What the room sees
+## 29. What the room sees
 
 ### The projector
 
@@ -1506,29 +1551,30 @@ The verse on a green key colour for the stream switcher. Over NDI it goes see-th
 | Planning a month: who has checked their away days, resting, households, your own calendar | [20. Planning a month](#online-planning) |
 | On the day: I’m here, who isn’t here yet, a stand-in in one press, the booth without internet | [21. On the day](#online-today) |
 | Groups and moving: All workers, Heads of department, groups you make, moving someone to another team | [22. Groups and moving between teams](#online-groups) |
-| Features and presets | [23. Settings, page by page](#settings) |
-| Microphone, desk channel and sound check | [23. Settings, page by page](#settings) |
-| Speech engines: on this computer, browser, OpenAI | [23. Settings, page by page](#settings) |
-| Test with a recording | [23. Settings, page by page](#settings) |
-| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [23. Settings, page by page](#settings) |
-| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [23. Settings, page by page](#settings) |
-| CCLI licence number | [23. Settings, page by page](#settings) |
-| Church logo | [23. Settings, page by page](#settings) |
-| Library folder and backup across computers | [23. Settings, page by page](#settings) |
-| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [23. Settings, page by page](#settings) |
-| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [24. spirit: let it run the service](#spirit) |
-| Moments on cue and sermon points | [24. spirit: let it run the service](#spirit) |
-| Services: calendar, new, import, save to a file, copy for next Sunday | [25. Plan your services](#planning) |
-| Service templates, ready-made orders, types of service | [25. Plan your services](#planning) |
-| The service editor: parts, slides, timers, reorder | [25. Plan your services](#planning) |
-| Make slides with AI | [25. Plan your services](#planning) |
-| Add from a file: PDF, PowerPoint, Word or text sermon notes | [25. Plan your services](#planning) |
-| Notes on the stage monitor (a slide’s or its part’s) | [25. Plan your services](#planning) |
-| Media: pictures, videos, SongSelect import, lyrics | [26. Media, the Screens page and Presenter](#pages) |
-| Presenter | [26. Media, the Screens page and Presenter](#pages) |
-| Training: Show me, Let me try, practice | [27. Training](#training) |
+| Checklists on phones: made once by the leaders, ticked on the day, can’t do this one, who is ready | [23. Checklists on phones](#online-checklists) |
+| Features and presets | [24. Settings, page by page](#settings) |
+| Microphone, desk channel and sound check | [24. Settings, page by page](#settings) |
+| Speech engines: on this computer, browser, OpenAI | [24. Settings, page by page](#settings) |
+| Test with a recording | [24. Settings, page by page](#settings) |
+| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [24. Settings, page by page](#settings) |
+| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [24. Settings, page by page](#settings) |
+| CCLI licence number | [24. Settings, page by page](#settings) |
+| Church logo | [24. Settings, page by page](#settings) |
+| Library folder and backup across computers | [24. Settings, page by page](#settings) |
+| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [24. Settings, page by page](#settings) |
+| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [25. spirit: let it run the service](#spirit) |
+| Moments on cue and sermon points | [25. spirit: let it run the service](#spirit) |
+| Services: calendar, new, import, save to a file, copy for next Sunday | [26. Plan your services](#planning) |
+| Service templates, ready-made orders, types of service | [26. Plan your services](#planning) |
+| The service editor: parts, slides, timers, reorder | [26. Plan your services](#planning) |
+| Make slides with AI | [26. Plan your services](#planning) |
+| Add from a file: PDF, PowerPoint, Word or text sermon notes | [26. Plan your services](#planning) |
+| Notes on the stage monitor (a slide’s or its part’s) | [26. Plan your services](#planning) |
+| Media: pictures, videos, SongSelect import, lyrics | [27. Media, the Screens page and Presenter](#pages) |
+| Presenter | [27. Media, the Screens page and Presenter](#pages) |
+| Training: Show me, Let me try, practice | [28. Training](#training) |
 | After the service: the sermon kept, trimmed, the podcast episode, notes and transcript | [14. After the service](#after) |
-| What the projector, stage and stream show | [28. What the room sees](#room) |
+| What the projector, stage and stream show | [29. What the room sees](#room) |
 | Keyboard | [Keyboard](#keyboard) |
 | When something goes wrong | [When something goes wrong](#trouble) |
 

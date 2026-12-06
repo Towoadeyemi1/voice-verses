@@ -1434,6 +1434,55 @@ ONLINE_GROUPS = {
 }
 _insert_after("online-today", ONLINE_GROUPS)
 
+ONLINE_CHECKLISTS = {
+    "id": "online-checklists",
+    "title": "Checklists on phones",
+    "intro": "A team’s leaders make a checklist once, for some or all of the team’s positions; an admin can make one for a group. Each time someone serves, their own copy is on their phone from 4 hours before. If a step can’t be done, they say why and the leaders are emailed at once. A checklist is a help, never a gate: nothing waits for it. The booth’s own checklists (Checklists before the service) stay at the booth.",
+    "figures": [
+        {
+            "img": "online-22-checklist",
+            "caption": "Making a checklist for a team (a leader, the Checklists tab of a team)",
+            "steps": [
+                "**Checklists**: the team’s lists. Leaders and admins make and change them.",
+                "**Start from a ready-made list**, or from nothing. You can change every word.",
+                "**For**: the positions it is for, or everyone serving on the team.",
+                "**Services**: every service, or only the types you choose.",
+                "**Done by**: how long before the start it should be finished.",
+                "Each step is **a tick**, or **a note** they write (for example, who they handed over to).",
+                "**Make it**. Changes later apply from the next time it is ticked.",
+            ],
+        },
+        {
+            "img": "online-23-tick",
+            "caption": "Ticking it on the phone (Serving, on the day)",
+            "steps": [
+                "Whose it is, the position, and when it should be done.",
+                "Tap a box to tick a step; tap again to take it back. The time it was ticked shows under it.",
+                "**Can’t do this one**: the step shows why, and who was told.",
+                "A note step: write it here, then **Done**.",
+                "**Done** ticks the next step still to do.",
+                "**Can’t do this one** asks why, then tells the team’s leaders by email.",
+            ],
+        },
+        {
+            "img": "online-24-ready",
+            "caption": "Who is ready (Today, for leaders and admins)",
+            "steps": [
+                "**A problem**: someone said a step can’t be done, and why.",
+                "How far someone is, for example **2 of 3**.",
+                "**Not started**, and when it should be done.",
+                "**Tick for them**: for someone without a phone, or who asks you to.",
+            ],
+        },
+    ],
+    "points": [
+        "A group’s checklist (for example Ministers before the service) is for the people in the group who serve that day.",
+        "Only the person serving, someone who answers for them, or the leaders can tick a step, and only on the day.",
+        "Who is ready shows only when there is internet; the booth’s own checklists work without it.",
+    ],
+}
+_insert_after("online-groups", ONLINE_CHECKLISTS)
+
 _settings = _sec("settings")["figures"]
 _settings.insert([f["img"] for f in _settings].index("settings-3-listening") + 1, {
     "img": "settings-3b-engine",
@@ -1593,6 +1642,7 @@ FEATURES = [
     ("Planning a month: who has checked their away days, resting, households, your own calendar", "online-planning"),
     ("On the day: I’m here, who isn’t here yet, a stand-in in one press, the booth without internet", "online-today"),
     ("Groups and moving: All workers, Heads of department, groups you make, moving someone to another team", "online-groups"),
+    ("Checklists on phones: made once by the leaders, ticked on the day, can’t do this one, who is ready", "online-checklists"),
     ("Features and presets", "settings"),
     ("Microphone, desk channel and sound check", "settings"),
     ("Speech engines: on this computer, browser, OpenAI", "settings"),

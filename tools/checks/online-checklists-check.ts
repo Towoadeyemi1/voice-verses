@@ -7,7 +7,21 @@
  *   npx esbuild tools/checks/online-checklists-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-checklists-check.cjs && node /tmp/online-checklists-check.cjs
  */
 import { readFileSync } from 'fs';
-import { cleanSteps, dueAt, dueInWords, fitsEvent, forWords, listsForPlace, markLine, myLists, progressOf, readinessLine, readinessPill, type Mark, type OnlineChecklist } from '@/lib/online/checklistWords';
+import {
+  cleanSteps,
+  dueAt,
+  dueInWords,
+  fitsEvent,
+  forWords,
+  listsForPlace,
+  markLine,
+  myLists,
+  progressOf,
+  readinessLine,
+  readinessPill,
+  type Mark,
+  type OnlineChecklist,
+} from '@/lib/online/checklistWords';
 import type { OnlineEvent, Place } from '@/lib/online/schedule';
 
 let failed = 0;
@@ -16,7 +30,18 @@ const check = (name: string, ok: boolean, detail = '') => {
   if (!ok) failed++;
 };
 
-const list = (more: Partial<OnlineChecklist>): OnlineChecklist => ({ id: 'cam', name: 'Camera before the service', teamId: 'media', groupId: null, positionIds: [], kinds: [], dueBefore: 15, steps: [], madeBy: 'samuel', ...more });
+const list = (more: Partial<OnlineChecklist>): OnlineChecklist => ({
+  id: 'cam',
+  name: 'Camera before the service',
+  teamId: 'media',
+  groupId: null,
+  positionIds: [],
+  kinds: [],
+  dueBefore: 15,
+  steps: [],
+  madeBy: 'samuel',
+  ...more,
+});
 const camera = list({
   positionIds: ['cam1', 'cam2'],
   kinds: ['Sunday service'],
@@ -34,16 +59,50 @@ const lists = [camera, media, ministers, choir];
 
 const sunday: OnlineEvent = { id: 'sun', title: 'Sunday Celebration', kind: 'Sunday service', startsAt: '2026-12-06T09:00:00' };
 const midweek: OnlineEvent = { id: 'wed', title: 'Midweek', kind: 'Midweek', startsAt: '2026-12-09T19:00:00' };
-const place = (more: Partial<Place>): Place => ({ id: 'p', eventId: 'sun', teamId: 'media', positionId: 'cam1', memberId: 'kemi', status: 'yes', notNeeded: false, note: null, askedBy: null, askedAt: null, answeredAt: null, ...more });
+const place = (more: Partial<Place>): Place => ({
+  id: 'p',
+  eventId: 'sun',
+  teamId: 'media',
+  positionId: 'cam1',
+  memberId: 'kemi',
+  status: 'yes',
+  notNeeded: false,
+  note: null,
+  askedBy: null,
+  askedAt: null,
+  answeredAt: null,
+  ...more,
+});
 const none = () => false;
 
 // ---- Whose list at a service
 check('a list fits every service, or its types', fitsEvent(media, midweek) && fitsEvent(camera, sunday) && !fitsEvent(camera, midweek));
-check('Kemi on Camera 1 at Sunday: the camera list and Media’s', listsForPlace(lists, place({}), sunday, none).map((l) => l.id).join() === 'cam,media');
-check('…on Wednesday only Media’s (the camera list is for Sundays)', listsForPlace(lists, place({ eventId: 'wed' }), midweek, none).map((l) => l.id).join() === 'media');
-check('David on Stream: not the camera list', listsForPlace(lists, place({ positionId: 'stream', memberId: 'david' }), sunday, none).map((l) => l.id).join() === 'media');
-check('nobody’s list for an open place, a draft or a no', [place({ memberId: null }), place({ status: 'draft' }), place({ status: 'no' })].every((p) => listsForPlace(lists, p, sunday, () => true).length === 0));
-check('a group’s list when they are in the group', listsForPlace(lists, place({}), sunday, (g) => g === 'ministers').some((l) => l.id === 'min'));
+check(
+  'Kemi on Camera 1 at Sunday: the camera list and Media’s',
+  listsForPlace(lists, place({}), sunday, none)
+    .map((l) => l.id)
+    .join() === 'cam,media',
+);
+check(
+  '…on Wednesday only Media’s (the camera list is for Sundays)',
+  listsForPlace(lists, place({ eventId: 'wed' }), midweek, none)
+    .map((l) => l.id)
+    .join() === 'media',
+);
+check(
+  'David on Stream: not the camera list',
+  listsForPlace(lists, place({ positionId: 'stream', memberId: 'david' }), sunday, none)
+    .map((l) => l.id)
+    .join() === 'media',
+);
+check(
+  'nobody’s list for an open place, a draft or a no',
+  [place({ memberId: null }), place({ status: 'draft' }), place({ status: 'no' })].every((p) => listsForPlace(lists, p, sunday, () => true).length === 0),
+);
+check(
+  'a group’s list when they are in the group',
+  listsForPlace(lists, place({}), sunday, (g) => g === 'ministers').some((l) => l.id === 'min'),
+);
 const two = myLists(lists, [place({ id: 'a' }), place({ id: 'b', positionId: 'cam2' })], [sunday], 'kemi', none);
 check('each list once per person and service, however many places it fits', two.length === 2 && two.filter((x) => x.list.id === 'cam').length === 1);
 check('…only their own places', myLists(lists, [place({ memberId: 'lara' })], [sunday], 'kemi', none).length === 0);
@@ -55,12 +114,25 @@ const positions = [
   { id: 'cam1', name: 'Camera 1' },
   { id: 'cam2', name: 'Camera 2' },
 ];
-check('For: Camera 1 and Camera 2 · Sunday service · done 15 minutes before the start', forWords(camera, positions, 'Media') === 'For: Camera 1 and Camera 2 · Sunday service · done 15 minutes before the start', forWords(camera, positions, 'Media'));
+check(
+  'For: Camera 1 and Camera 2 · Sunday service · done 15 minutes before the start',
+  forWords(camera, positions, 'Media') === 'For: Camera 1 and Camera 2 · Sunday service · done 15 minutes before the start',
+  forWords(camera, positions, 'Media'),
+);
 check('For: everyone serving on Media · every service', forWords(media, positions, 'Media') === 'For: everyone serving on Media · every service · done 15 minutes before the start');
 check('For a group: its name', forWords(ministers, [], 'Ministers and pastors').startsWith('For: Ministers and pastors · '));
 
 // ---- How far, and Who is ready
-const mark = (stepId: string, state: Mark['state'] = 'done', note: string | null = null, memberId = 'kemi'): Mark => ({ listId: 'cam', eventId: 'sun', memberId, stepId, state, note, at: '2026-12-06T08:31:00', by: memberId });
+const mark = (stepId: string, state: Mark['state'] = 'done', note: string | null = null, memberId = 'kemi'): Mark => ({
+  listId: 'cam',
+  eventId: 'sun',
+  memberId,
+  stepId,
+  state,
+  note,
+  at: '2026-12-06T08:31:00',
+  by: memberId,
+});
 const due = dueAt(sunday, camera);
 const nothing = progressOf(camera, [], 'sun', 'kemi');
 check('not started', nothing.state === 'not-started' && nothing.done === 0 && nothing.total === 4 && nothing.next?.id === 'battery');
@@ -95,12 +167,21 @@ const made = cleanSteps(
 check('steps trimmed, empty ones left out', made.length === 3 && made[0].text === 'Battery');
 check('ids kept, and never twice', made[0].id === 'keep' && made[1].id !== 'keep' && new Set(made.map((s) => s.id)).size === 3);
 check('a note stays a note', made[1].kind === 'note');
-check('at most 40 steps', cleanSteps(Array.from({ length: 50 }, (_, i) => ({ text: `Step ${i}` })), () => `x${n++}`).length === 40);
+check(
+  'at most 40 steps',
+  cleanSteps(
+    Array.from({ length: 50 }, (_, i) => ({ text: `Step ${i}` })),
+    () => `x${n++}`,
+  ).length === 40,
+);
 
 // ---- Only the person who said it can't be done tells the leaders, and only once it is marked
 const fn = readFileSync('supabase/functions/_shared/handlers.ts', 'utf8');
 const cant = fn.slice(fn.indexOf("kind === 'cant') {"), fn.indexOf("kind === 'check') {"));
-check('the cant email checks the mark is there and is theirs', /mark\.state !== 'cant'/.test(cant) && /mark\.marked_by !== mine\.id/.test(cant) && cant.indexOf('marked_by !== mine.id') < cant.indexOf('await send('));
+check(
+  'the cant email checks the mark is there and is theirs',
+  /mark\.state !== 'cant'/.test(cant) && /mark\.marked_by !== mine\.id/.test(cant) && cant.indexOf('marked_by !== mine.id') < cant.indexOf('await send('),
+);
 check('…tells the team’s leaders, else whoever made the list, else the admins', /is_leader=eq\.true/.test(cant) && /list\.made_by/.test(cant) && /role=in\.\(super_admin,admin\)/.test(cant));
 check('…never the person themself or the one who marked it', /x !== mine\.id && x !== memberId/.test(cant));
 const migration = readFileSync('supabase/migrations/20261212000000_online_checklists.sql', 'utf8');
