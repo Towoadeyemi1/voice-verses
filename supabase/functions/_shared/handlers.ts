@@ -102,4 +102,206 @@ export async function invite(req: Request, env: Env): Promise<Response> {
   return reply(200, { results });
 }
 
-export const HANDLERS = { invite };
+
+// ---------------------------------------------------------------------------------------------
+// notify (D55): emails what Voice Verses Online already shows in the app, to the people who chose
+// email: a leader's requests to serve (with I'll be there / I can't), a team message and its
+// reminder, a swap asked for, and a swap taken. Who may send each is checked with the person's own
+// token, through the database's rules; only then does the service key read the email addresses it
+// needs and note what was emailed. The email service is the church's own choice, any service with
+// Resend's simple API (VV_EMAIL_KEY and VV_EMAIL_FROM; VV_EMAIL_API for another address). Without
+// a key nothing is emailed and the app says so: everything is still in the app.
+
+export interface NotifyEnv extends Env {
+  emailApi?: string;
+  emailKey?: string;
+  emailFrom?: string;
+}
+
+export type NotifyResult = { member_id: string; sent: 'email' | 'not-sent'; why?: string };
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+/** "Sunday 13 December, 9:00" in the church's own time zone */
+function when(iso: string, timeZone: string): string {
+  const d = new Date(iso);
+  try {
+    const day = new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+    const time = new Intl.DateTimeFormat('en-GB', { timeZone, hour: 'numeric', minute: '2-digit' }).format(d);
+    return `${day.replace(',', '')}, ${time}`;
+  } catch {
+    return d.toUTCString().slice(0, 22);
+  }
+}
+
+/** One email, plain and simple: a few lines and up to two buttons */
+export function emailBody(church: string, lines: string[], buttons: { label: string; href: string }[], settings: string) {
+  const text = [...lines, '', ...buttons.map((b) => `${b.label}: ${b.href}`), '', `Choose how you hear from ${church}: ${settings}`].join('\n');
+  const html = `<!doctype html><html><body style="margin:0;background:#f6f3ee;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f1b16">
+<div style="max-width:520px;margin:0 auto;padding:24px">
+<p style="font-size:14px;color:#5c544a;margin:0 0 12px">${esc(church)} · Voice Verses Online</p>
+${lines.map((l, i) => `<p style="font-size:${i === 0 ? 20 : 16}px;line-height:1.45;margin:0 0 10px${i === 0 ? ';font-weight:600' : ''}">${esc(l)}</p>`).join('\n')}
+<p style="margin:18px 0">${buttons.map((b, i) => `<a href="${esc(b.href)}" style="display:inline-block;padding:12px 18px;margin:0 8px 8px 0;border-radius:8px;font-size:16px;text-decoration:none;${i === 0 ? 'background:#1d6b3a;color:#ffffff' : 'background:#ffffff;color:#1f1b16;border:1px solid #b9ae9f'}">${esc(b.label)}</a>`).join('')}</p>
+<p style="font-size:13px;color:#5c544a;margin:24px 0 0"><a href="${esc(settings)}" style="color:#5c544a">Choose how you hear from ${esc(church)}</a></p>
+</div></body></html>`;
+  return { text, html };
+}
+
+export async function notify(req: Request, env: NotifyEnv): Promise<Response> {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+  if (req.method !== 'POST') return reply(405, { error: 'Use POST' });
+  const auth = req.headers.get('authorization') ?? '';
+  if (!/^Bearer\s+\S+$/.test(auth)) return reply(401, { error: 'Sign in first.' });
+  let body: { kind?: unknown; id?: unknown; ids?: unknown; unread_only?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return reply(400, { error: 'Send kind and id.' });
+  }
+  const kind = String(body.kind ?? '');
+  const ids = (Array.isArray(body.ids) ? body.ids : [body.id]).map(String).filter((i) => UUID.test(i));
+  if (!['requests', 'message', 'swap', 'swap-taken'].includes(kind) || !ids.length || ids.length > MAX) {
+    return reply(400, { error: 'Send kind (requests, message, swap or swap-taken) and the ids.' });
+  }
+
+  const asUser = { authorization: auth, apikey: env.anonKey };
+  const meRes = await fetch(`${env.url}/auth/v1/user`, { headers: asUser });
+  if (!meRes.ok) return reply(401, { error: 'Sign in again.' });
+  const me = (await meRes.json()) as { id: string };
+  const asService = { authorization: `Bearer ${env.serviceKey}`, apikey: env.serviceKey };
+  const get = async <T>(q: string, service = false): Promise<T> => {
+    const r = await fetch(`${env.url}/rest/v1/${q}`, { headers: { ...(service ? asService : asUser), accept: 'application/json' } });
+    if (!r.ok) throw new Error(`The database said ${r.status}`);
+    return (await r.json()) as T;
+  };
+  const patch = (q: string, row: Record<string, unknown>) =>
+    fetch(`${env.url}/rest/v1/${q}`, { method: 'PATCH', headers: { ...asService, 'content-type': 'application/json', prefer: 'return=minimal' }, body: JSON.stringify(row) });
+
+  type Person = { id: string; name: string; status: string; hear_by_email: boolean; user_id: string | null; member_contacts: { email: string | null } | { email: string | null }[] | null };
+  const emailOf = (p: Person) => {
+    const c = Array.isArray(p.member_contacts) ? p.member_contacts[0] : p.member_contacts;
+    return c?.email ?? null;
+  };
+  const people = async (memberIds: string[]) =>
+    memberIds.length
+      ? get<Person[]>(`members?select=id,name,status,hear_by_email,user_id,member_contacts(email)&id=in.(${[...new Set(memberIds)].join(',')})`, true)
+      : [];
+  const site = env.siteUrl.replace(/\/?$/, '/');
+  const link = (route: string) => `${site}#${route}`;
+  const settings = link('/online/me');
+
+  const results: NotifyResult[] = [];
+  const send = async (person: Person | undefined, memberId: string, church: string, subject: string, lines: string[], buttons: { label: string; href: string }[]) => {
+    if (!person) return results.push({ member_id: memberId, sent: 'not-sent', why: 'Not found' });
+    const email = emailOf(person);
+    if (!person.hear_by_email) return results.push({ member_id: memberId, sent: 'not-sent', why: 'Chose the app only' });
+    if (!email) return results.push({ member_id: memberId, sent: 'not-sent', why: 'No email' });
+    if (!env.emailKey || !env.emailFrom) return results.push({ member_id: memberId, sent: 'not-sent', why: 'Email isn’t set up yet' });
+    const { text, html } = emailBody(church, lines, buttons, settings);
+    const r = await fetch(env.emailApi || 'https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.emailKey}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ from: env.emailFrom, to: [email], subject, text, html }),
+    }).catch(() => null);
+    results.push(r?.ok ? { member_id: memberId, sent: 'email' } : { member_id: memberId, sent: 'not-sent', why: 'The email could not be sent. Try again in a minute.' });
+    return r?.ok;
+  };
+
+  type Church = { id: string; name: string; time_zone: string };
+  const churchOf = async (id: string) => (await get<Church[]>(`churches?select=id,name,time_zone&id=eq.${id}`))[0];
+  const myMember = async (church: string) =>
+    (await get<{ id: string; name: string; role: string }[]>(`members?select=id,name,role&church_id=eq.${church}&user_id=eq.${me.id}&status=eq.joined`))[0];
+
+  try {
+    if (kind === 'requests') {
+      // Places this leader asked: each person gets one email listing theirs
+      type P = { id: string; church_id: string; member_id: string; status: string; asked_by: string | null; events: { title: string; starts_at: string }; positions: { name: string }; teams: { name: string } };
+      const places = await get<P[]>(`assignments?select=id,church_id,member_id,status,asked_by,events(title,starts_at),positions(name),teams(name)&id=in.(${ids.join(',')})&status=eq.asked`);
+      if (!places.length) return reply(200, { results });
+      const church = await churchOf(places[0].church_id);
+      const mine = await myMember(places[0].church_id);
+      const asked = places.filter((p) => p.church_id === church.id && p.asked_by === mine?.id);
+      const who = await people(asked.map((p) => p.member_id));
+      for (const memberId of [...new Set(asked.map((p) => p.member_id))]) {
+        const theirs = asked.filter((p) => p.member_id === memberId);
+        const first = theirs[0];
+        const lines = [
+          theirs.length === 1 ? `${mine!.name} asks: ${first.positions.name} on ${when(first.events.starts_at, church.time_zone)}` : `${mine!.name} asks you to serve ${theirs.length} times`,
+          ...theirs.map((p) => `${p.events.title} · ${p.positions.name} · ${when(p.events.starts_at, church.time_zone)} · ${p.teams.name}`),
+          'Answer in Voice Verses Online, or with the buttons here.',
+        ];
+        const buttons =
+          theirs.length === 1
+            ? [{ label: 'I’ll be there', href: link(`/online?answer=${first.id}&coming=yes`) }, { label: 'I can’t', href: link(`/online?answer=${first.id}&coming=no`) }]
+            : [{ label: 'Answer them', href: link('/online') }];
+        await send(who.find((x) => x.id === memberId), memberId, church.name, `${first.teams.name}: can you serve?`, lines, buttons);
+      }
+    } else if (kind === 'message') {
+      // The writer, the team's leaders or an admin; to everyone it went to not yet emailed (or, for a reminder, not yet read)
+      type M = { id: string; church_id: string; team_id: string; author_id: string | null; body: string; reply_to: string | null; event_id: string | null; ask_coming: boolean; teams: { name: string } };
+      const msg = (await get<M[]>(`messages?select=id,church_id,team_id,author_id,body,reply_to,event_id,ask_coming,teams(name)&id=eq.${ids[0]}`))[0];
+      if (!msg) return reply(403, { error: 'That message isn’t one you can send.' });
+      const mine = await myMember(msg.church_id);
+      const leads = mine ? (await get<unknown[]>(`team_members?select=member_id&team_id=eq.${msg.team_id}&member_id=eq.${mine.id}&is_leader=eq.true`)).length > 0 : false;
+      if (!mine || !(msg.author_id === mine.id || leads || mine.role !== 'member')) return reply(403, { error: 'Only the writer or the team’s leaders send it by email.' });
+      const reminder = body.unread_only === true;
+      const rec = await get<{ member_id: string; read_at: string | null; emailed_at: string | null }[]>(`message_recipients?select=member_id,read_at,emailed_at&message_id=eq.${msg.id}`, true);
+      const to = rec.filter((r) => (reminder ? !r.read_at : !r.emailed_at)).map((r) => r.member_id);
+      const church = await churchOf(msg.church_id);
+      const who = await people(to);
+      const author = msg.author_id === mine.id ? mine.name : (await people(msg.author_id ? [msg.author_id] : []))[0]?.name ?? msg.teams.name;
+      const route = `/online/messages?team=${msg.team_id}&m=${msg.reply_to ?? msg.id}`;
+      for (const memberId of to) {
+        const ok = await send(
+          who.find((x) => x.id === memberId),
+          memberId,
+          church.name,
+          `${reminder ? 'Reminder: ' : ''}${author} · ${msg.teams.name}`,
+          [`${author}${msg.reply_to ? ' replied' : ''}:`, msg.body, ...(msg.ask_coming ? ['Say whether you’re coming in Voice Verses Online.'] : [])],
+          [{ label: msg.ask_coming ? 'Say if I’m coming' : 'Open the message', href: link(route) }],
+        );
+        if (ok) await patch(`message_recipients?message_id=eq.${msg.id}&member_id=eq.${memberId}`, { emailed_at: new Date().toISOString() });
+      }
+      if (reminder) await patch(`messages?id=eq.${msg.id}`, { reminded_at: new Date().toISOString() });
+    } else {
+      // Swaps: the person who asked tells those who can take it; the person who took it tells whom it concerns
+      type S = { id: string; church_id: string; team_id: string; asked_by: string; offered_to: string | null; taken_by: string | null; state: string; note: string | null; assignment_id: string; teams: { name: string } };
+      const swap = (await get<S[]>(`swaps?select=id,church_id,team_id,asked_by,offered_to,taken_by,state,note,assignment_id,teams(name)&id=eq.${ids[0]}`))[0];
+      const mine = swap && (await myMember(swap.church_id));
+      if (!swap || !mine) return reply(403, { error: 'That swap isn’t one you can send.' });
+      type A = { id: string; position_id: string; event_id: string; member_id: string | null; asked_by: string | null; events: { title: string; starts_at: string }; positions: { name: string } };
+      const place = (await get<A[]>(`assignments?select=id,position_id,event_id,member_id,asked_by,events(title,starts_at),positions(name)&id=eq.${swap.assignment_id}`, true))[0];
+      const church = await churchOf(swap.church_id);
+      const what = `${place.positions.name} on ${when(place.events.starts_at, church.time_zone)}`;
+      if (kind === 'swap') {
+        // For someone without a phone, only an admin or the team's leader sends it
+        const noPhone = (await get<{ id: string }[]>(`members?select=id&id=eq.${swap.asked_by}&user_id=is.null`)).length > 0;
+        const leadsTeam = (await get<unknown[]>(`team_members?select=member_id&team_id=eq.${swap.team_id}&member_id=eq.${mine.id}&is_leader=eq.true`)).length > 0;
+        const speaksFor = noPhone && (leadsTeam || mine.role !== 'member');
+        if (swap.state !== 'open' || (swap.asked_by !== mine.id && !speaksFor)) return reply(403, { error: 'Only the person who asked sends their swap.' });
+        const holders = await get<{ member_id: string }[]>(`member_positions?select=member_id&team_id=eq.${swap.team_id}&position_id=eq.${place.position_id}`, true);
+        const busy = new Set((await get<{ member_id: string }[]>(`assignments?select=member_id&event_id=eq.${place.event_id}&status=in.(asked,yes)`, true)).map((x) => x.member_id));
+        const to = swap.offered_to ? [swap.offered_to] : holders.map((h) => h.member_id).filter((m) => m !== swap.asked_by && !busy.has(m));
+        const who = await people([...to, swap.asked_by]);
+        const asker = who.find((x) => x.id === swap.asked_by)?.name ?? 'Someone';
+        for (const memberId of to) {
+          const p = who.find((x) => x.id === memberId);
+          if (p?.status !== 'joined') continue;
+          await send(p, memberId, church.name, `Can you take ${place.positions.name} for ${asker}?`, [`Can you take ${what} for ${asker}?`, `${place.events.title} · ${swap.teams.name}`, ...(swap.note ? [`${asker}: “${swap.note}”`] : [])], [{ label: 'I’ll take it', href: link(`/online?swap=${swap.id}`) }]);
+        }
+      } else {
+        if (swap.state !== 'taken' || swap.taken_by !== mine.id) return reply(403, { error: 'Only the person who took it sends this.' });
+        const to = [...new Set([swap.asked_by, place.asked_by].filter((x): x is string => !!x && x !== mine.id))];
+        const who = await people(to);
+        for (const memberId of to) {
+          await send(who.find((x) => x.id === memberId), memberId, church.name, `${mine.name} swapped ${place.positions.name}`, [`${mine.name} is now on ${what}.`, `${place.events.title} · ${swap.teams.name}`, 'Who serves when has changed by itself.'], [{ label: 'Open who serves when', href: link(`/online/teams/${swap.team_id}`) }]);
+        }
+      }
+    }
+  } catch (e) {
+    return reply(502, { error: 'Voice Verses Online didn’t answer. Try again in a minute.', detail: String(e) });
+  }
+  return reply(200, { results });
+}
+
+export const HANDLERS = { invite, notify } as Record<string, (req: Request, env: NotifyEnv) => Promise<Response>>;

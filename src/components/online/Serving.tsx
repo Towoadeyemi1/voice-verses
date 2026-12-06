@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { Loading, Problem } from '@/components/states';
 import { canInvite, type MyChurch } from '@/lib/online/api';
+import { askForSwap, swaps as loadSwaps, takeSwap, unreadCount, withdrawSwap } from '@/lib/online/messages';
+import { emailWords, plural, swapOpensBy, swapsICanTake, whoCanSwap, type Swap } from '@/lib/online/messageWords';
 import {
   addAwayDay,
   answerPlace,
@@ -41,6 +43,10 @@ const firstName = (name: string) => name.replace(/^(pastor|brother|sister|bro\.?
 interface Mine {
   events: OnlineEvent[];
   places: Place[];
+  /** Every place of their teams they may see (sent ones; a leader's plans too), for swaps */
+  teamPlaces: Place[];
+  swaps: Swap[];
+  unread: number;
   teams: Team[];
   names: Record<string, string>;
   away: AwayDay[];
@@ -48,14 +54,16 @@ interface Mine {
 
 async function loadMine(church: MyChurch, memberId: string): Promise<Mine> {
   const now = new Date();
-  const [t, ev, nm, aw] = await Promise.all([
+  const [t, ev, nm, aw, sw, unread] = await Promise.all([
     loadTeams(church.churchId),
     loadEvents(church.churchId, new Date(now.getTime() - 35 * 86_400_000), new Date(now.getTime() + 120 * 86_400_000)),
     loadNames(church.churchId),
     awayDays([memberId]),
+    loadSwaps(church.churchId).catch(() => [] as Swap[]),
+    unreadCount(memberId).catch(() => 0),
   ]);
-  const pl = await loadPlaces({ memberId, eventIds: ev.map((e) => e.id) });
-  return { teams: t, events: ev, names: nm, away: aw, places: pl };
+  const all = await loadPlaces({ eventIds: ev.map((e) => e.id) });
+  return { teams: t, events: ev, names: nm, away: aw, places: all.filter((p) => p.memberId === memberId), teamPlaces: all, swaps: sw, unread };
 }
 
 /**
@@ -66,6 +74,9 @@ async function loadMine(church: MyChurch, memberId: string): Promise<Mine> {
 export function ServingPage({ church }: { church: MyChurch }) {
   const [mine, setMine] = useState<Mine | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  const [cantFirst, setCantFirst] = useState<string | null>(null);
+  const [swapping, setSwapping] = useState<string | null>(null);
   const load = useCallback(async () => {
     try {
       setMine(await loadMine(church, church.memberId));
@@ -92,6 +103,41 @@ export function ServingPage({ church }: { church: MyChurch }) {
   const rest = upcoming.filter((p) => p.status !== 'asked');
   const awaySoon = (mine?.away ?? []).filter((a) => (a.repeat !== 'none' ? !a.repeatUntil || a.repeatUntil >= dayOf(new Date()) : a.endsOn >= dayOf(new Date())));
   const runsAny = !!mine?.teams.some((t) => runsTeam(church, t));
+  const myPositions = (mine?.teams ?? []).flatMap((t) => (t.people.find((p) => p.memberId === church.memberId)?.positions ?? []).map((positionId) => ({ teamId: t.id, positionId })));
+  const canTake = mine ? swapsICanTake(mine.swaps, mine.teamPlaces, myPositions, church.memberId).filter((x) => {
+    const p = mine.teamPlaces.find((y) => y.id === x.placeId);
+    const e = p && ev(p.eventId);
+    return e && new Date(e.startsAt).getTime() > now;
+  }) : [];
+  const myOpenSwap = (p: Place) => mine?.swaps.find((x) => x.placeId === p.id && x.state === 'open' && x.askedBy === church.memberId);
+
+  // The buttons in an email: "I'll be there" answers at once; "I can't" opens the card to say why
+  const answerParam = params.get('answer');
+  const comingParam = params.get('coming');
+  const looked = useRef<string | null>(null);
+  useEffect(() => {
+    if (!mine || !answerParam) return;
+    const p = mine.places.find((x) => x.id === answerParam);
+    // Asked since this page loaded: look again once before saying it isn't theirs
+    if (!p && looked.current !== answerParam) {
+      looked.current = answerParam;
+      return void load();
+    }
+    setParams({}, { replace: true });
+    if (!p) return void toast.error('That place isn’t yours any more. Your leader may have asked someone else.');
+    if (p.status !== 'asked') return void toast.message(p.status === 'yes' ? 'You already said you’ll be there.' : 'You already said you can’t. You can change it below.');
+    if (comingParam === 'yes') void answerPlace(p.id, true).then(() => (toast.success('Thank you. Your leader sees you’re coming.'), load()), say);
+    else setCantFirst(p.id);
+  }, [mine, answerParam, comingParam, setParams, load]);
+  const swapParam = params.get('swap');
+  useEffect(() => {
+    if (!mine || !swapParam) return;
+    if (!mine.swaps.some((x) => x.id === swapParam) && looked.current !== swapParam) {
+      looked.current = swapParam;
+      return void load();
+    }
+    document.querySelector(`[data-online-swap-card="${swapParam}"]`)?.scrollIntoView({ block: 'center' });
+  }, [mine, swapParam, load]);
 
   return (
     <div className="on-narrow" data-online-home>
@@ -105,10 +151,37 @@ export function ServingPage({ church }: { church: MyChurch }) {
         <Loading label="Opening when you serve" rows={3} />
       ) : (
         <>
+          {canTake.map((x) => {
+            const p = mine.teamPlaces.find((y) => y.id === x.placeId)!;
+            const e = ev(p.eventId)!;
+            const asker = mine.names[x.askedBy] ?? 'Someone';
+            return (
+              <div key={x.id} className="on-ask" data-online-swap-card={x.id} aria-current={swapParam === x.id ? 'true' : undefined}>
+                <span className="who">{firstName(asker)} asks for a swap</span>
+                <span className="on-big">
+                  Can you take {pos(p)} on {longDay(dayOf(e.startsAt))}?
+                </span>
+                <span className="d" style={{ fontSize: 14, color: 'var(--s-ink-2)' }}>
+                  {e.title} · {timeOf(e.startsAt)} · {team(p)?.name ?? 'Your team'}
+                  {x.note ? ` · “${x.note}”` : ''}
+                </span>
+                <span className="row">
+                  <button
+                    type="button"
+                    className="st-btn primary"
+                    onClick={() => void takeSwap(x.id).then(() => (toast.success(`Thank you. You’re on ${pos(p)} on ${shortDay(dayOf(e.startsAt))}, and ${firstName(asker)} and the leader are told.`), load()), say)}
+                    data-online-take-swap
+                  >
+                    I’ll take it
+                  </button>
+                </span>
+              </div>
+            );
+          })}
           {asked.map((p) => (
-            <Ask key={p.id} place={p} event={ev(p.eventId)!} position={pos(p)} team={team(p)} asker={p.askedBy ? mine.names[p.askedBy] : undefined} onDone={() => void load()} />
+            <Ask key={p.id} place={p} event={ev(p.eventId)!} position={pos(p)} team={team(p)} asker={p.askedBy ? mine.names[p.askedBy] : undefined} startCant={cantFirst === p.id} onDone={() => void load()} />
           ))}
-          {asked.length === 0 && (
+          {asked.length === 0 && canTake.length === 0 && (
             <div className="on-card">
               <span className="t">Nothing to answer</span>
               <span className="d">When a leader asks you to serve, it shows here with I’ll be there and I can’t.</span>
@@ -130,10 +203,50 @@ export function ServingPage({ church }: { church: MyChurch }) {
                           : `You said you can’t${p.note ? `: ${p.note}` : ''}. ${team(p)?.name ?? 'Your team'}’s leaders see the place is open.`}
                       </span>
                     </span>
-                    {p.status === 'yes' ? <span className="st-pill accent">✓ Coming</span> : <ChangeAnswer place={p} onDone={() => void load()} />}
+                    {p.status === 'yes' ? (
+                      myOpenSwap(p) ? (
+                        <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                          <span className="st-pill">Looking for a swap</span>
+                          <button type="button" className="st-btn ghost" onClick={() => void withdrawSwap(myOpenSwap(p)!.id).then(() => (toast.success('You’re keeping the place'), load()), say)} data-online-withdraw-swap>
+                            I’ll keep it
+                          </button>
+                        </span>
+                      ) : (
+                        <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center' }}>
+                          <span className="st-pill accent">✓ Coming</span>
+                          {new Date(e.startsAt).getTime() > now && (
+                            <button type="button" className="st-btn ghost" aria-expanded={swapping === p.id} onClick={() => setSwapping(swapping === p.id ? null : p.id)} data-online-find-swap>
+                              Find a swap
+                            </button>
+                          )}
+                        </span>
+                      )
+                    ) : (
+                      <ChangeAnswer place={p} onDone={() => void load()} />
+                    )}
+                    {swapping === p.id && (
+                      <SwapAsk
+                        place={p}
+                        event={e}
+                        position={pos(p)}
+                        team={team(p)}
+                        teamPlaces={mine.teamPlaces}
+                        names={mine.names}
+                        onDone={(asked) => (setSwapping(null), asked ? void load() : undefined)}
+                      />
+                    )}
                   </div>
                 );
               })}
+            </div>
+          )}
+          {mine.unread > 0 && (
+            <div className="on-card" data-online-new-messages>
+              <span className="t">{plural(mine.unread, 'new message')}</span>
+              <span className="d">From your teams’ leaders, and replies.</span>
+              <Link className="st-btn soft" to="/online/messages" style={{ justifySelf: 'start', textDecoration: 'none' }}>
+                Read {mine.unread === 1 ? 'it' : 'them'}
+              </Link>
             </div>
           )}
           <div className="on-lines">
@@ -173,8 +286,11 @@ export function ServingPage({ church }: { church: MyChurch }) {
   );
 }
 
-function Ask({ place, event, position, team, asker, onDone }: { place: Place; event: OnlineEvent; position: string; team?: Team; asker?: string; onDone: () => void }) {
-  const [cant, setCant] = useState(false);
+function Ask({ place, event, position, team, asker, startCant, onDone }: { place: Place; event: OnlineEvent; position: string; team?: Team; asker?: string; startCant?: boolean; onDone: () => void }) {
+  const [cant, setCant] = useState(!!startCant);
+  useEffect(() => {
+    if (startCant) setCant(true);
+  }, [startCant]);
   const [why, setWhy] = useState('');
   const who = asker ? firstName(asker) : `${team?.name ?? 'Your team'}’s leader`;
   const answer = (coming: boolean) =>
@@ -217,6 +333,66 @@ function Ask({ place, event, position, team, asker, onDone }: { place: Place; ev
           </button>
         </span>
       )}
+    </div>
+  );
+}
+
+/** Ask for a swap: anyone who serves in that position, or one of them (screen 3) */
+function SwapAsk({ place, event, position, team, teamPlaces, names, onDone }: { place: Place; event: OnlineEvent; position: string; team?: Team; teamPlaces: Place[]; names: Record<string, string>; onDone: (asked: boolean) => void }) {
+  const can = team ? whoCanSwap(place, team.people, teamPlaces) : [];
+  const [to, setTo] = useState('');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const ask = async () => {
+    setBusy(true);
+    try {
+      const r = await askForSwap(place.id, to || null, note);
+      toast.success(`Asked ${to ? names[to] ?? 'them' : `everyone on ${position}`}. ${emailWords(r.emailed, names)} You stay on it until someone takes it.`);
+      onDone(true);
+    } catch (e) {
+      say(e);
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="on-swap" style={{ gridColumn: '1 / -1' }} data-online-swap-form>
+      <b>
+        Find a swap for {position} on {shortDay(dayOf(event.startsAt))}
+      </b>
+      {can.length === 0 ? (
+        <span className="on-hint">Nobody else serves on {position} and is free then. Tell your leader you can’t instead.</span>
+      ) : (
+        <>
+          <label className="on-field">
+            Ask
+            <select className="st-input" value={to} onChange={(e) => setTo(e.target.value)} data-online-swap-to>
+              <option value="">Anyone on {position} ({can.length})</option>
+              {can.map((p) => (
+                <option key={p.memberId} value={p.memberId}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="on-field">
+            Why (optional, they see it)
+            <input className="st-input" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder="Family visit" data-online-swap-note />
+          </label>
+          <span className="on-hint">
+            You stay on it until someone takes it. If nobody does by {shortDay(swapOpensBy(event))}, your leader finds someone.
+          </span>
+        </>
+      )}
+      <span className="row">
+        {can.length > 0 && (
+          <button type="button" className="st-btn primary" disabled={busy} onClick={() => void ask()} data-online-swap-ask>
+            Ask for a swap
+          </button>
+        )}
+        <button type="button" className="st-btn ghost" onClick={() => onDone(false)}>
+          Cancel
+        </button>
+      </span>
     </div>
   );
 }
@@ -468,12 +644,20 @@ function AddAway({ memberId, forSelf, teams, mine, onDone }: { memberId: string;
   const clashes = awayClashes(away, mine.places, mine.events);
   const posName = (p: Place) => mine.teams.find((t) => t.id === p.teamId)?.positions.find((x) => x.id === p.positionId)?.name ?? 'serving';
 
-  const save = async () => {
+  const swappable = clashes.filter((c) => c.place.status === 'yes' && new Date(c.event.startsAt).getTime() > Date.now());
+  const save = async (swap: boolean) => {
     setBusy(true);
     try {
       await addAwayDay(away);
-      for (const c of clashes) await answerPlace(c.place.id, false, why.trim() && share ? `Away: ${why.trim()}` : 'Away');
-      toast.success(clashes.length ? `Saved. Your leaders see you can’t serve on ${clashes.map((c) => shortDay(dayOf(c.event.startsAt))).join(' and ')}.` : 'Saved. You won’t be asked on those days.');
+      let swaps = 0;
+      for (const c of clashes) {
+        if (swap && swappable.includes(c)) {
+          await askForSwap(c.place.id, null, 'Away');
+          swaps++;
+        } else await answerPlace(c.place.id, false, why.trim() && share ? `Away: ${why.trim()}` : 'Away');
+      }
+      const days = clashes.map((c) => shortDay(dayOf(c.event.startsAt))).join(' and ');
+      toast.success(!clashes.length ? 'Saved. You won’t be asked on those days.' : swaps ? `Saved. Everyone who serves in that position is asked to swap ${days}; you stay on it until someone does.` : `Saved. Your leaders see you can’t serve on ${days}.`);
       onDone(true);
     } catch (e) {
       say(e);
@@ -580,11 +764,16 @@ function AddAway({ memberId, forSelf, teams, mine, onDone }: { memberId: string;
       {tooLong && <p className="on-problem">At most a year at a time. Add another after.</p>}
       {clashes.length > 0 && (
         <div className="on-warn" role="status" data-online-away-clash>
-          {forSelf ? 'You’re' : 'They’re'} on {clashes.map((c) => `${posName(c.place)} on ${shortDay(dayOf(c.event.startsAt))}`).join(' and ')}. Saving tells the leader {forSelf ? 'you' : 'they'} can’t, so they ask someone else.
+          {forSelf ? 'You’re' : 'They’re'} on {clashes.map((c) => `${posName(c.place)} on ${shortDay(dayOf(c.event.startsAt))}`).join(' and ')}. {swappable.length ? `Find a swap, and ${forSelf ? 'you stay' : 'they stay'} on it until someone in the same position takes it; or say ${forSelf ? 'you' : 'they'} can’t, and the leader asks someone else.` : `Saving tells the leader ${forSelf ? 'you' : 'they'} can’t, so they ask someone else.`}
         </div>
       )}
       <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" className="st-btn primary" disabled={busy || tooLong || !from} onClick={() => void save()} data-online-away-save>
+        {swappable.length > 0 && (
+          <button type="button" className="st-btn primary" disabled={busy || tooLong || !from} onClick={() => void save(true)} data-online-away-save-swap>
+            Save, and find a swap for {swappable.map((c) => shortDay(dayOf(c.event.startsAt)).replace(/^\w+ /, '')).join(' and ')}
+          </button>
+        )}
+        <button type="button" className={`st-btn ${swappable.length ? '' : 'primary'}`} disabled={busy || tooLong || !from} onClick={() => void save(false)} data-online-away-save>
           {clashes.length ? `Save, and say ${forSelf ? 'I' : 'they'} can’t on ${clashes.map((c) => shortDay(dayOf(c.event.startsAt)).replace(/^\w+ /, '')).join(' and ')}` : 'Save'}
         </button>
         <button type="button" className="st-btn ghost" onClick={() => onDone(false)}>

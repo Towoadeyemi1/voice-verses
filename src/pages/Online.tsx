@@ -6,6 +6,8 @@ import { EmailCode, YourChurch } from '@/components/online/SignIn';
 import { PeoplePanel } from '@/components/online/PeoplePanel';
 import { TeamPage, TeamsPage } from '@/components/online/Teams';
 import { AwayPage, ServingPage } from '@/components/online/Serving';
+import { MessageBoard } from '@/components/online/Messages';
+import { hearByEmail, setHearByEmail } from '@/lib/online/messages';
 import { onlineConfig } from '@/lib/online/client';
 import {
   askToJoin,
@@ -93,6 +95,7 @@ function Frame({ church, churches, onChurch, tabs, children }: { church?: MyChur
           {tab('/online', 'Serving')}
           {tab('/online/away', 'Away days')}
           {tab('/online/teams', 'Teams')}
+          {tab('/online/messages', 'Messages')}
           {canInvite(church) && tab('/online/people', 'People')}
           {tab('/online/me', 'Me')}
         </nav>
@@ -175,6 +178,7 @@ function Signed() {
           <Route path="teams" element={<TeamsPage church={church} />} />
           <Route path="teams/:id" element={<TeamPage church={church} />} />
           <Route path="away" element={<AwayPage church={church} />} />
+          <Route path="messages" element={<MessageBoard church={church} />} />
           <Route path="*" element={<Home church={church} />} />
         </Routes>
       </main>
@@ -264,6 +268,31 @@ function PeoplePage({ church }: { church: MyChurch }) {
   );
 }
 
+/** How someone hears from their church beyond the app: their own choice (D55) */
+function HearBy({ church }: { church: MyChurch }) {
+  const [email, setEmail] = useState<boolean | null>(null);
+  useEffect(() => {
+    void hearByEmail(church.memberId).then(setEmail, () => setEmail(null));
+  }, [church.memberId]);
+  const change = (on: boolean) => {
+    setEmail(on);
+    void setHearByEmail(church.memberId, on).then(
+      () => toast.success(on ? 'Requests, messages and swaps come by email too' : 'Only in the app now: open Voice Verses Online to see what’s new'),
+      (e) => (setEmail(!on), toast.error((e as Error).message)),
+    );
+  };
+  return (
+    <div className="on-card" data-online-hear>
+      <span className="t">How you hear from {church.name}</span>
+      <span className="d">Requests to serve, messages from your teams and swaps are always here in the app.</span>
+      <label style={{ display: 'flex', gap: 12, alignItems: 'center', fontSize: 14.5, fontWeight: 600 }}>
+        <button type="button" role="switch" className="st-switch" aria-checked={!!email} disabled={email === null} onClick={() => change(!email)} aria-label="By email too" data-online-hear-email />
+        By email too
+      </label>
+    </div>
+  );
+}
+
 function Me({ church, onChanged }: { church: MyChurch; onChanged: () => void }) {
   const navigate = useNavigate();
   const [name, setName] = useState(church.myName);
@@ -290,6 +319,7 @@ function Me({ church, onChanged }: { church: MyChurch; onChanged: () => void }) 
         </button>
         <p className="on-hint">Signed in as {email}.</p>
       </div>
+      <HearBy church={church} />
       <div className="on-card">
         <span className="t">Sign out of this {desktop ? 'computer' : 'phone'}</span>
         <span className="d">You stay in {church.name}. Sign in again with your email.</span>

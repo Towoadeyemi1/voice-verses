@@ -126,7 +126,9 @@ const noSideways = async (page, label) => check(`${label}: no sideways scrolling
       await win.waitForTimeout(500);
     }
     check('the booth’s service went online with its type, from this booth', events.length === 1 && events[0].t === 'Sunday Celebration' && events[0].k === 'Sunday service' && events[0].b === 'svc-near' && events[0].booth, JSON.stringify(events));
-    check('…only names, times and types: no columns for songs or scriptures', stack.psql("select string_agg(column_name, ',' order by column_name) from information_schema.columns where table_schema = 'public' and table_name = 'events'").trim() === 'booth_id,booth_service_id,church_id,ends_at,id,kind,starts_at,title,updated_at');
+    check('…only names, times, types and the run sheet: no columns for songs or scriptures', stack.psql("select string_agg(column_name, ',' order by column_name) from information_schema.columns where table_schema = 'public' and table_name = 'events'").trim() === 'booth_id,booth_service_id,church_id,ends_at,id,kind,parts,starts_at,title,updated_at');
+    const keys = stack.psql("select coalesce(string_agg(distinct k, ',' order by k), '') from public.events, jsonb_array_elements(coalesce(parts, '[]')) p, jsonb_object_keys(p) k").trim();
+    check('…the run sheet holds each part’s name, what it holds by title and its times (D55)', keys === '' || keys === 'about,minutes,name,section,start', keys);
     check('the booth is one of the church’s booths, by this computer’s name', stack.psql('select count(*) from public.booths').trim() === '1');
 
     // People: invite by a pasted list

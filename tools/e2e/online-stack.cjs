@@ -106,7 +106,7 @@ function parseMail({ to, raw }) {
 const decodeSubject = (s) => s.replace(/=\?utf-8\?(q|b)\?([^?]*)\?=/gi, (_, enc, t) => (enc.toLowerCase() === 'b' ? Buffer.from(t, 'base64').toString('utf8') : Buffer.from(t.replace(/_/g, ' ').replace(/=([0-9A-F]{2})/gi, (__, h) => String.fromCharCode(parseInt(h, 16))), 'latin1').toString('utf8')));
 
 // ---- The address in front, like a Supabase project's
-function gateway({ authPort, restPort, functions, staticDir }) {
+function gateway({ authPort, restPort, functions, staticDir, mails }) {
   const cors = {
     'access-control-allow-origin': '*',
     'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info, prefer, range, accept-profile, content-profile, x-supabase-api-version, x-region',
@@ -119,6 +119,14 @@ function gateway({ authPort, restPort, functions, staticDir }) {
     const chunks = [];
     for await (const c of req) chunks.push(c);
     const body = Buffer.concat(chunks);
+    // A stand-in for the church's email service (Resend's API): what notify sends lands with the other mails
+    if (url.pathname === '/email-standin' && req.method === 'POST') {
+      const m = JSON.parse(body.toString('utf8') || '{}');
+      const html = String(m.html || '');
+      mails.push({ to: (m.to || []).map((x) => String(x).toLowerCase()), from: m.from, subject: m.subject || '', body: `${m.text || ''}\n${html}`, text: m.text || '', html, code: null, link: (html.match(/href="([^"]*)"/) || [])[1]?.replace(/&amp;/g, '&') || null, at: Date.now(), service: true });
+      res.writeHead(200, { 'content-type': 'application/json' });
+      return res.end(JSON.stringify({ id: `standin-${mails.length}` }));
+    }
     const fn = url.pathname.match(/^\/functions\/v1\/([a-z-]+)$/);
     if (fn && functions[fn[1]]) {
       try {
@@ -157,7 +165,7 @@ function gateway({ authPort, restPort, functions, staticDir }) {
   });
 }
 
-async function start({ staticDir, siteUrl } = {}) {
+async function start({ staticDir, siteUrl, emailOff = false } = {}) {
   const id = `vvonline${process.pid}${Math.floor(Math.random() * 1e6)}`;
   const names = { net: id, db: `${id}-db`, auth: `${id}-auth`, rest: `${id}-rest` };
   const servers = [];
@@ -256,18 +264,18 @@ async function start({ staticDir, siteUrl } = {}) {
     const bundle = path.join(require('os').tmpdir(), `${id}-functions.cjs`);
     execFileSync('npx', ['esbuild', path.join(fnDir, '_shared', 'handlers.ts'), '--bundle', '--platform=node', '--format=cjs', `--outfile=${bundle}`, '--log-level=error'], { cwd: ROOT });
     const handlers = require(bundle);
-    const env = { url, serviceKey, anonKey, siteUrl: site };
+    const env = { url, serviceKey, anonKey, siteUrl: site, emailApi: `${url}/email-standin`, emailKey: emailOff ? '' : 'local-test-only', emailFrom: 'Voice Verses Online <serving@voiceverses.example>' };
     for (const [name, h] of Object.entries(handlers.HANDLERS)) functions[name] = (req) => h(req, env);
 
-    const gw = gateway({ authPort, restPort, functions, staticDir });
+    const gw = gateway({ authPort, restPort, functions, staticDir, mails });
     await new Promise((r) => gw.listen(gwPort, '127.0.0.1', r));
     servers.push(gw);
 
     const mailsTo = (email) => mails.filter((m) => m.to.includes(email.toLowerCase()));
     const codeFor = async (email, after = 0) => {
       for (let i = 0; i < 100; i++) {
-        const m = mailsTo(email).filter((x) => x.at >= after).pop();
-        if (m && m.code) return m.code;
+        const m = mailsTo(email).filter((x) => x.at >= after && x.code).pop();
+        if (m) return m.code;
         await sleep(100);
       }
       throw new Error(`No code emailed to ${email}`);

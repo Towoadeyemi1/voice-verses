@@ -186,7 +186,7 @@ jobs:
       - name: "CHECK 26: Voice Verses Online's database: each church sees only its own, each person only what their place allows"
         run: bash tools/checks/online-db-check.sh
 
-      - name: "CHECK 27: Voice Verses Online's own code: invitations from any list, a booth sends only names, times and types, problems in words"
+      - name: "CHECK 27: Voice Verses Online's own code: invitations from any list, a booth sends only names, times, types and run sheets, problems in words"
         run: |
           npx esbuild tools/checks/online-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-check.cjs --log-level=error
           node /tmp/online-check.cjs
@@ -195,6 +195,11 @@ jobs:
         run: |
           npx esbuild tools/checks/online-teams-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-teams-check.cjs --log-level=error
           node /tmp/online-teams-check.cjs
+
+      - name: "CHECK 29: Messages to a team and swaps: who it goes to, who read it, who can swap, what was emailed"
+        run: |
+          npx esbuild tools/checks/online-messages-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-messages-check.cjs --log-level=error
+          node /tmp/online-messages-check.cjs
 
       - name: QA Summary
         if: success()

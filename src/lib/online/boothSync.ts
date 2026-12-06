@@ -2,6 +2,7 @@ import { subscribe } from '@/core/bus';
 import { ServiceStorage } from '@/lib/serviceStorage';
 import { startsAt } from '@/lib/checklists';
 import { serviceType } from '@/lib/serviceTypes';
+import { buildRunSheet } from '@/lib/runSheet';
 import type { Service } from '@/types/service';
 import { online } from './client';
 import { session, type MyChurch } from './api';
@@ -84,9 +85,18 @@ export function servicesToSend(services: Service[], now = new Date()): Service[]
   return services.filter((s) => !s.isTemplate && !s.sample && startsAt(s).getTime() >= from && startsAt(s).getTime() <= to);
 }
 
-/** What goes online for one service: its name, time and type. No songs, no scriptures. */
+/**
+ * What goes online for one service: its name, time and type, and its run sheet (each part's name,
+ * what it holds by title, when it starts and how long it is). Never the words of songs or scriptures.
+ */
 export function eventFor(s: Service, booth: BoothState) {
   const start = startsAt(s);
+  let sheet: ReturnType<typeof buildRunSheet> = null;
+  try {
+    sheet = buildRunSheet(s, null);
+  } catch {
+    // a service the run sheet can't read still goes online, without one
+  }
   return {
     church_id: booth.churchId,
     booth_id: booth.boothId,
@@ -94,6 +104,7 @@ export function eventFor(s: Service, booth: BoothState) {
     title: (s.name || 'Service').slice(0, 120),
     kind: serviceType(s).slice(0, 40),
     starts_at: start.toISOString(),
+    parts: (sheet?.parts ?? []).slice(0, 80).map((p) => ({ name: p.name.slice(0, 120), section: p.section.slice(0, 60), about: p.about.slice(0, 160), start: p.start, minutes: p.minutes })),
   };
 }
 
