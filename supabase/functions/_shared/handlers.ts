@@ -152,7 +152,7 @@ export async function notify(req: Request, env: NotifyEnv): Promise<Response> {
   if (req.method !== 'POST') return reply(405, { error: 'Use POST' });
   const auth = req.headers.get('authorization') ?? '';
   if (!/^Bearer\s+\S+$/.test(auth)) return reply(401, { error: 'Sign in first.' });
-  let body: { kind?: unknown; id?: unknown; ids?: unknown; unread_only?: unknown; month?: unknown };
+  let body: { kind?: unknown; id?: unknown; ids?: unknown; unread_only?: unknown; month?: unknown; from?: unknown; to?: unknown; places?: unknown; keeps_until?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -160,9 +160,14 @@ export async function notify(req: Request, env: NotifyEnv): Promise<Response> {
   }
   const kind = String(body.kind ?? '');
   const ids = (Array.isArray(body.ids) ? body.ids : [body.id]).map(String).filter((i) => UUID.test(i));
-  if (!['requests', 'message', 'swap', 'swap-taken', 'check'].includes(kind) || !ids.length || ids.length > MAX) {
-    return reply(400, { error: 'Send kind (requests, message, swap, swap-taken or check) and the ids.' });
+  if (!['requests', 'message', 'swap', 'swap-taken', 'check', 'moved'].includes(kind) || !ids.length || ids.length > MAX) {
+    return reply(400, { error: 'Send kind (requests, message, swap, swap-taken, check or moved) and the ids.' });
   }
+  const fromTeam = String(body.from ?? '');
+  const toTeam = String(body.to ?? '');
+  const handedBack = (Array.isArray(body.places) ? body.places : []).map(String).filter((i) => UUID.test(i)).slice(0, MAX);
+  const keepsUntil = /^\d{4}-\d{2}-\d{2}$/.test(String(body.keeps_until ?? '')) ? String(body.keeps_until) : null;
+  if (kind === 'moved' && (!UUID.test(fromTeam) || !UUID.test(toTeam))) return reply(400, { error: 'Send the team they moved from and to.' });
   const month = String(body.month ?? '');
   if (kind === 'check' && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return reply(400, { error: 'Send the month as YYYY-MM.' });
 
@@ -240,31 +245,77 @@ export async function notify(req: Request, env: NotifyEnv): Promise<Response> {
       }
     } else if (kind === 'message') {
       // The writer, the team's leaders or an admin; to everyone it went to not yet emailed (or, for a reminder, not yet read)
-      type M = { id: string; church_id: string; team_id: string; author_id: string | null; body: string; reply_to: string | null; event_id: string | null; ask_coming: boolean; teams: { name: string } };
-      const msg = (await get<M[]>(`messages?select=id,church_id,team_id,author_id,body,reply_to,event_id,ask_coming,teams(name)&id=eq.${ids[0]}`))[0];
+      // (or, for a group's message, the writer or an admin)
+      type M = { id: string; church_id: string; team_id: string | null; group_id: string | null; author_id: string | null; body: string; reply_to: string | null; event_id: string | null; ask_coming: boolean; teams: { name: string } | null; groups: { name: string } | null };
+      const msg = (await get<M[]>(`messages?select=id,church_id,team_id,group_id,author_id,body,reply_to,event_id,ask_coming,teams(name),groups(name)&id=eq.${ids[0]}`))[0];
       if (!msg) return reply(403, { error: 'That message isn’t one you can send.' });
       const mine = await myMember(msg.church_id);
-      const leads = mine ? (await get<unknown[]>(`team_members?select=member_id&team_id=eq.${msg.team_id}&member_id=eq.${mine.id}&is_leader=eq.true`)).length > 0 : false;
+      const leads = mine && msg.team_id ? (await get<unknown[]>(`team_members?select=member_id&team_id=eq.${msg.team_id}&member_id=eq.${mine.id}&is_leader=eq.true`)).length > 0 : false;
+      const named = msg.teams?.name ?? msg.groups?.name ?? 'Your church';
       if (!mine || !(msg.author_id === mine.id || leads || mine.role !== 'member')) return reply(403, { error: 'Only the writer or the team’s leaders send it by email.' });
       const reminder = body.unread_only === true;
       const rec = await get<{ member_id: string; read_at: string | null; emailed_at: string | null }[]>(`message_recipients?select=member_id,read_at,emailed_at&message_id=eq.${msg.id}`, true);
       const to = rec.filter((r) => (reminder ? !r.read_at : !r.emailed_at)).map((r) => r.member_id);
       const church = await churchOf(msg.church_id);
       const who = await people(to);
-      const author = msg.author_id === mine.id ? mine.name : (await people(msg.author_id ? [msg.author_id] : []))[0]?.name ?? msg.teams.name;
-      const route = `/online/messages?team=${msg.team_id}&m=${msg.reply_to ?? msg.id}`;
+      const author = msg.author_id === mine.id ? mine.name : (await people(msg.author_id ? [msg.author_id] : []))[0]?.name ?? named;
+      const route = msg.team_id ? `/online/messages?team=${msg.team_id}&m=${msg.reply_to ?? msg.id}` : `/online/messages?m=${msg.reply_to ?? msg.id}`;
       for (const memberId of to) {
         const ok = await send(
           who.find((x) => x.id === memberId),
           memberId,
           church.name,
-          `${reminder ? 'Reminder: ' : ''}${author} · ${msg.teams.name}`,
+          `${reminder ? 'Reminder: ' : ''}${author} · ${named}`,
           [`${author}${msg.reply_to ? ' replied' : ''}:`, msg.body, ...(msg.ask_coming ? ['Say whether you’re coming in Voice Verses Online.'] : [])],
           [{ label: msg.ask_coming ? 'Say if I’m coming' : 'Open the message', href: link(route) }],
         );
         if (ok) await patch(`message_recipients?message_id=eq.${msg.id}&member_id=eq.${memberId}`, { emailed_at: new Date().toISOString() });
       }
       if (reminder) await patch(`messages?id=eq.${msg.id}`, { reminded_at: new Date().toISOString() });
+    } else if (kind === 'moved') {
+      // Someone moved between teams: both teams' leaders are told (D58). Only an admin, or someone
+      // who leads both teams, moves people, so only they tell the leaders.
+      type T = { id: string; church_id: string; name: string };
+      const teams = await get<T[]>(`teams?select=id,church_id,name&id=in.(${fromTeam},${toTeam})`);
+      const from = teams.find((t) => t.id === fromTeam);
+      const to = teams.find((t) => t.id === toTeam);
+      if (!from || !to || from.church_id !== to.church_id) return reply(403, { error: 'Only an admin, or someone who leads both teams, tells the leaders.' });
+      const mine = await myMember(from.church_id);
+      const leaders = await get<{ team_id: string; member_id: string }[]>(`team_members?select=team_id,member_id&team_id=in.(${fromTeam},${toTeam})&is_leader=eq.true`, true);
+      const leadsBoth = !!mine && [fromTeam, toTeam].every((t) => leaders.some((l) => l.team_id === t && l.member_id === mine.id));
+      if (!mine || !(mine.role !== 'member' || leadsBoth)) return reply(403, { error: 'Only an admin, or someone who leads both teams, tells the leaders.' });
+      const church = await churchOf(from.church_id);
+      const person = (await people([ids[0]]))[0];
+      if (!person) return reply(400, { error: 'That person isn’t in the church.' });
+      const position = (await get<{ positions: { name: string } }[]>(`member_positions?select=positions(name)&team_id=eq.${toTeam}&member_id=eq.${person.id}`, true))[0]?.positions.name;
+      type P = { id: string; team_id: string; member_id: string | null; events: { starts_at: string } };
+      const opened = handedBack.length ? (await get<P[]>(`assignments?select=id,team_id,member_id,events(starts_at)&id=in.(${handedBack.join(',')})`, true)).filter((p) => p.team_id === fromTeam && !p.member_id) : [];
+      const dates = opened.map((p) => when(p.events.starts_at, church.time_zone).split(', ').slice(0, 1).join('')).join(', ');
+      const day = keepsUntil ? when(`${keepsUntil}T12:00:00Z`, 'UTC').split(', ')[0] : '';
+      const tell = leaders.filter((l) => l.member_id !== mine.id);
+      const who = await people(tell.map((l) => l.member_id));
+      for (const l of tell.filter((x, i) => tell.findIndex((y) => y.member_id === x.member_id) === i)) {
+        const leadsFrom = tell.some((x) => x.member_id === l.member_id && x.team_id === fromTeam);
+        const lines = leadsFrom
+          ? [
+              `${mine.name} moved ${person.name} from ${from.name} to ${to.name}.`,
+              opened.length
+                ? `${person.name}’s ${opened.length === 1 ? 'date' : `${opened.length} dates`} in ${from.name} ${opened.length === 1 ? 'is' : 'are'} open for you now: ${dates}.`
+                : keepsUntil
+                  ? `${person.name} keeps the ${from.name} dates already planned, until ${day}, then leaves ${from.name}.`
+                  : `${person.name} had no dates planned in ${from.name}.`,
+              `What ${person.name} served stays with them.`,
+            ]
+          : [`${mine.name} moved ${person.name} to ${to.name}${position ? ` (${position})` : ''}.`, `${person.name} can be asked to serve on ${to.name} now.`];
+        await send(
+          who.find((x) => x.id === l.member_id),
+          l.member_id,
+          church.name,
+          leadsFrom ? `${person.name} moves to ${to.name}` : `${person.name} joins ${to.name}`,
+          lines,
+          [{ label: 'Open who serves when', href: link(`/online/teams/${leadsFrom ? fromTeam : toTeam}`) }],
+        );
+      }
     } else if (kind === 'check') {
       // A team's leader asks everyone to check their away days for a month (or reminds those who
       // haven't). The database checks it is the team's leader and says whom to tell.

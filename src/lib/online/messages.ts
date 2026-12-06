@@ -16,10 +16,11 @@ const ok = <T>(r: { data: T; error: unknown }): T => {
 };
 type Row = Record<string, unknown>;
 
-const MESSAGE = 'id, team_id, author_id, sent_to, event_id, position_id, person_id, reply_to, body, pinned, run_sheet, ask_coming, created_at, reminded_at';
+const MESSAGE = 'id, team_id, group_id, author_id, sent_to, event_id, position_id, person_id, reply_to, body, pinned, run_sheet, ask_coming, created_at, reminded_at';
 const toMessage = (r: Row): Message => ({
   id: r.id as string,
-  teamId: r.team_id as string,
+  teamId: (r.team_id as string | null) ?? null,
+  groupId: (r.group_id as string | null) ?? null,
   authorId: (r.author_id as string | null) ?? null,
   sentTo: r.sent_to as SentTo,
   eventId: (r.event_id as string | null) ?? null,
@@ -35,10 +36,11 @@ const toMessage = (r: Row): Message => ({
 });
 
 /** The messages this person may see (a team's, or every team's they can), with who read them */
-export async function messages(filter: { churchId: string; teamId?: string }): Promise<{ messages: Message[]; recipients: Recipient[] }> {
+export async function messages(filter: { churchId: string; teamId?: string; groupId?: string }): Promise<{ messages: Message[]; recipients: Recipient[] }> {
   const c = need();
   let q = c.from('messages').select(MESSAGE).eq('church_id', filter.churchId).order('created_at', { ascending: false }).limit(200);
   if (filter.teamId) q = q.eq('team_id', filter.teamId);
+  if (filter.groupId) q = q.eq('group_id', filter.groupId);
   const list = (ok(await q) as Row[]).map(toMessage);
   if (!list.length) return { messages: [], recipients: [] };
   const rec = ok(await c.from('message_recipients').select('message_id, member_id, read_at, coming, emailed_at').in('message_id', list.map((m) => m.id))) as Row[];

@@ -77,6 +77,9 @@ select vvtest.ok((select member_id = vvtest.m('nina') and status = 'yes' from pu
 select vvtest.ok(not exists (select 1 from public.team_members where team_id = :'choir' and member_id = vvtest.m('nina')), 'she has left the Choir');
 select vvtest.ok(exists (select 1 from public.member_positions where team_id = :'protocol' and member_id = vvtest.m('nina') and position_id = :'usher'), 'and is in Protocol, Usher at the front');
 select vvtest.ok(exists (select 1 from public.team_members where team_id = :'media' and member_id = vvtest.m('nina')), 'she stays in Media');
+select vvtest.as_('nina');
+select vvtest.ok(vvtest.rows(format('select 1 from public.assignments where id = %L', :'nina_before')) = 1, 'off the Choir, Nina still sees what she served there');
+select vvtest.ok(vvtest.rows(format('select 1 from public.assignments where id = %L', :'nina_soon')) = 0, 'but not the places handed back');
 
 -- ---- Moving Lara, keeping her date
 reset role;

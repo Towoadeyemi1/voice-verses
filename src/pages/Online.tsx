@@ -8,6 +8,7 @@ import { TeamPage, TeamsPage } from '@/components/online/Teams';
 import { AwayPage, ServingPage } from '@/components/online/Serving';
 import { MessageBoard } from '@/components/online/Messages';
 import { TodayPage } from '@/components/online/Today';
+import { GroupsPage } from '@/components/online/Groups';
 import { hasServiceToday } from '@/lib/online/today';
 import { hearByEmail, setHearByEmail } from '@/lib/online/messages';
 import { CalendarCard, HouseholdCard } from '@/components/online/MeExtras';
@@ -100,6 +101,7 @@ function Frame({ church, churches, onChurch, tabs, today, children }: { church?:
           {tab('/online/away', 'Away days')}
           {tab('/online/teams', 'Teams')}
           {tab('/online/messages', 'Messages')}
+          {(church.role !== 'member' || church.leads) && tab('/online/groups', 'Groups')}
           {canInvite(church) && tab('/online/people', 'People')}
           {tab('/online/me', 'Me')}
         </nav>
@@ -196,6 +198,7 @@ function Signed() {
           <Route path="away" element={<AwayPage church={church} />} />
           <Route path="messages" element={<MessageBoard church={church} />} />
           <Route path="today" element={<TodayPage church={church} />} />
+          <Route path="groups" element={church.role !== 'member' || church.leads ? <GroupsPage church={church} /> : <Home church={church} />} />
           <Route path="*" element={<Home church={church} />} />
         </Routes>
       </main>

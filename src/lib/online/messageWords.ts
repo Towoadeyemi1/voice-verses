@@ -10,7 +10,9 @@ export type SentTo = 'team' | 'serving' | 'position' | 'leaders' | 'person';
 
 export interface Message {
   id: string;
-  teamId: string;
+  /** A team's message, or (D58) a group's: exactly one is set */
+  teamId: string | null;
+  groupId: string | null;
   authorId: string | null;
   sentTo: SentTo;
   eventId: string | null;
@@ -59,8 +61,12 @@ export interface RunSheetPart {
 }
 
 /** Who a message goes to, for the compose buttons and the message's line */
-export function toWords(m: Pick<Message, 'sentTo' | 'eventId' | 'positionId' | 'personId' | 'replyTo'>, ctx: { events: OnlineEvent[]; positions: { id: string; name: string }[]; names: Record<string, string>; authorOfParent?: string | null }): string {
+export function toWords(
+  m: Pick<Message, 'sentTo' | 'eventId' | 'positionId' | 'personId' | 'replyTo'> & { groupId?: string | null },
+  ctx: { events: OnlineEvent[]; positions: { id: string; name: string }[]; names: Record<string, string>; authorOfParent?: string | null; groupName?: string | null },
+): string {
   if (m.replyTo) return ctx.authorOfParent ? `reply to ${ctx.authorOfParent}` : 'reply';
+  if (m.groupId) return `to ${ctx.groupName ?? 'a group'}`;
   if (m.sentTo === 'team') return 'to the whole team';
   if (m.sentTo === 'leaders') return 'to the leaders';
   if (m.sentTo === 'person') return `to ${(m.personId && ctx.names[m.personId]) || 'one person'}`;

@@ -195,3 +195,19 @@
 }
 /* The words carry it; the colour only marks it (13px warn text on its soft fill is just under 4.5:1) */
 .vvs .on-today .st-pill.warn { color: var(--s-ink); box-shadow: inset 0 0 0 1.5px var(--s-warn); }
+
+/* Groups and moving between teams (serving-teams.html screen 8, D58) */
+.vvs .on-h2 { display: block; font-size: 18px; font-weight: 700; color: var(--s-ink); }
+.vvs .on-row-head { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+.vvs .on-row-head > span { display: grid; gap: 2px; min-width: 0; flex: 1 1 240px; }
+.vvs .on-groups .on-person { grid-template-columns: 40px minmax(0, 1fr) auto; }
+.vvs .on-move { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.vvs .on-move > svg { width: 20px; height: 20px; color: var(--s-ink-2); }
+.vvs .on-move .box { display: grid; gap: 6px; background: var(--s-raised); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.vvs .on-move .box b { font-size: 15px; color: var(--s-ink); }
+.vvs .on-move .box > span { font-size: 13px; color: var(--s-ink-2); }
+.vvs .on-move .box .st-input { min-height: 40px; width: 100%; }
+@media (max-width: 600px) {
+  .vvs .on-move { grid-template-columns: minmax(0, 1fr); }
+  .vvs .on-move > svg { transform: rotate(90deg); justify-self: center; }
+}

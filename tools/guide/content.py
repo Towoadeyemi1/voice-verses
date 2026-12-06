@@ -1395,6 +1395,45 @@ ONLINE_TODAY = {
 }
 _insert_after("online-planning", ONLINE_TODAY)
 
+ONLINE_GROUPS = {
+    "id": "online-groups",
+    "title": "Groups and moving between teams",
+    "intro": "Groups are people from any team, to write to together. **All workers** and **Heads of department** keep up by themselves; an admin makes others from people by name or whole teams. A group has no schedule of its own: who serves when stays with teams. Someone can be on several teams, and moving them to another team keeps everything they served.",
+    "figures": [
+        {
+            "img": "online-20-groups",
+            "caption": "Groups and people, for an admin (the Groups tab)",
+            "steps": [
+                "**Groups** shows for admins and team leaders. Leaders see the groups they are in.",
+                "**All workers**: everyone on any team, kept up by itself.",
+                "**Heads of department**: every team’s leaders, kept up by itself.",
+                "**Change** a group you made: its name, whole teams (everyone on them now and later), and people by name. Remove it here too.",
+                "**Message**: write once to everyone in the group who has joined. They read it in the app, by email if they chose, and can reply to all of them.",
+                "**Make a group**: give it a name, then choose who is in it.",
+            ],
+        },
+        {
+            "img": "online-21-move",
+            "caption": "Moving someone to another team",
+            "steps": [
+                "Choose someone to see their teams.",
+                "**Move** them from one team. An admin, or someone who leads both teams, can.",
+                "**Add to another team**: they stay on the teams they are on.",
+                "The team they move to, and their position there.",
+                "**Hand back** their dates still to come: the places open for that team’s leader now.",
+                "**Keep them, then move**: they serve those dates, then leave the old team by themselves. They aren’t asked for new dates there.",
+                "**Move**: both teams’ leaders are told by email. What they served stays with them.",
+            ],
+        },
+    ],
+    "points": [
+        "A team’s list shows someone who is finishing their dates: “Moving to Protocol after Thu 24 Dec”.",
+        "**Take off** a team keeps what someone served there; only their dates still to come open.",
+        "A group’s messages say which group they went to, for example “to All workers”.",
+    ],
+}
+_insert_after("online-today", ONLINE_GROUPS)
+
 _settings = _sec("settings")["figures"]
 _settings.insert([f["img"] for f in _settings].index("settings-3-listening") + 1, {
     "img": "settings-3b-engine",
@@ -1553,6 +1592,7 @@ FEATURES = [
     ("Messages, swaps and email: write once to a team, who read it, swaps taken in one tap", "online-messages"),
     ("Planning a month: who has checked their away days, resting, households, your own calendar", "online-planning"),
     ("On the day: I’m here, who isn’t here yet, a stand-in in one press, the booth without internet", "online-today"),
+    ("Groups and moving: All workers, Heads of department, groups you make, moving someone to another team", "online-groups"),
     ("Features and presets", "settings"),
     ("Microphone, desk channel and sound check", "settings"),
     ("Speech engines: on this computer, browser, OpenAI", "settings"),

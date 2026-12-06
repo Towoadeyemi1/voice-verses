@@ -723,3 +723,6 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
   - ✅ 3b: planning a month (who has checked their away days, asking and reminding, household together or apart, resting from serving, each person's calendar link) (7). Shipped in 1.19.44 (D56). "Their usual service" waits for a church with more than one Sunday service to say how they'd mark it.
   - ✅ 3c: on the day (checking in on the phone or ticked by a leader, who isn't here yet, Message and Ask a stand-in, the booth keeping today's schedule without internet, today's serving people first at the booth's sign-in, the run sheet showing who serves) (5). Shipped in 1.19.45 (D57). The run sheet shows who serves by team; "who leads each part" waits for parts to have owners.
 - ⏳ Part 4: groups and moving, checklists on phones (8, 9), and the members' app (the podcast and the week's devotionals).
+  - ✅ 4a: groups (All workers and Heads of department keeping up by themselves, groups made by name or whole teams, written to once) and moving between teams (dates handed back or kept until done, what was served kept, both leaders told) (8). Shipped in 1.19.46 (D58). Sharing a checklist with a group comes with 4b.
+  - ⏳ 4b: checklists on phones (9).
+  - ⏳ 4c: the members' app (the podcast and the week's devotionals): a mock-up first, for the owner to approve.

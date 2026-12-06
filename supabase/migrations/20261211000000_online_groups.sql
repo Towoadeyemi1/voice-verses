@@ -55,6 +55,10 @@ create trigger team_members_open_places after delete on public.team_members
 
 revoke all on function private.on_the_team(), private.open_places_left() from public;
 
+-- And they still see it after leaving the team (what was sent to them, never a leader's draft)
+create policy "you see what you served" on public.assignments for select to authenticated
+  using (private.is_me(member_id) and status <> 'draft');
+
 -- ---------------------------------------------------------------------------------------------
 -- Moving between teams
 
