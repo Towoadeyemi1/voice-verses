@@ -113,13 +113,14 @@ const shot = makeShot(IMG, only, missing);
     await quiet(daniel);
     await shot(daniel, 'online-20-groups', [
       m(daniel.locator('.on-tabs a', { hasText: 'Groups' }), 1, 'bl'),
-      m(daniel.locator('[data-online-group="All workers"] [data-online-group-line]'), 2, 'tr'),
-      m(daniel.locator('[data-online-group="Heads of department"] [data-online-group-line]'), 3, 'tr'),
+      m(daniel.locator('[data-online-group="All workers"] .st-sq'), 2, 'tl'),
+      m(daniel.locator('[data-online-group="Heads of department"] .st-sq'), 3, 'tl'),
       m(daniel.locator('[data-online-group-change="Ministers and pastors"]'), 4, 'bl'),
       m(daniel.locator('[data-online-group-message="All workers"]'), 5, 'tr'),
       m(daniel.locator('[data-online-make-group]'), 6, 'tl'),
     ]);
 
+    await daniel.setViewportSize({ width: 1440, height: 1060 });
     const james = sql("select id from public.members where name = 'Brother James'");
     await daniel.locator('[data-online-person-pick]').selectOption(james);
     await daniel.locator('[data-online-move="Choir"]').click();
@@ -135,7 +136,7 @@ const shot = makeShot(IMG, only, missing);
       m(card.locator('[data-online-move-to]'), 4, 'tr'),
       m(card.locator('[data-online-move-hand-back]'), 5, 'bl'),
       m(card.locator('[data-online-move-keep]'), 6, 'bl'),
-      m(card.locator('[data-online-move-go]'), 7, 'tr'),
+      m(card.locator('[data-online-move-go]'), 7, 'br'),
     ]);
   } finally {
     await browser.close().catch(() => {});
