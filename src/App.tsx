@@ -14,6 +14,7 @@ import Settings from "./pages/Settings";
 import Install from "./pages/Install";
 import Training from "./pages/Training";
 import AfterService from "./pages/AfterService";
+import Checklists from "./pages/Checklists";
 import { GuideHost } from "./components/guide/GuideHost";
 import { PracticeBand } from "./components/guide/PracticeBand";
 import ServicePlanner from "./pages/ServicePlanner";
@@ -116,6 +117,7 @@ const App = () => {
             <Route path="/settings" element={<Settings />} />
             <Route path="/training" element={<Training />} />
             <Route path="/after-the-service" element={<AfterService />} />
+            <Route path="/checklists" element={<Checklists />} />
             <Route path="/install" element={<Install />} />
             <Route path="/sermons" element={<Sermons />} />
             <Route path="/sermons/:id" element={<SermonEditor />} />

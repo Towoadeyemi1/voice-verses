@@ -4,6 +4,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { BoothCheckItem, needsAttention, runBoothCheck, runLiveChecks, LISTENING_FIX } from '@/lib/boothCheck';
 import { listeningTo } from '@/speech/remoteVoice';
 import { Mark } from '@/components/settings/kit';
+import { entriesFor, startsAt } from '@/lib/checklists';
+import type { Service } from '@/types/service';
 
 export type BoothFix = NonNullable<BoothCheckItem['fix']>;
 
@@ -116,16 +118,34 @@ export function BoothCheckLight({ service, serviceIsToday, onFix }: { service?: 
 const SILENT_MS = 20_000;
 const WATCH_MS = 5_000;
 
+/** A step of today's checklists that can't be done (1.19.39): said at once, until half an hour into the service */
+function checklistProblems(service: Service | null): BoothCheckItem[] {
+  if (!service || Date.now() > startsAt(service).getTime() + 30 * 60_000) return [];
+  try {
+    return entriesFor(service).flatMap((e) =>
+      e.problems.map(({ step, why }) => ({
+        id: `checklist-${e.list.id}-${e.position}-${step.id}`,
+        label: `${e.run.by ? `${e.run.by} (${e.position})` : e.position} can’t`,
+        state: 'problem' as const,
+        detail: `${step.text}.${why ? ` ${why.charAt(0).toUpperCase()}${why.slice(1)}${/[.!?]$/.test(why) ? '' : '.'}` : ''}`,
+        fix: { label: 'Open the checklists', action: 'checklists' as const },
+      })),
+    );
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Warnings during the service: the microphone has gone quiet while listening,
- * or a screen, DeckLink port or ProPresenter has stopped. Each can be closed;
- * it comes back only if it clears and happens again.
+ * or a screen, DeckLink port or ProPresenter has stopped; before it, a checklist step
+ * someone can't do. Each can be closed; it comes back only if it clears and happens again.
  */
-export function Guardian({ listening, muted, lastSound, onFix }: { listening: boolean; muted: boolean; lastSound: () => number; onFix: (fix: BoothFix, item: BoothCheckItem) => void }) {
+export function Guardian({ listening, muted, lastSound, onFix, service = null }: { listening: boolean; muted: boolean; lastSound: () => number; onFix: (fix: BoothFix, item: BoothCheckItem) => void; service?: Service | null }) {
   const [problems, setProblems] = useState<BoothCheckItem[]>([]);
   const [closed, setClosed] = useState<Set<string>>(new Set());
-  const state = useRef({ listening, muted, lastSound });
-  state.current = { listening, muted, lastSound };
+  const state = useRef({ listening, muted, lastSound, service });
+  state.current = { listening, muted, lastSound, service };
 
   useEffect(() => {
     let stopped = false;
@@ -141,6 +161,7 @@ export function Guardian({ listening, muted, lastSound, onFix }: { listening: bo
           detail: 'No sound for 20 seconds. Voice Verses can’t hear the preacher, so it can’t find verses.',
           fix: LISTENING_FIX,
         });
+      found.push(...checklistProblems(state.current.service));
       if (stopped) return;
       setProblems(found);
       // A problem that cleared can warn again next time

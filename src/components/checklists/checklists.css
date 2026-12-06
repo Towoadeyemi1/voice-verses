@@ -1,0 +1,65 @@
+/* Checklists before the service (1.19.39), as approved in docs/design/serving-teams.html, screen 9.
+   Uses the Settings tokens (.vvs). Quieter by colour, never by fading. */
+
+.vvs.ck-page { display: grid; gap: 28px; }
+.vvs .ck-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px; align-items: start; }
+.vvs .ck-col { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.vvs .ck-h { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.01em; color: var(--s-ink); }
+.vvs .ck-sub { margin: 0; font-size: 13.5px; color: var(--s-ink-2); max-width: 70ch; }
+.vvs .ck-card { background: var(--s-surface); border-radius: 18px; padding: 18px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.vvs .ck-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vvs .ck-pill { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; background: var(--s-fill-2); font-size: 13px; font-weight: 650; color: var(--s-ink); white-space: nowrap; }
+.vvs .ck-pill.accent { background: var(--s-accent-soft); color: var(--s-ink); box-shadow: inset 0 0 0 1px var(--s-accent); }
+.vvs .ck-pill.warn { background: var(--s-warn-soft); color: var(--s-ink); box-shadow: inset 0 0 0 1px var(--s-warn); }
+.vvs .ck-pill.late { color: var(--s-warn); }
+
+/* Who is ready */
+.vvs .ck-list { background: var(--s-surface); border-radius: 16px; overflow: hidden; }
+.vvs .ck-ready { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 16px; min-height: 64px; position: relative; }
+.vvs .ck-ready + .ck-ready { border-top: 1px solid var(--s-line); }
+.vvs .ck-ready:hover { background: var(--s-fill); }
+.vvs .ck-ready[aria-current="true"] { box-shadow: inset 3px 0 0 var(--s-accent); background: var(--s-fill); }
+.vvs .ck-ready.problem { background: linear-gradient(90deg, var(--s-warn-soft), transparent 60%); }
+.vvs .ck-ready .t { display: block; font-size: 14.5px; font-weight: 650; overflow-wrap: anywhere; }
+.vvs .ck-ready .d { display: block; font-size: 13px; color: var(--s-ink-2); margin-top: 1px; }
+.vvs .ck-meter { display: block; height: 6px; border-radius: 3px; background: var(--s-fill-2); overflow: hidden; margin-top: 7px; max-width: 220px; }
+.vvs .ck-meter i { display: block; height: 100%; background: var(--s-accent); }
+
+/* Ticking one list */
+.vvs .ck-steps { background: var(--s-fill); border-radius: 14px; overflow: hidden; }
+.vvs .ck-item { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; min-height: 60px; }
+.vvs .ck-item + .ck-item { border-top: 1px solid var(--s-line); }
+.vvs .ck-item .t { display: block; font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
+.vvs .ck-item .d { display: block; font-size: 13px; color: var(--s-ink-2); }
+.vvs .ck-box { width: 36px; height: 36px; border-radius: 10px; border: 0; padding: 0; cursor: pointer; background: none; box-shadow: inset 0 0 0 2px var(--s-ink-3); display: grid; place-items: center; color: var(--s-ink); font-weight: 800; font-size: 17px; }
+.vvs .ck-box:hover { background: var(--s-fill-2); }
+.vvs .ck-box.on { background: var(--s-accent); box-shadow: none; color: var(--s-accent-ink); }
+.vvs .ck-box.bad { background: var(--s-warn-soft); box-shadow: inset 0 0 0 2px var(--s-warn); }
+.vvs .ck-box svg { width: 20px; height: 20px; }
+.vvs .ck-why { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vvs .ck-why .st-input { flex: 1; min-width: 180px; }
+
+/* Making a list */
+.vvs .ck-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.vvs .ck-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.vvs .ck-chip { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 0; cursor: pointer; background: var(--s-fill-2); color: var(--s-ink); font: inherit; font-size: 13.5px; font-weight: 600; }
+.vvs .ck-chip[aria-pressed="true"] { background: var(--s-accent); color: var(--s-accent-ink); }
+.vvs .ck-field { display: grid; gap: 6px; }
+.vvs .ck-field > label, .vvs .ck-field > .lbl { font-size: 13px; font-weight: 650; color: var(--s-ink-2); }
+.vvs .ck-edit-step { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 10px 12px; }
+.vvs .ck-edit-step + .ck-edit-step { border-top: 1px solid var(--s-line); }
+.vvs .ck-edit-step .more { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vvs .ck-select { min-height: 36px; border-radius: 9px; border: 0; background: var(--s-fill-2); color: var(--s-ink); padding: 0 10px; font: inherit; font-size: 13.5px; font-weight: 600; }
+.vvs .ck-select option { background: var(--s-raised); color: var(--s-ink); }
+.vvs .ck-preview { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.vvs .ck-preview li { display: flex; gap: 8px; align-items: baseline; font-size: 13.5px; color: var(--s-ink); }
+.vvs .ck-preview li .k { font-size: 13px; color: var(--s-ink-2); white-space: nowrap; }
+
+@media (max-width: 1000px) {
+  .vvs .ck-two { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .vvs .ck-item { grid-template-columns: 36px minmax(0, 1fr); }
+  .vvs .ck-item > :nth-child(3) { grid-column: 2; justify-self: start; }
+  .vvs .ck-edit-step { grid-template-columns: minmax(0, 1fr); }
+}

@@ -80,6 +80,9 @@
     },
     "planningcenter_checked": {
      "$ref": "#/components/messages/planningcenter_checked"
+    },
+    "checklist_problem": {
+     "$ref": "#/components/messages/checklist_problem"
     }
    }
   }
@@ -269,6 +272,17 @@
    "messages": [
     {
      "$ref": "#/channels/events/messages/planningcenter_checked"
+    }
+   ]
+  },
+  "receive_checklist_problem": {
+   "action": "receive",
+   "channel": {
+    "$ref": "#/channels/events"
+   },
+   "messages": [
+    {
+     "$ref": "#/channels/events/messages/checklist_problem"
     }
    ]
   }
@@ -1061,6 +1075,62 @@
           "updated",
           "waiting",
           "available"
+         ]
+        }
+       }
+      }
+     ]
+    }
+   },
+   "checklist_problem": {
+    "name": "checklist.problem",
+    "title": "checklist.problem",
+    "summary": "Someone at the booth can't do a step of a checklist before the service, and says why.",
+    "contentType": "application/cloudevents+json",
+    "payload": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/CloudEvent"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "const": "org.voiceverses.checklist.problem.v1"
+        },
+        "name": {
+         "const": "checklist.problem"
+        },
+        "data": {
+         "type": "object",
+         "properties": {
+          "service": {
+           "type": "string"
+          },
+          "checklist": {
+           "type": "string"
+          },
+          "position": {
+           "type": "string"
+          },
+          "step": {
+           "type": "string"
+          },
+          "why": {
+           "type": "string"
+          },
+          "by": {
+           "type": "string"
+          },
+          "madeBy": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "service",
+          "checklist",
+          "position",
+          "step"
          ]
         }
        }

@@ -19,6 +19,7 @@ export const MODULES: ModuleManifest[] = [
   { id: 'spirit', name: 'spirit', version: '1.0', description: 'Gets the next part ready and learns how the church runs its services.', answers: ['what next', 'pause'], emits: [], listens: ['live.changed', 'speech.heard'] },
   { id: 'api', name: 'Other apps and devices', version: '1.0', description: 'The local API: paired apps and devices on the church network read what is on, follow the events and control the screens.', answers: ['pair', 'events', 'webhooks'], emits: [], listens: ['*'] },
   { id: 'planningcenter', name: 'Planning Center', version: '1.0', description: 'Brings Planning Center plans in as services: the order, songs with their words, readings, notes and pictures. Reads only.', answers: ['check now', 'bring in'], emits: ['planningcenter.checked', 'package.received'], listens: [] },
+  { id: 'checklists', name: 'Checklists', version: '1.0', description: 'Checklists before the service: who is ready, and a step someone can’t do, said at once.', answers: ['who is ready'], emits: ['checklist.problem'], listens: [] },
   { id: 'propresenter', name: 'ProPresenter', version: '1.0', description: 'Sends what the screens show into ProPresenter: linked text, the NDI picture or the message.', answers: ['test', 'clear'], emits: [], listens: ['live.changed'] },
 ];
 

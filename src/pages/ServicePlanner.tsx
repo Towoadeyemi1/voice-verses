@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Service } from '@/types/service';
 import { ServiceStorage } from '@/lib/serviceStorage';
-import { Plus, Edit, Trash2, Copy, Download, Upload, Monitor } from 'lucide-react';
+import { Plus, Edit, Trash2, Copy, Download, Upload, Monitor, ClipboardCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AppShell, Section } from '@/components/shell/AppShell';
@@ -244,6 +244,11 @@ const ServicePlanner = () => {
 
   return (
     <AppShell part="services"
+      gateExtra={
+        <button type="button" className="st-btn soft" onClick={() => navigate('/checklists')} data-open-checklists>
+          Checklists before the service
+        </button>
+      }
       title="Services"
       subtitle="Plan each service ahead, then present it on the day. The live screen follows today's order."
       actions={
@@ -257,6 +262,10 @@ const ServicePlanner = () => {
               Import
               <input type="file" accept={`${SERVICE_EXPORT_EXTENSION},.json,application/json`} className="hidden" onChange={handleImportService} />
             </label>
+          </Button>
+          <Button variant="outline" onClick={() => navigate('/checklists')} title="Who is ready before the service, and the lists they tick" data-open-checklists>
+            <ClipboardCheck className="w-4 h-4" />
+            Checklists
           </Button>
           <Button onClick={handleCreateService}>
             <Plus className="w-4 h-4" />

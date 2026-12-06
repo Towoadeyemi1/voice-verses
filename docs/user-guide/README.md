@@ -20,12 +20,13 @@ How to use every part of Voice Verses, step by step. The numbers in each picture
 - [13. Sermons and the pulpit](#sermons)
 - [14. After the service](#after)
 - [15. People and roles](#people)
-- [16. Settings, page by page](#settings)
-- [17. spirit: let it run the service](#spirit)
-- [18. Plan your services](#planning)
-- [19. Media, the Screens page and Presenter](#pages)
-- [20. Training](#training)
-- [21. What the room sees](#room)
+- [16. Checklists before the service](#checklists)
+- [17. Settings, page by page](#settings)
+- [18. spirit: let it run the service](#spirit)
+- [19. Plan your services](#planning)
+- [20. Media, the Screens page and Presenter](#pages)
+- [21. Training](#training)
+- [22. What the room sees](#room)
 - [Keyboard](#keyboard)
 - [When something goes wrong](#trouble)
 - [Every feature, and where to find it](#features)
@@ -795,9 +796,57 @@ On a booth computer many people share, **People and roles** asks who is at the b
 - Each booth computer keeps its own list for now. With Voice Verses Online, the same people and roles will be on every booth computer and in every branch.
 - Turning **Ask who is at the booth** off lets anyone change anything again. People and their codes are kept for when you turn it on again.
 
+<a id="checklists"></a>
+
+## 16. Checklists before the service
+
+A leader makes a list once for each position at the booth (Presentation, Sound, Stream, Camera 1 and so on); the people serving tick it before every service it fits. **Services → Checklists** shows who is ready for today’s service. What Voice Verses can see for itself, such as the projector showing or the preacher’s microphone heard, ticks itself. A checklist never holds up the service: **Live works whatever the lists say.**
+
+### Who is ready, and ticking a list
+
+![Who is ready, and ticking a list](img/checklists-1-ready.jpg)
+
+1. **Who is ready**: one row for each position, with how far it has got. Tap a row to tick its list. A problem shows first in the words, with why.
+2. Steps Voice Verses ticked by itself are named, for example “the projector is showing”.
+3. **Who is doing this?** Your name (the person at the booth, if People and roles is on).
+4. Tap the box when a step is done; tap it again if it wasn’t.
+5. A note step: write the few words it asks for, and it counts as done.
+6. **Can’t do this one**: say why and press **Report it**. When it is sorted, **It’s fine now**.
+
+### A step that can’t be done, on the live screen
+
+![A step that can’t be done, on the live screen](img/checklists-3-live.jpg)
+
+1. The live screen says so at once: who, which step and why. It stays until it is fine again or the service has been going half an hour; **Not now** hides it.
+2. **Open the checklists** goes to the list.
+
+### In the booth check
+
+![In the booth check](img/checklists-4-check.jpg)
+
+1. The booth check counts the checklists for today’s service.
+2. How many are ready, any problem, and any list not done by its time.
+3. **Open the checklists**.
+
+### Making a list
+
+![Making a list](img/checklists-2-make.jpg)
+
+1. **Make a checklist**, or start from a ready-made one (Presentation, Sound, Stream or Camera) and change it to fit. Give it a name.
+2. **For**: the positions that do it. Each ticks their own copy. Type another position if yours isn’t there.
+3. **Which services**: every service, or only the types you choose (a Christmas list for Christmas).
+4. **Done by**: the start, or up to two hours before.
+5. Each step is a **Tick** or **A note**. For a tick Voice Verses can check, choose **The app ticks it when …**. **Add a step** is below the steps.
+
+**Good to know**
+
+- Making and changing the lists is part of **Services** in People and roles; anyone at the booth can tick.
+- A paired app or webhook hears each problem as `checklist.problem`, so it can pass it on to the leader (Settings → Other apps and devices).
+- Ticks are kept for two weeks. On phones, and lists for whole teams, come with Voice Verses Online.
+
 <a id="settings"></a>
 
-## 16. Settings, page by page
+## 17. Settings, page by page
 
 Open Settings with the gear. Everything saves as you change it; there is no Save button to forget. Screens and ProPresenter have their own sections above.
 
@@ -874,7 +923,7 @@ Open Settings with the gear. Everything saves as you change it; there is no Save
 
 <a id="spirit"></a>
 
-## 17. spirit: let it run the service
+## 18. spirit: let it run the service
 
 spirit learns how your church runs its service, gets the next thing ready, and earns your trust one move at a time. It never puts a verse up that wasn’t said.
 
@@ -922,7 +971,7 @@ spirit learns how your church runs its service, gets the next thing ready, and e
 
 <a id="planning"></a>
 
-## 18. Plan your services
+## 19. Plan your services
 
 Open **Services** from the page bar (or the service name on the live screen).
 
@@ -986,7 +1035,7 @@ Open **Services** from the page bar (or the service name on the live screen).
 
 <a id="pages"></a>
 
-## 19. Media, the Screens page and Presenter
+## 20. Media, the Screens page and Presenter
 
 ### Media
 
@@ -1016,7 +1065,7 @@ Every slide of the service by section. Click one to show it; **Start presenting*
 
 <a id="training"></a>
 
-## 20. Training
+## 21. Training
 
 Short lessons on the real screens, in practice: nothing reaches the projector, the stream, the stage or ProPresenter. Each lesson and the demo first asks whether to play the guide’s voice. During a service the guide is never heard.
 
@@ -1054,7 +1103,7 @@ Short lessons on the real screens, in practice: nothing reaches the projector, t
 
 <a id="room"></a>
 
-## 21. What the room sees
+## 22. What the room sees
 
 ### The projector
 
@@ -1154,29 +1203,30 @@ The verse on a green key colour for the stream switcher. Over NDI it goes see-th
 | Connect by scanning the booth’s QR code; the connection in words | [13. Sermons and the pulpit](#sermons) |
 | Listen with this computer: a microphone on the preacher; where the booth hears the preacher from | [13. Sermons and the pulpit](#sermons) |
 | People and roles: who is at the booth, what each person changes, open once, who changed what | [15. People and roles](#people) |
-| Features and presets | [16. Settings, page by page](#settings) |
-| Microphone, desk channel and sound check | [16. Settings, page by page](#settings) |
-| Speech engines: on this computer, browser, OpenAI | [16. Settings, page by page](#settings) |
-| Test with a recording | [16. Settings, page by page](#settings) |
-| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [16. Settings, page by page](#settings) |
-| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [16. Settings, page by page](#settings) |
-| CCLI licence number | [16. Settings, page by page](#settings) |
-| Church logo | [16. Settings, page by page](#settings) |
-| Library folder and backup across computers | [16. Settings, page by page](#settings) |
-| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [16. Settings, page by page](#settings) |
-| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [17. spirit: let it run the service](#spirit) |
-| Moments on cue and sermon points | [17. spirit: let it run the service](#spirit) |
-| Services: calendar, new, import, save to a file, copy for next Sunday | [18. Plan your services](#planning) |
-| Service templates, ready-made orders, types of service | [18. Plan your services](#planning) |
-| The service editor: parts, slides, timers, reorder | [18. Plan your services](#planning) |
-| Make slides with AI | [18. Plan your services](#planning) |
-| Add from a file: PDF, PowerPoint, Word or text sermon notes | [18. Plan your services](#planning) |
-| Notes on the stage monitor (a slide’s or its part’s) | [18. Plan your services](#planning) |
-| Media: pictures, videos, SongSelect import, lyrics | [19. Media, the Screens page and Presenter](#pages) |
-| Presenter | [19. Media, the Screens page and Presenter](#pages) |
-| Training: Show me, Let me try, practice | [20. Training](#training) |
+| Checklists before the service: who is ready, ticking, can't do this one, ticked by the app | [16. Checklists before the service](#checklists) |
+| Features and presets | [17. Settings, page by page](#settings) |
+| Microphone, desk channel and sound check | [17. Settings, page by page](#settings) |
+| Speech engines: on this computer, browser, OpenAI | [17. Settings, page by page](#settings) |
+| Test with a recording | [17. Settings, page by page](#settings) |
+| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [17. Settings, page by page](#settings) |
+| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [17. Settings, page by page](#settings) |
+| CCLI licence number | [17. Settings, page by page](#settings) |
+| Church logo | [17. Settings, page by page](#settings) |
+| Library folder and backup across computers | [17. Settings, page by page](#settings) |
+| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [17. Settings, page by page](#settings) |
+| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [18. spirit: let it run the service](#spirit) |
+| Moments on cue and sermon points | [18. spirit: let it run the service](#spirit) |
+| Services: calendar, new, import, save to a file, copy for next Sunday | [19. Plan your services](#planning) |
+| Service templates, ready-made orders, types of service | [19. Plan your services](#planning) |
+| The service editor: parts, slides, timers, reorder | [19. Plan your services](#planning) |
+| Make slides with AI | [19. Plan your services](#planning) |
+| Add from a file: PDF, PowerPoint, Word or text sermon notes | [19. Plan your services](#planning) |
+| Notes on the stage monitor (a slide’s or its part’s) | [19. Plan your services](#planning) |
+| Media: pictures, videos, SongSelect import, lyrics | [20. Media, the Screens page and Presenter](#pages) |
+| Presenter | [20. Media, the Screens page and Presenter](#pages) |
+| Training: Show me, Let me try, practice | [21. Training](#training) |
 | After the service: the sermon kept, trimmed, the podcast episode, notes and transcript | [14. After the service](#after) |
-| What the projector, stage and stream show | [21. What the room sees](#room) |
+| What the projector, stage and stream show | [22. What the room sees](#room) |
 | Keyboard | [Keyboard](#keyboard) |
 | When something goes wrong | [When something goes wrong](#trouble) |
 

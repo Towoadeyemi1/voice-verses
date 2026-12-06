@@ -87,8 +87,18 @@ const SIZES = [
     }
     await press('Escape');
 
-    // The other pages
+    // The other pages (Checklists with a list and a step that can't be done)
+    await win.evaluate(() => {
+      const steps = [
+        { id: 's1', text: 'Battery charged, and the spare in the bag', kind: 'tick' },
+        { id: 's2', text: 'White balance set on the pulpit', kind: 'tick' },
+        { id: 's3', text: 'Headset: talk to the booth', kind: 'note', hint: 'Write who answered' },
+        { id: 's4', text: 'The projector is showing', kind: 'tick', auto: 'projector' },
+      ];
+      localStorage.setItem('voice-verses-checklists', JSON.stringify({ lists: [{ id: 'l1', name: 'Camera before the service', positions: ['Camera 1', 'Camera 2'], types: [], dueBefore: 15, steps, madeBy: 'Samuel', updatedAt: new Date().toISOString() }] }));
+    });
     for (const [name, hash] of [
+      ['Checklists', '/checklists'],
       ['Services', '/service-planner'],
       ['Media', '/media-library'],
       ['Looks', '/templates'],

@@ -12,6 +12,8 @@ import { hasSecret } from '@/lib/secrets';
 import { loadSpeechSettings } from '@/speech/SpeechProviderFactory';
 import { deviceSound, listeningTo, loadListenFrom } from '@/speech/remoteVoice';
 import type { Pane } from '@/components/SettingsPanel';
+import type { Service } from '@/types/service';
+import { applyAuto, autoResults, entriesFor, startsAt, summary } from '@/lib/checklists';
 
 export type CheckState = 'ok' | 'warn' | 'problem';
 
@@ -23,7 +25,7 @@ export type CheckState = 'ok' | 'warn' | 'problem';
 export interface BoothFixInfo {
   label: string;
   pane?: Pane;
-  action?: 'microphone' | 'plan';
+  action?: 'microphone' | 'plan' | 'checklists';
   /** The one control to change (a selector on that Settings page) */
   target?: string;
   /** One short line: what to change */
@@ -280,10 +282,29 @@ function deviceSoundCheck(): BoothCheckItem | null {
   };
 }
 
-export async function runBoothCheck(context: { service?: { name: string } | null; serviceIsToday?: boolean }): Promise<BoothCheckItem[]> {
+/**
+ * Checklists before the service (1.19.39): what Voice Verses can see ticks itself, then one line says
+ * who is ready. Only for today's service, until it has been going half an hour.
+ */
+function checklistCheck(service: Service | null | undefined, today: boolean, items: BoothCheckItem[]): BoothCheckItem | null {
+  if (!service || !today || !('sections' in service) || Date.now() > startsAt(service).getTime() + 30 * 60_000) return null;
+  try {
+    applyAuto(service, autoResults(items));
+    const entries = entriesFor(service);
+    if (!entries.length) return null;
+    const { state, detail } = summary(entries);
+    return { id: 'checklists', label: 'Checklists', state, detail, fix: state === 'ok' ? undefined : { label: 'Open the checklists', action: 'checklists' } };
+  } catch {
+    return null;
+  }
+}
+
+export async function runBoothCheck(context: { service?: Service | { name: string } | null; serviceIsToday?: boolean }): Promise<BoothCheckItem[]> {
   const [mic, speech, screens, proPresenter] = await Promise.all([microphoneChecks(), speechCheck(), screenChecks(), proPresenterCheck()]);
   const device = deviceSoundCheck();
-  return [...mic, speech, ...(device ? [device] : []), ...screens, ...(proPresenter ? [proPresenter] : []), bibleCheck(), serviceCheck(context.service, !!context.serviceIsToday)];
+  const items = [...mic, speech, ...(device ? [device] : []), ...screens, ...(proPresenter ? [proPresenter] : []), bibleCheck(), serviceCheck(context.service, !!context.serviceIsToday)];
+  const lists = checklistCheck(context.service as Service | null, !!context.serviceIsToday, items);
+  return lists ? [...items, lists] : items;
 }
 
 /** Only what can stop during a service: screens, DeckLink ports and ProPresenter. */

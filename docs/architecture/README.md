@@ -68,6 +68,7 @@ flowchart LR
 | `service.updated`, `service.deleted` | services | A service or template was saved or deleted (here or by library sync) |
 | `media.updated`, `media.deleted` | library | A song, picture or video was saved or deleted |
 | `bible.changed` | bibles | The translation on the screens changed |
+| `checklist.problem` | checklists | A step of a checklist before the service can't be done (who, which step, why) |
 | `module.registered` | registry | A module started |
 
 ## Still to build, in order

@@ -173,6 +173,11 @@ jobs:
           npx esbuild tools/checks/people-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/people-check.cjs --log-level=error
           node /tmp/people-check.cjs
 
+      - name: "CHECK 24: Checklists before the service: for each position and type, due before the start, ticked by the app never over a person"
+        run: |
+          npx esbuild tools/checks/checklist-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/checklist-check.cjs --log-level=error
+          node /tmp/checklist-check.cjs
+
       - name: QA Summary
         if: success()
         run: |
