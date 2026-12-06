@@ -68,6 +68,34 @@ async function goLive(win, name) {
   await tv.waitForTimeout(2500);
   check('the TV follows the booth', (await tv.locator('[data-on-air]').getAttribute('data-on-air')) === 'Welcome');
 
+  // Who serves today, from the booth's kept copy of Voice Verses Online (D57)
+  const sheetName = await win.evaluate(() => JSON.parse(localStorage.getItem('voice-verses-run-sheet') || '{}').service);
+  const serviceId = await win.evaluate(
+    (name) =>
+      new Promise((done) => {
+        const r = indexedDB.open('cornerstone-bible-db');
+        r.onsuccess = () => {
+          const all = r.result.transaction('services').objectStore('services').getAll();
+          all.onsuccess = () => done((all.result.find((s) => s.name === name) || {}).id || null);
+        };
+      }),
+    sheetName,
+  );
+  await win.evaluate((id) => {
+    const people = [
+      ['Sister Ruth', 'Media', 'Presentation'],
+      ['David', 'Media', 'Stream'],
+      ['Brother James', 'Choir', 'Keys'],
+    ].map(([name, team, position], i) => ({ placeId: `p${i}`, memberId: `m${i}`, name, team, position, status: 'yes', checkedInAt: null }));
+    localStorage.setItem('voice-verses-online-today', JSON.stringify({ churchId: 'c', fetchedAt: new Date().toISOString(), services: [{ id: 'e1', title: 'Sunday', startsAt: new Date().toISOString(), boothServiceId: id, people }] }));
+    window.dispatchEvent(new CustomEvent('voice-verses-online-today-changed'));
+  }, serviceId);
+  await tv.waitForTimeout(2500);
+  const serving = await sheetWin.locator('[data-run-sheet-serving]').innerText().catch(() => '');
+  check('the run sheet shows who serves today, by team', /Media · Sister Ruth \(Presentation\), David \(Stream\)/.test(serving) && /Choir · Brother James \(Keys\)/.test(serving), serving || String(serviceId));
+  check('…on the TV too', /Sister Ruth \(Presentation\)/.test(await tv.locator('[data-run-sheet-serving]').innerText().catch(() => '')));
+  await sheetWin.screenshot({ path: `${OUT}/run-sheet-4-serving.png` });
+
   check('no errors in the window', errors.length === 0, errors.join(' | '));
   await browser.close();
   await app.close();

@@ -135,10 +135,12 @@ const toSwap = (r: Row): Swap => ({
   takenBy: (r.taken_by as string | null) ?? null,
   createdAt: r.created_at as string,
   decidedAt: (r.decided_at as string | null) ?? null,
+  kind: r.kind === 'stand_in' ? 'stand_in' : 'swap',
+  forMember: (r.for_member as string | null) ?? null,
 });
 
 export async function swaps(churchId: string, teamIds?: string[]): Promise<Swap[]> {
-  let q = need().from('swaps').select('id, assignment_id, team_id, asked_by, offered_to, note, state, taken_by, created_at, decided_at').eq('church_id', churchId).order('created_at', { ascending: false }).limit(200);
+  let q = need().from('swaps').select('id, assignment_id, team_id, asked_by, offered_to, note, state, taken_by, created_at, decided_at, kind, for_member').eq('church_id', churchId).order('created_at', { ascending: false }).limit(200);
   if (teamIds) q = q.in('team_id', teamIds);
   return (ok(await q) as Row[]).map(toSwap);
 }
@@ -150,6 +152,11 @@ export async function askForSwap(placeId: string, offeredTo: string | null, note
 export async function takeSwap(id: string): Promise<EmailResult[] | null> {
   ok(await need().rpc('take_swap', { swap: id }));
   return notify('swap-taken', [id]);
+}
+/** On the day: a leader asks for a stand-in for someone who isn't here yet (D57) */
+export async function askStandIn(placeId: string, note?: string): Promise<{ id: string; emailed: EmailResult[] | null }> {
+  const id = ok(await need().rpc('ask_stand_in', { place: placeId, note: note?.trim() || null })) as string;
+  return { id, emailed: await notify('swap', [id]) };
 }
 export const withdrawSwap = async (id: string) => void ok(await need().rpc('withdraw_swap', { swap: id }));
 

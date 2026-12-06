@@ -44,6 +44,10 @@ export interface Swap {
   takenBy: string | null;
   createdAt: string;
   decidedAt: string | null;
+  /** A swap asked by the person in the place, or a stand-in a leader asks for on the day (D57) */
+  kind?: 'swap' | 'stand_in';
+  /** For a stand-in: who wasn't here */
+  forMember?: string | null;
 }
 
 export interface RunSheetPart {
@@ -175,6 +179,12 @@ export function swapWords(s: Swap, names: Record<string, string>, place?: Place,
   const who = names[s.askedBy] ?? 'Someone';
   const pos = (place && positions?.find((p) => p.id === place.positionId)?.name) || 'their place';
   const when = event ? ` on ${shortDay(dayOf(event.startsAt))}` : '';
+  if (s.kind === 'stand_in') {
+    const missing = (s.forMember && names[s.forMember]) || 'someone';
+    if (s.state === 'taken') return `${s.takenBy ? names[s.takenBy] ?? 'Someone' : 'Someone'} stood in for ${missing} on ${pos}${when}`;
+    if (s.state === 'withdrawn') return `No stand-in needed for ${missing}’s ${pos}${when}`;
+    return `Asking for a stand-in for ${missing}’s ${pos}${when}`;
+  }
   if (s.state === 'taken') return `${s.takenBy ? names[s.takenBy] ?? 'Someone' : 'Someone'} took ${who}’s ${pos}${when}`;
   if (s.state === 'withdrawn') return `${who} no longer needs a swap for ${pos}${when}`;
   return `${who} is looking for a swap for ${pos}${when}`;

@@ -122,8 +122,10 @@ const toPlace = (r: Row): Place => ({
   askedBy: (r.asked_by as string | null) ?? null,
   askedAt: (r.asked_at as string | null) ?? null,
   answeredAt: (r.answered_at as string | null) ?? null,
+  checkedInAt: (r.checked_in_at as string | null) ?? null,
+  checkedInBy: (r.checked_in_by as string | null) ?? null,
 });
-const PLACE = 'id, event_id, team_id, position_id, member_id, status, not_needed, note, asked_by, asked_at, answered_at';
+const PLACE = 'id, event_id, team_id, position_id, member_id, status, not_needed, note, asked_by, asked_at, answered_at, checked_in_at, checked_in_by';
 
 export async function places(filter: { teamId?: string; memberId?: string; eventIds: string[] }): Promise<Place[]> {
   if (!filter.eventIds.length) return [];
@@ -149,6 +151,8 @@ export async function markNotNeeded(teamId: string, eventId: string, positionId:
 export const removePlace = async (placeId: string) => void ok(await need().from('assignments').delete().eq('id', placeId));
 
 export const sendRequests = async (teamId: string, placeIds: string[]) => ok(await need().rpc('send_requests', { team: teamId, places: placeIds })) as number;
+/** I'm here, or a leader ticks someone; false takes it back (from 4 hours before the service) */
+export const checkIn = async (placeId: string, here = true) => void ok(await need().rpc('check_in', { place: placeId, here }));
 export const answerPlace = async (placeId: string, coming: boolean, note?: string) =>
   void ok(await need().rpc('answer_place', { place: placeId, coming, note: note?.trim() || null }));
 

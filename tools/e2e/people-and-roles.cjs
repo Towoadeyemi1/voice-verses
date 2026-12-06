@@ -75,6 +75,18 @@ const locked = (win) => win.locator('[data-part-locked]').count();
   await win.waitForTimeout(500);
   check('switching person leaves the screens as they are', (await win.evaluate(() => localStorage.getItem('voice-verses-live'))) === before);
 
+  // Today's serving people come first (from the booth's kept copy of Voice Verses Online, D57)
+  await win.evaluate(() => {
+    const people = [{ placeId: 'p1', memberId: 'm1', name: 'Sister Miriam', team: 'Media', position: 'Presentation', status: 'yes', checkedInAt: null }];
+    localStorage.setItem('voice-verses-online-today', JSON.stringify({ churchId: 'c', fetchedAt: new Date().toISOString(), services: [{ id: 'e1', title: 'Sunday', startsAt: new Date().toISOString(), boothServiceId: null, people }] }));
+    window.dispatchEvent(new CustomEvent('voice-verses-online-today-changed'));
+  });
+  await win.waitForTimeout(300);
+  const firstPerson = win.locator('[data-who-is-here] [data-person]').first();
+  check('serving today comes first on Who is at the booth? (Sister Miriam online is Miriam here)', (await firstPerson.getAttribute('data-person')) === 'Miriam' && /^Serving today · Presentation · /.test(await firstPerson.locator('b + span').innerText()), await firstPerson.innerText());
+  await win.screenshot({ path: `${OUT}/people-3b-serving-today.png` });
+  await win.evaluate(() => (localStorage.removeItem('voice-verses-online-today'), window.dispatchEvent(new CustomEvent('voice-verses-online-today-changed'))));
+
   // Samuel's first time: he chooses his code
   await win.locator('[data-person="Samuel"]').click();
   check('the first time, they choose their code', /Choose your 4-digit code/.test(await win.locator('[data-code-pad]').innerText()));

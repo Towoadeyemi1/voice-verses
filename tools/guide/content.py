@@ -1350,6 +1350,51 @@ ONLINE_PLANNING = {
 }
 _insert_after("online-messages", ONLINE_PLANNING)
 
+ONLINE_TODAY = {
+    "id": "online-today",
+    "title": "On the day",
+    "intro": "From four hours before a service, people check in on their phone when they arrive, or a leader ticks them. Leaders see who isn’t here yet, with **Message** and **Ask a stand-in** in one press. The booth knows who is serving: they come first on **Who is at the booth?**, the run sheet shows them, and the booth keeps today’s list for a service without internet.",
+    "figures": [
+        {
+            "img": "online-17-today",
+            "caption": "Serving today, for a team’s leaders and admins (the Today tab, on the day of a service)",
+            "steps": [
+                "**Today** shows on the day of a service, for leaders and admins.",
+                "How many of your teams’ people aren’t here yet.",
+                "Here since when: they checked in on their phone.",
+                "Ticked by a leader: it says who.",
+                "Not here yet: when they said yes, or that they haven’t answered.",
+                "**… is here**: tick them yourself. **Not here** takes a tick back.",
+                "**Message** them: a message to that person alone opens under Messages.",
+                "**Ask a stand-in**: everyone who serves in that position and is free then is asked, in the app and by email. The first to say yes is on, and checked in.",
+            ],
+        },
+        {
+            "img": "online-18-here",
+            "caption": "I’m here, on a phone",
+            "steps": [
+                "From four hours before the service, until six hours after it starts.",
+                "**I’m here**: your leaders see you’ve arrived. If you hadn’t answered, it says you’re serving. **Take it back** if you pressed it too soon.",
+            ],
+        },
+        {
+            "img": "online-19-stand-in",
+            "caption": "Asked to stand in, on a phone",
+            "steps": [
+                "The leader asking.",
+                "Who isn’t here, and the service.",
+                "**I’ll stand in**: the place is yours, you’re checked in, and the leader and the person you stand in for are told.",
+            ],
+        },
+    ],
+    "points": [
+        "**At the booth**: with the booth connected (Settings → Voice Verses Online), today’s serving people come first on **Who is at the booth?** (matched by name, with or without “Sister” or “Brother”), and the run sheet shows who serves, by team.",
+        "**Without internet**: the booth keeps today’s list. Serving today says “As of 8:20 (no internet)”; ticks made then are kept and go online when the internet is back. Message and Ask a stand-in need the internet.",
+        "A stand-in is never asked of someone already serving at that service, or of the person who isn’t here.",
+    ],
+}
+_insert_after("online-planning", ONLINE_TODAY)
+
 _settings = _sec("settings")["figures"]
 _settings.insert([f["img"] for f in _settings].index("settings-3-listening") + 1, {
     "img": "settings-3b-engine",
@@ -1507,6 +1552,7 @@ FEATURES = [
     ("Teams and who serves when: teams and leaders, filling the open places, answering on a phone, away days", "online-teams"),
     ("Messages, swaps and email: write once to a team, who read it, swaps taken in one tap", "online-messages"),
     ("Planning a month: who has checked their away days, resting, households, your own calendar", "online-planning"),
+    ("On the day: I’m here, who isn’t here yet, a stand-in in one press, the booth without internet", "online-today"),
     ("Features and presets", "settings"),
     ("Microphone, desk channel and sound check", "settings"),
     ("Speech engines: on this computer, browser, OpenAI", "settings"),
