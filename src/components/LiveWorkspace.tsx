@@ -88,6 +88,7 @@ import { ScreensColumn } from './live/ScreensColumn';
 import { loadLiveView, saveLiveView, type LiveView } from '@/lib/liveView';
 import { markRecording, recordingService } from '@/speech/sermonRecording';
 import { buildRunSheet, saveRunSheet } from '@/lib/runSheet';
+import { loadToday as keptToday, servingLine, todayFor, TODAY_CHANGED } from '@/lib/online/todayWords';
 import { CommandPalette, PaletteAction } from './live/CommandPalette';
 
 /** What is loaded in the middle: a chapter of the Bible, or slides (a song, a service item). */
@@ -1703,9 +1704,19 @@ export const LiveWorkspace = () => {
 
   const parts = useMemo(() => timelineParts(service), [service]);
   // The run sheet on any screen follows the part on air (never while practising: the room never sees practice)
+  // Who serves today shows on it too, from the booth's kept copy of Voice Verses Online (D57)
+  const [servingKept, setServingKept] = useState(0);
   useEffect(() => {
-    if (!practising()) saveRunSheet(buildRunSheet(service, livePart));
-  }, [service, livePart]);
+    const kept = () => setServingKept((n) => n + 1);
+    window.addEventListener(TODAY_CHANGED, kept);
+    return () => window.removeEventListener(TODAY_CHANGED, kept);
+  }, []);
+  useEffect(() => {
+    if (practising()) return;
+    const sheet = buildRunSheet(service, livePart);
+    const serving = servingLine(todayFor(keptToday(), service?.id));
+    saveRunSheet(sheet && serving.length ? { ...sheet, serving } : sheet);
+  }, [service, livePart, servingKept]);
   useEffect(() => recordingService(service?.name ?? '', service?.id ?? ''), [service?.name, service?.id]);
   const timedPart = livePart ? parts.find((p) => p.item.id === livePart.id) : undefined;
   const [tick, setTick] = useState(() => Date.now());

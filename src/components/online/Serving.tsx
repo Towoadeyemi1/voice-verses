@@ -7,11 +7,13 @@ import { canInvite, type MyChurch } from '@/lib/online/api';
 import { askForSwap, swaps as loadSwaps, takeSwap, unreadCount, withdrawSwap } from '@/lib/online/messages';
 import { emailWords, plural, swapOpensBy, swapsICanTake, whoCanSwap, type Swap } from '@/lib/online/messageWords';
 import { checkMonth, monthAsks, monthChecks, restUntil } from '@/lib/online/planning';
+import { onTheDay } from '@/lib/online/todayWords';
 import { addMonths, dayMonth, monthHeading, monthsToCheck, ordinal, restingWords } from '@/lib/online/planWords';
 import {
   addAwayDay,
   answerPlace,
   awayDays,
+  checkIn,
   events as loadEvents,
   myMost,
   names as loadNames,
@@ -129,14 +131,17 @@ export function ServingPage({ church }: { church: MyChurch }) {
     })
     .sort((a, b) => ev(a.eventId)!.startsAt.localeCompare(ev(b.eventId)!.startsAt));
   const asked = upcoming.filter((p) => p.status === 'asked');
-  const rest = upcoming.filter((p) => p.status !== 'asked');
+  // On the day: I'm here (D57)
+  const arriving = upcoming.filter((p) => p.status === 'yes' && !p.checkedInAt && onTheDay(ev(p.eventId)!, now));
+  const rest = upcoming.filter((p) => p.status !== 'asked' && !arriving.includes(p));
   const awaySoon = (mine?.away ?? []).filter((a) => (a.repeat !== 'none' ? !a.repeatUntil || a.repeatUntil >= dayOf(new Date()) : a.endsOn >= dayOf(new Date())));
   const runsAny = !!mine?.teams.some((t) => runsTeam(church, t));
   const myPositions = (mine?.teams ?? []).flatMap((t) => (t.people.find((p) => p.memberId === church.memberId)?.positions ?? []).map((positionId) => ({ teamId: t.id, positionId })));
   const canTake = mine ? swapsICanTake(mine.swaps, mine.teamPlaces, myPositions, church.memberId).filter((x) => {
     const p = mine.teamPlaces.find((y) => y.id === x.placeId);
     const e = p && ev(p.eventId);
-    return e && new Date(e.startsAt).getTime() > now;
+    // A stand-in is wanted on the day, even once the service has started
+    return e && (x.kind === 'stand_in' ? onTheDay(e, now) : new Date(e.startsAt).getTime() > now);
   }) : [];
   const myOpenSwap = (p: Place) => mine?.swaps.find((x) => x.placeId === p.id && x.state === 'open' && x.askedBy === church.memberId);
   const toCheck = mine ? checksDue(mine, church.memberId) : [];
@@ -191,6 +196,28 @@ export function ServingPage({ church }: { church: MyChurch }) {
             const p = mine.teamPlaces.find((y) => y.id === x.placeId)!;
             const e = ev(p.eventId)!;
             const asker = mine.names[x.askedBy] ?? 'Someone';
+            if (x.kind === 'stand_in') {
+              const missing = x.forMember ? mine.names[x.forMember] ?? 'Someone' : 'Someone';
+              return (
+                <div key={x.id} className="on-ask" data-online-swap-card={x.id} data-online-stand-in-card aria-current={swapParam === x.id ? 'true' : undefined}>
+                  <span className="who">{firstName(asker)} asks for a stand-in</span>
+                  <span className="on-big">Can you stand in on {pos(p)} now?</span>
+                  <span className="d" style={{ fontSize: 14, color: 'var(--s-ink-2)' }}>
+                    {firstName(missing)} isn’t here yet · {e.title} · {timeOf(e.startsAt)}
+                  </span>
+                  <span className="row">
+                    <button
+                      type="button"
+                      className="st-btn primary"
+                      onClick={() => void takeSwap(x.id).then(() => (toast.success(`Thank you. You’re on ${pos(p)}, and checked in. ${firstName(asker)} is told.`), load()), say)}
+                      data-online-take-swap
+                    >
+                      I’ll stand in
+                    </button>
+                  </span>
+                </div>
+              );
+            }
             return (
               <div key={x.id} className="on-ask" data-online-swap-card={x.id} aria-current={swapParam === x.id ? 'true' : undefined}>
                 <span className="who">{firstName(asker)} asks for a swap</span>
@@ -209,6 +236,25 @@ export function ServingPage({ church }: { church: MyChurch }) {
                     data-online-take-swap
                   >
                     I’ll take it
+                  </button>
+                </span>
+              </div>
+            );
+          })}
+          {arriving.map((p) => {
+            const e = ev(p.eventId)!;
+            return (
+              <div key={p.id} className="on-ask" data-online-here-card={pos(p)}>
+                <span className="who">
+                  Today · {e.title} · {timeOf(e.startsAt)}
+                </span>
+                <span className="on-big">Here for {pos(p)}?</span>
+                <span className="d" style={{ fontSize: 14, color: 'var(--s-ink-2)' }}>
+                  Tell {team(p)?.name ?? 'your team'}’s leaders you’ve arrived, so nobody looks for a stand-in.
+                </span>
+                <span className="row">
+                  <button type="button" className="st-btn primary" onClick={() => void checkIn(p.id).then(() => (toast.success('Thank you. Your leaders see you’re here.'), load()), say)} data-online-check-in>
+                    I’m here
                   </button>
                 </span>
               </div>
@@ -242,7 +288,7 @@ export function ServingPage({ church }: { church: MyChurch }) {
               </span>
             </div>
           ))}
-          {asked.length === 0 && canTake.length === 0 && toCheck.length === 0 && (
+          {asked.length === 0 && canTake.length === 0 && toCheck.length === 0 && arriving.length === 0 && (
             <div className="on-card">
               <span className="t">Nothing to answer</span>
               <span className="d">When a leader asks you to serve, it shows here with I’ll be there and I can’t.</span>
@@ -259,12 +305,23 @@ export function ServingPage({ church }: { church: MyChurch }) {
                         {shortDay(dayOf(e.startsAt))} · {pos(p)}
                       </span>
                       <span className="d">
-                        {p.status === 'yes'
+                        {p.status === 'yes' && p.checkedInAt
+                          ? `${e.title} · ${timeOf(e.startsAt)} · here since ${timeOf(p.checkedInAt)}`
+                          : p.status === 'yes'
                           ? `${e.title} · ${timeOf(e.startsAt)} · you said you’ll be there`
                           : `You said you can’t${p.note ? `: ${p.note}` : ''}. ${team(p)?.name ?? 'Your team'}’s leaders see the place is open.`}
                       </span>
                     </span>
-                    {p.status === 'yes' ? (
+                    {p.status === 'yes' && p.checkedInAt ? (
+                      <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center' }}>
+                        <span className="st-pill accent" data-online-checked-in>
+                          ✓ Here
+                        </span>
+                        <button type="button" className="st-btn ghost" onClick={() => void checkIn(p.id, false).then(load, say)} aria-label="I’m not here yet: take it back" data-online-check-out>
+                          Take it back
+                        </button>
+                      </span>
+                    ) : p.status === 'yes' ? (
                       myOpenSwap(p) ? (
                         <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                           <span className="st-pill">Looking for a swap</span>

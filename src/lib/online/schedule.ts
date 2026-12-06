@@ -33,6 +33,9 @@ export interface Place {
   askedBy: string | null;
   askedAt: string | null;
   answeredAt: string | null;
+  /** On the day (D57): when they arrived, and who ticked it (themselves or a leader) */
+  checkedInAt?: string | null;
+  checkedInBy?: string | null;
 }
 
 export interface AwayDay {

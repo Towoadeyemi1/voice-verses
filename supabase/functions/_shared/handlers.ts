@@ -296,8 +296,8 @@ export async function notify(req: Request, env: NotifyEnv): Promise<Response> {
       }
     } else {
       // Swaps: the person who asked tells those who can take it; the person who took it tells whom it concerns
-      type S = { id: string; church_id: string; team_id: string; asked_by: string; offered_to: string | null; taken_by: string | null; state: string; note: string | null; assignment_id: string; teams: { name: string } };
-      const swap = (await get<S[]>(`swaps?select=id,church_id,team_id,asked_by,offered_to,taken_by,state,note,assignment_id,teams(name)&id=eq.${ids[0]}`))[0];
+      type S = { id: string; church_id: string; team_id: string; asked_by: string; offered_to: string | null; taken_by: string | null; state: string; note: string | null; assignment_id: string; kind: string; for_member: string | null; teams: { name: string } };
+      const swap = (await get<S[]>(`swaps?select=id,church_id,team_id,asked_by,offered_to,taken_by,state,note,assignment_id,kind,for_member,teams(name)&id=eq.${ids[0]}`))[0];
       const mine = swap && (await myMember(swap.church_id));
       if (!swap || !mine) return reply(403, { error: 'That swap isn’t one you can send.' });
       type A = { id: string; position_id: string; event_id: string; member_id: string | null; asked_by: string | null; events: { title: string; starts_at: string }; positions: { name: string } };
@@ -313,19 +313,26 @@ export async function notify(req: Request, env: NotifyEnv): Promise<Response> {
         const holders = await get<{ member_id: string }[]>(`member_positions?select=member_id&team_id=eq.${swap.team_id}&position_id=eq.${place.position_id}`, true);
         const busy = new Set((await get<{ member_id: string }[]>(`assignments?select=member_id&event_id=eq.${place.event_id}&status=in.(asked,yes)`, true)).map((x) => x.member_id));
         const to = swap.offered_to ? [swap.offered_to] : holders.map((h) => h.member_id).filter((m) => m !== swap.asked_by && !busy.has(m));
-        const who = await people([...to, swap.asked_by]);
+        const who = await people([...to, swap.asked_by, ...(swap.for_member ? [swap.for_member] : [])]);
         const asker = who.find((x) => x.id === swap.asked_by)?.name ?? 'Someone';
+        const missing = swap.for_member ? who.find((x) => x.id === swap.for_member)?.name ?? 'Someone' : null;
         for (const memberId of to) {
           const p = who.find((x) => x.id === memberId);
           if (p?.status !== 'joined') continue;
-          await send(p, memberId, church.name, `Can you take ${place.positions.name} for ${asker}?`, [`Can you take ${what} for ${asker}?`, `${place.events.title} · ${swap.teams.name}`, ...(swap.note ? [`${asker}: “${swap.note}”`] : [])], [{ label: 'I’ll take it', href: link(`/online?swap=${swap.id}`) }]);
+          if (swap.kind === 'stand_in')
+            await send(p, memberId, church.name, `Can you stand in on ${place.positions.name} now?`, [`${asker} asks: can you stand in on ${place.positions.name} now?`, `${missing} isn’t here yet for ${place.events.title} at ${when(place.events.starts_at, church.time_zone).split(', ').pop()}.`, ...(swap.note ? [`${asker}: “${swap.note}”`] : [])], [{ label: 'I’ll stand in', href: link(`/online?swap=${swap.id}`) }]);
+          else
+            await send(p, memberId, church.name, `Can you take ${place.positions.name} for ${asker}?`, [`Can you take ${what} for ${asker}?`, `${place.events.title} · ${swap.teams.name}`, ...(swap.note ? [`${asker}: “${swap.note}”`] : [])], [{ label: 'I’ll take it', href: link(`/online?swap=${swap.id}`) }]);
         }
       } else {
         if (swap.state !== 'taken' || swap.taken_by !== mine.id) return reply(403, { error: 'Only the person who took it sends this.' });
-        const to = [...new Set([swap.asked_by, place.asked_by].filter((x): x is string => !!x && x !== mine.id))];
+        const to = [...new Set([swap.asked_by, place.asked_by, swap.for_member].filter((x): x is string => !!x && x !== mine.id))];
         const who = await people(to);
         for (const memberId of to) {
-          await send(who.find((x) => x.id === memberId), memberId, church.name, `${mine.name} swapped ${place.positions.name}`, [`${mine.name} is now on ${what}.`, `${place.events.title} · ${swap.teams.name}`, 'Who serves when has changed by itself.'], [{ label: 'Open who serves when', href: link(`/online/teams/${swap.team_id}`) }]);
+          if (swap.kind === 'stand_in' && memberId === swap.for_member)
+            await send(who.find((x) => x.id === memberId), memberId, church.name, `${mine.name} is standing in for you`, [`${mine.name} is standing in for you on ${what}.`, `${place.events.title} · ${swap.teams.name}`, 'If you’re on your way, tell your leader.'], [{ label: 'Open Voice Verses Online', href: link('/online') }]);
+          else
+            await send(who.find((x) => x.id === memberId), memberId, church.name, swap.kind === 'stand_in' ? `${mine.name} is standing in on ${place.positions.name}` : `${mine.name} swapped ${place.positions.name}`, [swap.kind === 'stand_in' ? `${mine.name} is standing in on ${what}, and is here.` : `${mine.name} is now on ${what}.`, `${place.events.title} · ${swap.teams.name}`, 'Who serves when has changed by itself.'], [{ label: 'Open who serves when', href: link(`/online/teams/${swap.team_id}`) }]);
         }
       }
     }

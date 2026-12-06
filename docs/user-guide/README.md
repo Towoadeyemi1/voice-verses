@@ -25,12 +25,13 @@ How to use every part of Voice Verses, step by step. The numbers in each picture
 - [18. Teams and who serves when](#online-teams)
 - [19. Messages, swaps and email](#online-messages)
 - [20. Planning a month](#online-planning)
-- [21. Settings, page by page](#settings)
-- [22. spirit: let it run the service](#spirit)
-- [23. Plan your services](#planning)
-- [24. Media, the Screens page and Presenter](#pages)
-- [25. Training](#training)
-- [26. What the room sees](#room)
+- [21. On the day](#online-today)
+- [22. Settings, page by page](#settings)
+- [23. spirit: let it run the service](#spirit)
+- [24. Plan your services](#planning)
+- [25. Media, the Screens page and Presenter](#pages)
+- [26. Training](#training)
+- [27. What the room sees](#room)
 - [Keyboard](#keyboard)
 - [When something goes wrong](#trouble)
 - [Every feature, and where to find it](#features)
@@ -1063,9 +1064,49 @@ Each team plans the next month on a set day (the 20th, say). A week before, ever
 - Away after saying yes is never dropped quietly: you look for a swap first, and the place opens for the leader a week before (see **Messages, swaps and email**).
 - The calendar link is private: anyone with it sees your serving days, and nothing else.
 
+<a id="online-today"></a>
+
+## 21. On the day
+
+From four hours before a service, people check in on their phone when they arrive, or a leader ticks them. Leaders see who isn’t here yet, with **Message** and **Ask a stand-in** in one press. The booth knows who is serving: they come first on **Who is at the booth?**, the run sheet shows them, and the booth keeps today’s list for a service without internet.
+
+### Serving today, for a team’s leaders and admins (the Today tab, on the day of a service)
+
+![Serving today, for a team’s leaders and admins (the Today tab, on the day of a service)](img/online-17-today.jpg)
+
+1. **Today** shows on the day of a service, for leaders and admins.
+2. How many of your teams’ people aren’t here yet.
+3. Here since when: they checked in on their phone.
+4. Ticked by a leader: it says who.
+5. Not here yet: when they said yes, or that they haven’t answered.
+6. **… is here**: tick them yourself. **Not here** takes a tick back.
+7. **Message** them: a message to that person alone opens under Messages.
+8. **Ask a stand-in**: everyone who serves in that position and is free then is asked, in the app and by email. The first to say yes is on, and checked in.
+
+### I’m here, on a phone
+
+![I’m here, on a phone](img/online-18-here.jpg)
+
+1. From four hours before the service, until six hours after it starts.
+2. **I’m here**: your leaders see you’ve arrived. If you hadn’t answered, it says you’re serving. **Take it back** if you pressed it too soon.
+
+### Asked to stand in, on a phone
+
+![Asked to stand in, on a phone](img/online-19-stand-in.jpg)
+
+1. The leader asking.
+2. Who isn’t here, and the service.
+3. **I’ll stand in**: the place is yours, you’re checked in, and the leader and the person you stand in for are told.
+
+**Good to know**
+
+- **At the booth**: with the booth connected (Settings → Voice Verses Online), today’s serving people come first on **Who is at the booth?** (matched by name, with or without “Sister” or “Brother”), and the run sheet shows who serves, by team.
+- **Without internet**: the booth keeps today’s list. Serving today says “As of 8:20 (no internet)”; ticks made then are kept and go online when the internet is back. Message and Ask a stand-in need the internet.
+- A stand-in is never asked of someone already serving at that service, or of the person who isn’t here.
+
 <a id="settings"></a>
 
-## 21. Settings, page by page
+## 22. Settings, page by page
 
 Open Settings with the gear. Everything saves as you change it; there is no Save button to forget. Screens and ProPresenter have their own sections above.
 
@@ -1142,7 +1183,7 @@ Open Settings with the gear. Everything saves as you change it; there is no Save
 
 <a id="spirit"></a>
 
-## 22. spirit: let it run the service
+## 23. spirit: let it run the service
 
 spirit learns how your church runs its service, gets the next thing ready, and earns your trust one move at a time. It never puts a verse up that wasn’t said.
 
@@ -1190,7 +1231,7 @@ spirit learns how your church runs its service, gets the next thing ready, and e
 
 <a id="planning"></a>
 
-## 23. Plan your services
+## 24. Plan your services
 
 Open **Services** from the page bar (or the service name on the live screen).
 
@@ -1254,7 +1295,7 @@ Open **Services** from the page bar (or the service name on the live screen).
 
 <a id="pages"></a>
 
-## 24. Media, the Screens page and Presenter
+## 25. Media, the Screens page and Presenter
 
 ### Media
 
@@ -1284,7 +1325,7 @@ Every slide of the service by section. Click one to show it; **Start presenting*
 
 <a id="training"></a>
 
-## 25. Training
+## 26. Training
 
 Short lessons on the real screens, in practice: nothing reaches the projector, the stream, the stage or ProPresenter. Each lesson and the demo first asks whether to play the guide’s voice. During a service the guide is never heard.
 
@@ -1322,7 +1363,7 @@ Short lessons on the real screens, in practice: nothing reaches the projector, t
 
 <a id="room"></a>
 
-## 26. What the room sees
+## 27. What the room sees
 
 ### The projector
 
@@ -1427,29 +1468,30 @@ The verse on a green key colour for the stream switcher. Over NDI it goes see-th
 | Teams and who serves when: teams and leaders, filling the open places, answering on a phone, away days | [18. Teams and who serves when](#online-teams) |
 | Messages, swaps and email: write once to a team, who read it, swaps taken in one tap | [19. Messages, swaps and email](#online-messages) |
 | Planning a month: who has checked their away days, resting, households, your own calendar | [20. Planning a month](#online-planning) |
-| Features and presets | [21. Settings, page by page](#settings) |
-| Microphone, desk channel and sound check | [21. Settings, page by page](#settings) |
-| Speech engines: on this computer, browser, OpenAI | [21. Settings, page by page](#settings) |
-| Test with a recording | [21. Settings, page by page](#settings) |
-| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [21. Settings, page by page](#settings) |
-| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [21. Settings, page by page](#settings) |
-| CCLI licence number | [21. Settings, page by page](#settings) |
-| Church logo | [21. Settings, page by page](#settings) |
-| Library folder and backup across computers | [21. Settings, page by page](#settings) |
-| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [21. Settings, page by page](#settings) |
-| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [22. spirit: let it run the service](#spirit) |
-| Moments on cue and sermon points | [22. spirit: let it run the service](#spirit) |
-| Services: calendar, new, import, save to a file, copy for next Sunday | [23. Plan your services](#planning) |
-| Service templates, ready-made orders, types of service | [23. Plan your services](#planning) |
-| The service editor: parts, slides, timers, reorder | [23. Plan your services](#planning) |
-| Make slides with AI | [23. Plan your services](#planning) |
-| Add from a file: PDF, PowerPoint, Word or text sermon notes | [23. Plan your services](#planning) |
-| Notes on the stage monitor (a slide’s or its part’s) | [23. Plan your services](#planning) |
-| Media: pictures, videos, SongSelect import, lyrics | [24. Media, the Screens page and Presenter](#pages) |
-| Presenter | [24. Media, the Screens page and Presenter](#pages) |
-| Training: Show me, Let me try, practice | [25. Training](#training) |
+| On the day: I’m here, who isn’t here yet, a stand-in in one press, the booth without internet | [21. On the day](#online-today) |
+| Features and presets | [22. Settings, page by page](#settings) |
+| Microphone, desk channel and sound check | [22. Settings, page by page](#settings) |
+| Speech engines: on this computer, browser, OpenAI | [22. Settings, page by page](#settings) |
+| Test with a recording | [22. Settings, page by page](#settings) |
+| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [22. Settings, page by page](#settings) |
+| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [22. Settings, page by page](#settings) |
+| CCLI licence number | [22. Settings, page by page](#settings) |
+| Church logo | [22. Settings, page by page](#settings) |
+| Library folder and backup across computers | [22. Settings, page by page](#settings) |
+| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [22. Settings, page by page](#settings) |
+| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [23. spirit: let it run the service](#spirit) |
+| Moments on cue and sermon points | [23. spirit: let it run the service](#spirit) |
+| Services: calendar, new, import, save to a file, copy for next Sunday | [24. Plan your services](#planning) |
+| Service templates, ready-made orders, types of service | [24. Plan your services](#planning) |
+| The service editor: parts, slides, timers, reorder | [24. Plan your services](#planning) |
+| Make slides with AI | [24. Plan your services](#planning) |
+| Add from a file: PDF, PowerPoint, Word or text sermon notes | [24. Plan your services](#planning) |
+| Notes on the stage monitor (a slide’s or its part’s) | [24. Plan your services](#planning) |
+| Media: pictures, videos, SongSelect import, lyrics | [25. Media, the Screens page and Presenter](#pages) |
+| Presenter | [25. Media, the Screens page and Presenter](#pages) |
+| Training: Show me, Let me try, practice | [26. Training](#training) |
 | After the service: the sermon kept, trimmed, the podcast episode, notes and transcript | [14. After the service](#after) |
-| What the projector, stage and stream show | [26. What the room sees](#room) |
+| What the projector, stage and stream show | [27. What the room sees](#room) |
 | Keyboard | [Keyboard](#keyboard) |
 | When something goes wrong | [When something goes wrong](#trouble) |
 

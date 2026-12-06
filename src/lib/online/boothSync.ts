@@ -6,6 +6,8 @@ import { buildRunSheet } from '@/lib/runSheet';
 import type { Service } from '@/types/service';
 import { online } from './client';
 import { session, type MyChurch } from './api';
+import { keepToday } from './today';
+import { saveQueue, saveToday } from './todayWords';
 
 /**
  * The booth connected to Voice Verses Online (docs/design/online-start.html, screen 2; D53):
@@ -74,6 +76,8 @@ export async function connectBooth(church: MyChurch, computerName: string): Prom
 export async function disconnectBooth() {
   const s = boothState();
   saveBooth(null);
+  saveToday(null);
+  saveQueue([]);
   const c = online();
   if (s && c) await c.from('booths').delete().eq('id', s.boothId).then(() => undefined, () => undefined);
 }
@@ -142,6 +146,8 @@ async function sync() {
       }
     }
     await c.from('booths').update({ last_seen_at: new Date().toISOString() }).eq('id', booth.boothId);
+    // Who serves today, kept for a service without internet: the sign-in, the run sheet, Serving today (D57)
+    await keepToday(booth.churchId).catch(() => undefined);
     updateBooth({ lastInTouch: new Date().toISOString(), problem: undefined });
   } catch (e) {
     const msg = e && typeof e === 'object' && 'message' in e ? String((e as { message: unknown }).message) : '';

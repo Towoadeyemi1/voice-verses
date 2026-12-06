@@ -132,7 +132,7 @@ export function MessageBoard({ church, teamId }: { church: MyChurch; teamId?: st
             ))
           )}
         </div>
-        {runs && team && <Compose church={church} team={team} board={board} onSent={() => void load()} />}
+        {runs && team && <Compose church={church} team={team} board={board} to={params.get('to')} onSent={() => void load()} />}
       </div>
       {!teamId && !chosenTeam && myTeams.some((t) => runsTeam(church, t)) && (
         <p className="on-hint">To write to a team, choose it above.</p>
@@ -303,14 +303,16 @@ const TO: { id: SentTo; label: string }[] = [
   { id: 'person', label: 'One person' },
 ];
 
-function Compose({ church, team, board, onSent }: { church: MyChurch; team: Team; board: Board; onSent: () => void }) {
+/** `to`: a person to write to at once (from Serving today's "Message her") */
+function Compose({ church, team, board, to, onSent }: { church: MyChurch; team: Team; board: Board; to?: string | null; onSent: () => void }) {
   const now = Date.now();
   const coming = useMemo(() => board.events.filter((e) => new Date(e.startsAt).getTime() > now - 3 * 3_600_000).slice(0, 12), [board.events, now]);
-  const [sentTo, setSentTo] = useState<SentTo>('team');
+  const others = team.people.filter((p) => p.memberId !== church.memberId && (!p.status || p.status === 'joined'));
+  const toThem = !!to && others.some((p) => p.memberId === to);
+  const [sentTo, setSentTo] = useState<SentTo>(toThem ? 'person' : 'team');
   const [eventId, setEventId] = useState(coming[0]?.id ?? '');
   const [positionId, setPositionId] = useState(team.positions[0]?.id ?? '');
-  const others = team.people.filter((p) => p.memberId !== church.memberId && (!p.status || p.status === 'joined'));
-  const [personId, setPersonId] = useState(others[0]?.memberId ?? '');
+  const [personId, setPersonId] = useState(toThem ? to! : others[0]?.memberId ?? '');
   const [body, setBody] = useState('');
   const [runSheet, setRunSheet] = useState(false);
   const [askComing, setAskComing] = useState(false);
@@ -387,7 +389,7 @@ function Compose({ church, team, board, onSent }: { church: MyChurch; team: Team
       )}
       <label className="on-field">
         Message
-        <textarea className="st-input" value={body} maxLength={2000} onChange={(e) => setBody(e.target.value)} placeholder="Please arrive by 8:00 for the sound check." data-online-compose-text />
+        <textarea className="st-input" value={body} maxLength={2000} onChange={(e) => setBody(e.target.value)} placeholder={toThem ? 'Are you on your way?' : 'Please arrive by 8:00 for the sound check.'} autoFocus={toThem} data-online-compose-text />
       </label>
       <span className="row" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button type="button" className="st-btn ghost" aria-pressed={runSheet} onClick={() => setRunSheet(!runSheet)} disabled={!coming.length} data-online-attach-run-sheet>

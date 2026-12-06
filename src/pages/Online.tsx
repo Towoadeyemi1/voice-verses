@@ -7,6 +7,8 @@ import { PeoplePanel } from '@/components/online/PeoplePanel';
 import { TeamPage, TeamsPage } from '@/components/online/Teams';
 import { AwayPage, ServingPage } from '@/components/online/Serving';
 import { MessageBoard } from '@/components/online/Messages';
+import { TodayPage } from '@/components/online/Today';
+import { hasServiceToday } from '@/lib/online/today';
 import { hearByEmail, setHearByEmail } from '@/lib/online/messages';
 import { CalendarCard, HouseholdCard } from '@/components/online/MeExtras';
 import { onlineConfig } from '@/lib/online/client';
@@ -59,7 +61,7 @@ const Online = () => {
 
 export default Online;
 
-function Frame({ church, churches, onChurch, tabs, children }: { church?: MyChurch | null; churches?: MyChurch[]; onChurch?: (id: string) => void; tabs?: boolean; children: React.ReactNode }) {
+function Frame({ church, churches, onChurch, tabs, today, children }: { church?: MyChurch | null; churches?: MyChurch[]; onChurch?: (id: string) => void; tabs?: boolean; today?: boolean; children: React.ReactNode }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const joined = (churches ?? []).filter((c) => c.status === 'joined');
@@ -94,6 +96,7 @@ function Frame({ church, churches, onChurch, tabs, children }: { church?: MyChur
       {tabs && church ? (
         <nav className="on-tabs" aria-label="Voice Verses Online">
           {tab('/online', 'Serving')}
+          {today && tab('/online/today', 'Today')}
           {tab('/online/away', 'Away days')}
           {tab('/online/teams', 'Teams')}
           {tab('/online/messages', 'Messages')}
@@ -127,6 +130,18 @@ function Signed() {
   useEffect(() => {
     void load();
   }, [load]);
+  // Serving today, for leaders and admins on the day of a service (D57)
+  const [today, setToday] = useState(false);
+  const runs = churches ? chosenChurch(churches) : null;
+  const runsId = runs && (runs.role !== 'member' || runs.leads) ? runs.churchId : null;
+  useEffect(() => {
+    if (!runsId) return setToday(false);
+    let gone = false;
+    const look = () => void hasServiceToday(runsId).then((y) => !gone && setToday(y), () => undefined);
+    look();
+    const again = setInterval(look, 15 * 60_000);
+    return () => ((gone = true), clearInterval(again));
+  }, [runsId]);
 
   if (problem) {
     return (
@@ -171,7 +186,7 @@ function Signed() {
     void load();
   };
   return (
-    <Frame church={church} churches={churches ?? []} onChurch={pick} tabs>
+    <Frame church={church} churches={churches ?? []} onChurch={pick} tabs today={today}>
       <main className="on-main">
         <Routes>
           <Route path="people" element={canInvite(church) ? <PeoplePage church={church} /> : <Home church={church} />} />
@@ -180,6 +195,7 @@ function Signed() {
           <Route path="teams/:id" element={<TeamPage church={church} />} />
           <Route path="away" element={<AwayPage church={church} />} />
           <Route path="messages" element={<MessageBoard church={church} />} />
+          <Route path="today" element={<TodayPage church={church} />} />
           <Route path="*" element={<Home church={church} />} />
         </Routes>
       </main>

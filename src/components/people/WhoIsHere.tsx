@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Info } from 'lucide-react';
 import { chooseCodeAndSignIn, describe, loadPeople, namesList, signIn, SWITCH_REQUESTED, tooEasy, waitLeft, type Person } from '@/lib/people';
 import { useHoldKeys, usePeople } from './usePeople';
+import { boothOrder, loadToday, servicesNow, TODAY_CHANGED } from '@/lib/online/todayWords';
 import { Avatar, CodePad } from './CodePad';
 import './people.css';
 
@@ -36,8 +37,14 @@ const WhoIsHere = ({ stayAs, onDone }: { stayAs: Person | null; onDone: () => vo
   const [chosenId, setChosenId] = useState<string | null>(null);
   const chosen = people.people.find((p) => p.id === chosenId) ?? null;
   const supers = people.people.filter((p) => p.superAdmin).map((p) => p.name);
-  // A super admin first, then everyone else, as they were added
-  const list = [...people.people.filter((p) => p.superAdmin), ...people.people.filter((p) => !p.superAdmin)];
+  // Who serves today (kept from Voice Verses Online, D57) first, then a super admin, then everyone else
+  const [today, setToday] = useState(() => servicesNow(loadToday()).flatMap((s) => s.people));
+  useEffect(() => {
+    const kept = () => setToday(servicesNow(loadToday()).flatMap((s) => s.people));
+    window.addEventListener(TODAY_CHANGED, kept);
+    return () => window.removeEventListener(TODAY_CHANGED, kept);
+  }, []);
+  const list = boothOrder([...people.people.filter((p) => p.superAdmin), ...people.people.filter((p) => !p.superAdmin)], today);
 
   return (
     <div className="vvs pp-overlay" role="dialog" aria-modal="true" aria-labelledby="pp-who-title" data-who-is-here>
@@ -58,12 +65,12 @@ const WhoIsHere = ({ stayAs, onDone }: { stayAs: Person | null; onDone: () => vo
         <div className="pp-signin">
           <div className="pp-col">
             <div className="pp-people" role="list">
-              {list.map((p, i) => (
-                <button key={p.id} ref={i === 0 ? first : undefined} type="button" role="listitem" className="pp-person" aria-pressed={p.id === chosenId} onClick={() => setChosenId(p.id)} data-person={p.name}>
+              {list.map(({ person: p, serving }, i) => (
+                <button key={p.id} ref={i === 0 ? first : undefined} type="button" role="listitem" className="pp-person" aria-pressed={p.id === chosenId} onClick={() => setChosenId(p.id)} data-person={p.name} data-serving-today={serving || undefined}>
                   <Avatar person={p} />
                   <span>
                     <b>{p.name}</b>
-                    <span>{describe(p)}</span>
+                    <span>{serving ? `${serving} · ${describe(p)}` : describe(p)}</span>
                   </span>
                 </button>
               ))}

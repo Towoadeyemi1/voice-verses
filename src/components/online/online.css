@@ -175,3 +175,23 @@
 /* Planning a month (D56): who has checked, as a bar */
 .vvs .on-bar { display: block; height: 8px; border-radius: 99px; background: var(--s-fill-2); overflow: hidden; }
 .vvs .on-bar > i { display: block; height: 100%; background: var(--s-accent); border-radius: 99px; }
+
+/* Serving today (D57, docs/design/serving-teams.html screen 5) */
+.vvs .on-today .on-head { align-items: start; }
+.vvs .on-today .on-head .st-pill { margin-left: 0; font-size: 13px; padding: 4px 10px; }
+.vvs .on-today-team { min-height: 40px; padding-block: 8px; background: var(--s-fill-2); border-radius: inherit; }
+.vvs .on-today-team .t { font-size: 13px; font-weight: 700; color: var(--s-ink-2); text-transform: none; }
+.vvs .on-here { grid-template-columns: minmax(0, 1fr); }
+.vvs .on-here-who { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: center; }
+.vvs .on-av { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--s-accent-soft); color: var(--s-accent); font-style: normal; font-weight: 750; font-size: 13px; }
+.vvs .on-here-do { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding-left: 46px; }
+.vvs .on-here-do .st-pill { margin-left: 0; font-size: 13px; padding: 4px 10px; }
+.vvs .on-here-do .st-btn { min-height: 36px; }
+/* Wider at the booth: the person on the left, what to do on the right */
+.vvs .on-narrow.on-today { width: min(860px, 100%); }
+@media (min-width: 900px) {
+  .vvs .on-here { grid-template-columns: minmax(220px, 1fr) auto; }
+  .vvs .on-here-do { padding-left: 0; justify-content: flex-end; }
+}
+/* The words carry it; the colour only marks it (13px warn text on its soft fill is just under 4.5:1) */
+.vvs .on-today .st-pill.warn { color: var(--s-ink); box-shadow: inset 0 0 0 1.5px var(--s-warn); }

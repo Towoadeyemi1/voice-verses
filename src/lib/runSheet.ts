@@ -30,6 +30,8 @@ export interface RunSheet {
   liveId: string | null;
   liveAt: number | null;
   updatedAt: number;
+  /** Who serves today, by team (from Voice Verses Online, kept at the booth; D57) */
+  serving?: { team: string; people: string }[];
 }
 
 const KEY = 'voice-verses-run-sheet';

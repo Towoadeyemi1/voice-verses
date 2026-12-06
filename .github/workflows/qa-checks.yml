@@ -206,6 +206,11 @@ jobs:
           npx esbuild tools/checks/online-planning-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-planning-check.cjs --log-level=error
           node /tmp/online-planning-check.cjs
 
+      - name: "CHECK 31: On the day: who is here, a stand-in, the booth's kept copy without internet, today's serving people first"
+        run: |
+          npx esbuild tools/checks/online-today-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-today-check.cjs --log-level=error
+          node /tmp/online-today-check.cjs
+
       - name: QA Summary
         if: success()
         run: |

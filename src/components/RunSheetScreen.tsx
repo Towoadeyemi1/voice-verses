@@ -43,6 +43,9 @@ const CSS = `
 .rsx-item.on { background: rgba(255,69,58,.16); box-shadow: inset 6px 0 0 #ff453a; } .rsx-item.on .s { color: #ff6b62; }
 .rsx-item.next { background: rgba(48,209,88,.12); box-shadow: inset 6px 0 0 #30d158; } .rsx-item.next .s { color: #30d158; }
 .rsx-more { font-size: 26px; color: #b2abb7; padding: 4px 22px; }
+.rsx-serving { display: grid; gap: 4px; margin-top: 8px; padding: 12px 22px; border-radius: 18px; background: rgba(255,255,255,.05); font-size: 24px; color: #c9c2cf; }
+.rsx-serving b { color: #f4f1f6; font-weight: 700; }
+.rsx-serving span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rsx-empty { grid-column: 1 / -1; display: grid; place-items: center; text-align: center; font-size: 44px; color: #c9c2cf; }
 .rsx-empty b { display: block; color: #fff; font-size: 72px; margin-bottom: 18px; }
 `;
@@ -66,8 +69,10 @@ export function RunSheetScreen({ sheet, now, style }: { sheet: RunSheet | null; 
   const view = runSheetView(sheet, now);
   // Fit the list: the last two done, the part on air, then what follows
   const on = view.rows.findIndex((r) => r.state === 'on');
-  const from = Math.max(0, Math.min(on - 2, view.rows.length - MAX_ROWS));
-  const shown = view.rows.slice(from, from + MAX_ROWS);
+  const serving = (sheet.serving ?? []).slice(0, 3);
+  const most = MAX_ROWS - (serving.length ? 1 + Math.floor(serving.length / 2) : 0);
+  const from = Math.max(0, Math.min(on - 2, view.rows.length - most));
+  const shown = view.rows.slice(from, from + most);
   const later = view.rows.length - (from + shown.length);
   const over = view.left !== null && view.left < 0;
   const ringFill = over ? 100 : Math.round(view.progress * 100);
@@ -120,6 +125,13 @@ export function RunSheetScreen({ sheet, now, style }: { sheet: RunSheet | null; 
           </div>
         ))}
         {later > 0 && <div className="rsx-more">and {later} more</div>}
+        {serving.length > 0 && (
+          <div className="rsx-serving" data-run-sheet-serving>
+            {serving.map((s) => (
+              <span key={s.team}><b>{s.team}</b> · {s.people}</span>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -180,6 +192,14 @@ export function RunSheetPhone({ sheet, now }: { sheet: RunSheet | null; now: num
           </div>
         ))}
       </div>
+      {(sheet.serving ?? []).length > 0 && (
+        <div className="rsp-card" data-run-sheet-serving>
+          <span className="k">SERVING TODAY</span>
+          {sheet.serving!.map((s) => (
+            <span key={s.team} className="d"><b>{s.team}</b> · {s.people}</span>
+          ))}
+        </div>
+      )}
       <span className="rsp-foot">
         Ends at {view.ends}
         {view.drift !== null && view.drift !== 0 && ` · ${Math.abs(view.drift)} min ${view.drift > 0 ? 'behind' : 'ahead'}`}
