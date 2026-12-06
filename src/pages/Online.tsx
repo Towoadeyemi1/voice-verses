@@ -4,6 +4,8 @@ import { toast } from 'sonner';
 import { Loading, Problem } from '@/components/states';
 import { EmailCode, YourChurch } from '@/components/online/SignIn';
 import { PeoplePanel } from '@/components/online/PeoplePanel';
+import { TeamPage, TeamsPage } from '@/components/online/Teams';
+import { AwayPage, ServingPage } from '@/components/online/Serving';
 import { onlineConfig } from '@/lib/online/client';
 import {
   askToJoin,
@@ -59,7 +61,7 @@ function Frame({ church, churches, onChurch, tabs, children }: { church?: MyChur
   const { pathname } = useLocation();
   const joined = (churches ?? []).filter((c) => c.status === 'joined');
   const tab = (to: string, label: string) => (
-    <Link to={to} aria-current={pathname === to ? 'page' : undefined}>
+    <Link to={to} aria-current={pathname === to || (to !== '/online' && pathname.startsWith(`${to}/`)) ? 'page' : undefined}>
       {label}
     </Link>
   );
@@ -88,7 +90,9 @@ function Frame({ church, churches, onChurch, tabs, children }: { church?: MyChur
       </header>
       {tabs && church ? (
         <nav className="on-tabs" aria-label="Voice Verses Online">
-          {tab('/online', 'Home')}
+          {tab('/online', 'Serving')}
+          {tab('/online/away', 'Away days')}
+          {tab('/online/teams', 'Teams')}
           {canInvite(church) && tab('/online/people', 'People')}
           {tab('/online/me', 'Me')}
         </nav>
@@ -168,6 +172,9 @@ function Signed() {
         <Routes>
           <Route path="people" element={canInvite(church) ? <PeoplePage church={church} /> : <Home church={church} />} />
           <Route path="me" element={<Me church={church} onChanged={() => void load()} />} />
+          <Route path="teams" element={<TeamsPage church={church} />} />
+          <Route path="teams/:id" element={<TeamPage church={church} />} />
+          <Route path="away" element={<AwayPage church={church} />} />
           <Route path="*" element={<Home church={church} />} />
         </Routes>
       </main>
@@ -239,24 +246,7 @@ function Home({ church }: { church: MyChurch }) {
       </div>
     );
   }
-  return (
-    <div className="on-narrow" data-online-home>
-      <h1 className="on-big">You’re in {church.name}</h1>
-      <div className="on-card">
-        <span className="t">When you serve</span>
-        <span className="d">When a leader asks you to serve, it shows here, with I’ll be there and I can’t, and the days you’re away.</span>
-      </div>
-      {canInvite(church) && (
-        <div className="on-card">
-          <span className="t">People</span>
-          <span className="d">Invite the people who serve, let in those who asked, and share the church’s join link.</span>
-          <Link className="st-btn soft" to="/online/people" style={{ justifySelf: 'start', textDecoration: 'none' }}>
-            Open People
-          </Link>
-        </div>
-      )}
-    </div>
-  );
+  return <ServingPage church={church} />;
 }
 
 function PeoplePage({ church }: { church: MyChurch }) {

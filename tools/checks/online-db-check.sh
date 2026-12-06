@@ -22,10 +22,12 @@ for f in supabase/migrations/*.sql; do
   psql_run < "$f" >/dev/null
 done
 status=0
+all=""
 for f in supabase/tests/*.test.sql; do
   echo "== $(basename "$f")"
   out=$(psql_run < "$f" 2>&1 >/dev/null) || status=1
   printf '%s\n' "$out" | sed 's/^NOTICE:  //'
+  all="$all$out"$'\n'
 done
 if [ "$status" -ne 0 ]; then echo "❌ FAIL: Voice Verses Online database check"; exit 1; fi
-echo "$(grep -c '' <<< "$(printf '%s' "$out" | grep '^NOTICE:  ok')") checks passed"
+echo "$(grep -c '' <<< "$(printf '%s' "$all" | grep '^NOTICE:  ok')") checks passed"

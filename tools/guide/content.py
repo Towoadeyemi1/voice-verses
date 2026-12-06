@@ -1183,6 +1183,60 @@ ONLINE = {
 }
 _insert_after("checklists", ONLINE)
 
+ONLINE_TEAMS = {
+    "id": "online-teams",
+    "title": "Teams and who serves when",
+    "intro": "Once your church is online, **Teams** holds its serving teams, each with its own leaders. Leaders plan who serves at every service and event, people answer on their phones, and everyone adds the days they’re away, so they’re never asked then. **Nobody is told anything until a leader presses Send.**",
+    "figures": [
+        {
+            "img": "online-5-teams",
+            "caption": "Teams: every serving team, with its leaders",
+            "steps": [
+                "**Add a team** (admins): start from Media, Choir and band, Ushers and welcome and others, each with its usual positions, or type any team.",
+                "Each team’s **leaders**, how many people, and its positions. Open a team to see who serves when, and its **People and positions**: add people from the church, tick each person’s positions, and (admins) **Make leader**.",
+                "The next service: how many places are still open, or **All filled**.",
+            ],
+        },
+        {
+            "img": "online-6-schedule",
+            "caption": "Who serves when: one team, one month",
+            "steps": [
+                "The month: every service from the booth, and any event an admin adds (**Add a service or event**).",
+                "Each place: who, and **To ask**, **Asked · no answer yet**, **✓ Coming**, **Open** (with who can’t make it) or **Not needed**. Choose a place to change it.",
+                "**Fill the open places** suggests people fairly: those in that position, not away, not on another team at that time, not already serving in that service, and under their most this month. You check before anything is sent.",
+                "**Send N requests** asks everyone planned, by you, in one go.",
+                "Choosing a place lists the team, with why someone may not be right (**Away**, **On Choir and band then**, **Already serving 2 times this month, their most**). Someone away or busy **can’t be asked**.",
+            ],
+        },
+        {
+            "img": "online-7-asked",
+            "caption": "Asked on a phone",
+            "steps": [
+                "Who asked, the position and the day, the service and the team.",
+                "**I’ll be there**: the leader sees ✓ Coming.",
+                "**I can’t**, with why if they like: the place opens for the leader, with their name.",
+                "Their away days, and **Add**.",
+            ],
+        },
+        {
+            "img": "online-8-away",
+            "caption": "When I can serve",
+            "steps": [
+                "A day away (for every team, or one team only).",
+                "A day they serve.",
+                "Away days in words: days, part of a day (“Wednesday evenings”), repeats (the first Sunday of every month, every other Sunday, every Wednesday) until a date, or for a while. **Only they see why** unless they let their leaders see it.",
+                "**Add away days**. Away on a day they already said yes to? It says so, and **Save, and say I can’t** tells the leader.",
+            ],
+        },
+    ],
+    "points": [
+        "**The most I’ll serve** (Away days): never asked more often than that, on any team. Each team also has its own rules (People and positions → Rules): the most each person serves a month, and how far ahead to ask.",
+        "Someone without a phone: their leader adds their away days (**Away days** beside their name) and answers for them (**Coming** or **Can’t** on their place).",
+        "Volunteers see their own teams’ schedules once sent, never a leader’s plan; leaders see the away days of their own team’s people, not why.",
+    ],
+}
+_insert_after("online", ONLINE_TEAMS)
+
 _settings = _sec("settings")["figures"]
 _settings.insert([f["img"] for f in _settings].index("settings-3-listening") + 1, {
     "img": "settings-3b-engine",
@@ -1337,6 +1391,7 @@ FEATURES = [
     ("People and roles: who is at the booth, what each person changes, open once, who changed what", "people"),
     ("Checklists before the service: who is ready, ticking, can't do this one, ticked by the app", "checklists"),
     ("Voice Verses Online: put the church online, invite people, join on a phone, the booth connected", "online"),
+    ("Teams and who serves when: teams and leaders, filling the open places, answering on a phone, away days", "online-teams"),
     ("Features and presets", "settings"),
     ("Microphone, desk channel and sound check", "settings"),
     ("Speech engines: on this computer, browser, OpenAI", "settings"),

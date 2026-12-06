@@ -203,7 +203,7 @@ select id as ruth_place from public.assignments where member_id = (select id fro
 select id as david_place from public.assignments where member_id = (select id from public.members where name = 'David') \gset
 
 select vvtest.as_('ruth');
-select vvtest.ok(vvtest.rows('select 1 from public.assignments') = 3, 'a volunteer sees her team''s schedule');
+select vvtest.ok(vvtest.rows('select 1 from public.assignments') = 2, 'a volunteer sees her team''s schedule, once sent (not the open place still planned)');
 update public.assignments set status = 'yes' where id = :'david_place';
 select vvtest.ok((select status = 'asked' from public.assignments where id = :'david_place'), 'a volunteer can''t answer by changing the schedule');
 select vvtest.refused(format($$select public.answer_place(%L, true)$$, :'david_place'), 'a volunteer can''t answer someone else''s place', 'isn’t yours');
