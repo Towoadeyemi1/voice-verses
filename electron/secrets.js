@@ -23,7 +23,18 @@ const PROVIDERS = {
   },
 };
 
-const NAMES = { openai: 'OpenAI', anthropic: 'Anthropic', planningcenter: 'Planning Center' };
+// Podcast hosts (1.19.40, part C2): each host's key is read only by electron/podcastHosts.js in this
+// process, which sends it only to that host's own API. The window can save, check and remove these
+// keys but never send requests with them. Tests point every host at one stand-in (VV_TEST_PODCAST_BASE).
+const podcastOrigin = (real) => (process.env.VV_TEST_PODCAST_BASE ? new URL(process.env.VV_TEST_PODCAST_BASE).origin : real);
+const host = (origin) => ({ origin: podcastOrigin(origin), authHeaders: () => ({}), mainOnly: true });
+PROVIDERS.buzzsprout = host('https://www.buzzsprout.com');
+PROVIDERS.transistor = host('https://api.transistor.fm');
+PROVIDERS.podbean = host('https://api.podbean.com');
+PROVIDERS.podigee = host('https://app.podigee.com');
+PROVIDERS.captivate = host('https://api.captivate.fm');
+
+const NAMES = { openai: 'OpenAI', anthropic: 'Anthropic', planningcenter: 'Planning Center', buzzsprout: 'Buzzsprout', transistor: 'Transistor', podbean: 'Podbean', podigee: 'Podigee', captivate: 'Captivate' };
 
 function provider(name) {
   const p = PROVIDERS[name];
@@ -75,12 +86,19 @@ export async function clearSecret(name) {
   if (name === 'openai') await rm(legacyOpenAIPath(), { force: true });
 }
 
+/** For electron/podcastHosts.js only (never wired to the window): a podcast host's saved key, or null */
+export async function hostKey(name) {
+  if (!provider(name).mainOnly) throw new Error(`${name} is not a podcast host`);
+  return readSecret(name);
+}
+
 /**
  * Perform an HTTP request to a provider's API with its stored key added.
  * `request` is { url, method, headers: [[name, value]], body?: string }.
  */
 export async function fetchWithSecret(name, request) {
-  const { origin, authHeaders } = provider(name);
+  const { origin, authHeaders, mainOnly } = provider(name);
+  if (mainOnly) throw new Error(`The ${NAMES[name]} key is only used to send episodes`);
   // A path ("/services/v2/plans") goes to the provider's own host
   const url = new URL(String(request?.url), origin);
   if (url.origin !== origin) {

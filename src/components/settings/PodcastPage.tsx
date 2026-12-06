@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { FolderOpen, Mic, Pause, Play, Podcast, Square, Upload } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { desktop, type PodcastSound } from '@/lib/desktop';
+import { desktop, type PodcastSound, type SendHost } from '@/lib/desktop';
 import { DOWNLOAD_PAGE_URL } from '@/lib/releases';
 import { clock } from '@/lib/afterService';
-import { HOST_KINDS, loadPodcast, newPlaceId, PODCAST_CHANGED_EVENT, placeName, READY_HOSTS, savePodcast, aroundIt, type PlaceKind, type PodcastPlace, type PodcastSettings } from '@/lib/podcastPlaces';
+import { HOST_KINDS, isSendHost, loadPodcast, newPlaceId, PODCAST_CHANGED_EVENT, placeName, READY_HOSTS, savePodcast, aroundIt, sendInWords, type PlaceKind, type PodcastPlace, type PodcastSettings } from '@/lib/podcastPlaces';
+import { HostConnect } from './HostConnect';
 import { recordHere, toMonoWav } from '@/lib/podcastSound';
 import { Hint, List, Note, Row, Section, Toggle } from './kit';
 
@@ -27,6 +28,7 @@ export function PodcastPage() {
   const [level, setLevel] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [problem, setProblem] = useState('');
+  const [connected, setConnected] = useState<Partial<Record<SendHost, boolean>>>({});
   const player = useRef<HTMLAudioElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -38,6 +40,7 @@ export function PodcastPage() {
   const refresh = () => void podcast?.sounds().then(setSounds).catch(() => setSounds([]));
   useEffect(refresh, [podcast]);
   useEffect(() => void podcast?.defaultFolder().then(setFolder), [podcast]);
+  useEffect(() => void podcast?.hostsConnected?.().then(setConnected).catch(() => setConnected({})), [podcast]);
   useEffect(() => {
     if (!recording) return;
     const t = setInterval(() => {
@@ -219,11 +222,13 @@ export function PodcastPage() {
                 <span className="d" style={{ marginTop: 6 }}>
                   {p.kind === 'computer'
                     ? `Saved in ${p.folder || folder || 'Music › Sermons'}`
-                    : READY_HOSTS[p.kind].soon
-                      ? `Saved, and made ready for you to put up in 3 steps. Sent straight to ${READY_HOSTS[p.kind].name} in the next update.`
+                    : isSendHost(p.kind) && podcast.connectHost
+                      ? sendInWords(p, connected)
                       : p.kind === 'spotify'
                         ? 'Spotify doesn’t take episodes from other apps: it is saved, and made ready for you to put up in 3 steps.'
-                        : 'Saved, and made ready for you to put up in 3 steps.'}
+                        : p.kind === 'spreaker'
+                          ? 'Spreaker only takes episodes from apps it has registered: it is saved, and made ready for you to put up in 3 steps.'
+                          : 'Saved, and made ready for you to put up in 3 steps.'}
                 </span>
                 <span className="d">{aroundIt(p.start, p.end, sounds ?? [])}</span>
                 {p.kind === 'other' && (
@@ -251,6 +256,19 @@ export function PodcastPage() {
                   )}
                 </span>
               </span>
+              {isSendHost(p.kind) && (
+                <HostConnect
+                  place={p}
+                  kind={p.kind}
+                  connected={!!connected[p.kind]}
+                  onPlace={(patch) => {
+                    // A connection (or disconnection) is for the host: every place there follows
+                    const all = 'podcastId' in patch && !patch.podcastId;
+                    change({ ...loadPodcast(), places: loadPodcast().places.map((x) => (x.id === p.id || (all && x.kind === p.kind) ? { ...x, ...patch } : x)) });
+                  }}
+                  onConnected={(on) => setConnected((c) => ({ ...c, [p.kind]: on }))}
+                />
+              )}
             </div>
           ))}
         </List>
@@ -268,7 +286,7 @@ export function PodcastPage() {
           </div>
         </div>
         <Note>
-          Apple Podcasts, Spotify, YouTube Music and Amazon Music list your podcast from your host’s feed, so sending it to your host is enough. Coming next: sent straight to Buzzsprout, Transistor, Podbean, Captivate, Spreaker and Podigee, as a draft or published. With Voice Verses Online, your church’s own podcast, and where each branch’s sermons go.
+          Apple Podcasts, Spotify, YouTube Music and Amazon Music list your podcast from your host’s feed, so sending it to your host is enough. Buzzsprout, Transistor, Podbean, Captivate and Podigee are sent straight to, as a draft or published, once connected here. With Voice Verses Online, your church’s own podcast, and where each branch’s sermons go.
         </Note>
       </Section>
     </div>

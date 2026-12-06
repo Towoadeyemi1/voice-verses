@@ -3,10 +3,13 @@ import { clock } from './afterService';
 /**
  * Where sermons go (1.19.37, approved mock-up docs/design/where-sermons-go.html): the places this
  * computer sends each sermon, and which welcome and closing go around it in each. Kept in
- * localStorage (`podcast-settings`). Places that take episodes straight from another app (Buzzsprout,
- * Transistor, Podbean, Captivate, Spreaker, Podigee) are sent straight to next (part C2); for now every
- * host is made ready for the operator to upload in a few copy-and-paste steps.
+ * localStorage (`podcast-settings`). Hosts that take episodes from another app with a key the church
+ * copies from its account (Buzzsprout, Transistor, Podbean, Podigee, Captivate) are sent straight to,
+ * once connected (part C2, 1.19.40, D52; the key is kept by the desktop app, never here). The rest
+ * (Spreaker, Spotify for Creators, any other) are made ready for the operator to upload in a few
+ * copy-and-paste steps.
  */
+import type { SendHost } from './desktop';
 
 /** The podcast hosts a church can choose (the approved mock-up's "Add a place"), in that order */
 export type HostKind = 'buzzsprout' | 'transistor' | 'podbean' | 'captivate' | 'spreaker' | 'podigee' | 'spotify' | 'other';
@@ -26,6 +29,10 @@ export interface PodcastPlace {
   end: string;
   /** Ticked when sending, unless unticked for one sermon */
   on: boolean;
+  /** For a host sent straight to: which of the church's podcasts there, and as a draft or published */
+  podcastId?: string;
+  podcastTitle?: string;
+  publish?: boolean;
 }
 
 export interface PodcastSettings {
@@ -37,21 +44,25 @@ export interface PodcastSettings {
 export const PODCAST_KEY = 'podcast-settings';
 export const PODCAST_CHANGED_EVENT = 'podcast-settings-changed';
 
-const soon = (name: string, url: string) => ({
+const direct = (name: string, url: string) => ({
   name,
   url,
-  /** Sent straight from Voice Verses comes next (part C2); until then, made ready */
-  soon: true,
-  why: `Sending straight to ${name} comes in the next update. Until then, the episode is saved and made ready, so you put it up there.`,
+  /** Sent straight there once connected (1.19.40) */
+  send: true,
+  why: `${name} isn’t connected on this computer yet, so the episode is saved and made ready for you to put up. Connect it in Settings → Podcast to send it straight there.`,
 });
 
-export const READY_HOSTS: Record<HostKind, { name: string; url: string; why: string; soon?: boolean }> = {
-  buzzsprout: soon('Buzzsprout', 'https://www.buzzsprout.com/'),
-  transistor: soon('Transistor', 'https://dashboard.transistor.fm/'),
-  podbean: soon('Podbean', 'https://www.podbean.com/'),
-  captivate: soon('Captivate', 'https://my.captivate.fm/'),
-  spreaker: soon('Spreaker', 'https://www.spreaker.com/'),
-  podigee: soon('Podigee', 'https://app.podigee.com/'),
+export const READY_HOSTS: Record<HostKind, { name: string; url: string; why: string; send?: boolean }> = {
+  buzzsprout: direct('Buzzsprout', 'https://www.buzzsprout.com/'),
+  transistor: direct('Transistor', 'https://dashboard.transistor.fm/'),
+  podbean: direct('Podbean', 'https://www.podbean.com/'),
+  captivate: direct('Captivate', 'https://my.captivate.fm/'),
+  spreaker: {
+    name: 'Spreaker',
+    url: 'https://www.spreaker.com/',
+    why: 'Spreaker only takes episodes from apps it has registered, after you sign in to Spreaker through them. Voice Verses isn’t one yet, so you put it up there.',
+  },
+  podigee: direct('Podigee', 'https://app.podigee.com/'),
   spotify: {
     name: 'Spotify for Creators',
     url: 'https://creators.spotify.com/',
@@ -63,6 +74,32 @@ export const READY_HOSTS: Record<HostKind, { name: string; url: string; why: str
     why: 'This host doesn’t take episodes from other apps, so you put it up there.',
   },
 };
+
+/** What each host sent straight to asks for, and where the church finds it */
+export const SEND_HOSTS: Record<SendHost, { fields: string[]; where: string }> = {
+  buzzsprout: { fields: ['Buzzsprout’s API token'], where: 'In Buzzsprout: your profile, then API. Copy the API token.' },
+  transistor: { fields: ['Transistor’s API key'], where: 'In Transistor: your account, then API key.' },
+  podbean: { fields: ['Client ID', 'Client secret'], where: 'In Podbean’s developer site (developers.podbean.com): My Apps, add an app for your podcast, then copy its client ID and secret. Your Podbean plan needs to include the API.' },
+  podigee: { fields: ['Podigee’s API key'], where: 'In Podigee: My account, then API. Not every Podigee plan has it.' },
+  captivate: { fields: ['User ID', 'API key'], where: 'In Captivate: your name at the top right, My Account, then API key. Copy the user ID and the API key.' },
+};
+
+export const isSendHost = (kind: PlaceKind): kind is SendHost => kind in SEND_HOSTS;
+
+/** Two-part keys are kept as "first:second" */
+export const joinKey = (parts: string[]) => parts.map((p) => p.trim()).join(':');
+
+/** A place sent straight to its host: connected here, with its podcast chosen */
+export const sendsStraight = (p: PodcastPlace, connected: Partial<Record<SendHost, boolean>>) => isSendHost(p.kind) && !!connected[p.kind] && !!p.podcastId;
+
+/** In words: how a host place is sent */
+export function sendInWords(p: PodcastPlace, connected: Partial<Record<SendHost, boolean>>): string {
+  if (!isSendHost(p.kind)) return '';
+  const host = READY_HOSTS[p.kind].name;
+  if (!connected[p.kind]) return `Not connected yet: saved, and made ready for you to put up in 3 steps. Connect ${host} below to send it straight there.`;
+  if (!p.podcastId) return `Connected. Choose which podcast on ${host} it goes to.`;
+  return `Sent straight to “${p.podcastTitle || 'your podcast'}” on ${host}, ${p.publish ? 'published' : 'as a draft to check'}.`;
+}
 
 export const HOST_KINDS = Object.keys(READY_HOSTS) as HostKind[];
 
@@ -77,7 +114,7 @@ export function loadPodcast(): PodcastSettings {
     if (!raw || !Array.isArray(raw.places)) return DEFAULT_PODCAST;
     const places = raw.places
       .filter((p: Partial<PodcastPlace>) => p && typeof p.id === 'string' && ['computer', ...HOST_KINDS].includes(String(p.kind)))
-      .map((p: PodcastPlace) => ({ ...p, name: String(p.name || ''), start: String(p.start || ''), end: String(p.end || ''), on: p.on !== false }));
+      .map((p: PodcastPlace) => ({ ...p, name: String(p.name || ''), start: String(p.start || ''), end: String(p.end || ''), on: p.on !== false, podcastId: p.podcastId ? String(p.podcastId) : undefined, podcastTitle: p.podcastTitle ? String(p.podcastTitle) : undefined, publish: p.publish === true }));
     return { author: String(raw.author || ''), places };
   } catch {
     return DEFAULT_PODCAST;
