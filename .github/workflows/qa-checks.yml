@@ -211,6 +211,11 @@ jobs:
           npx esbuild tools/checks/online-today-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-today-check.cjs --log-level=error
           node /tmp/online-today-check.cjs
 
+      - name: "CHECK 32: Groups and moving between teams: who is in a group, the move in words, nobody moving on asked again"
+        run: |
+          npx esbuild tools/checks/online-groups-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-groups-check.cjs --log-level=error
+          node /tmp/online-groups-check.cjs
+
       - name: QA Summary
         if: success()
         run: |

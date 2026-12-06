@@ -31,10 +31,12 @@ type Row = Record<string, unknown>;
 
 export async function teams(churchId: string): Promise<Team[]> {
   const c = need();
+  // Anyone who kept their dates and has served the last one leaves the old team now (D58)
+  await c.rpc('tidy_moves', { church: churchId });
   const [t, p, tm, mp, m] = await Promise.all([
     c.from('teams').select('id, name, most_a_month, ask_weeks_ahead, plan_day').eq('church_id', churchId).order('name'),
     c.from('positions').select('id, team_id, name, sort').eq('church_id', churchId).order('sort').order('name'),
-    c.from('team_members').select('team_id, member_id, is_leader').eq('church_id', churchId),
+    c.from('team_members').select('team_id, member_id, is_leader, leaving_after, moving_to').eq('church_id', churchId),
     c.from('member_positions').select('team_id, member_id, position_id').eq('church_id', churchId),
     c.from('members').select('id, name, most_a_month, status, resting_until').eq('church_id', churchId).neq('status', 'left'),
   ]);
@@ -61,6 +63,8 @@ export async function teams(churchId: string): Promise<Team[]> {
           mostAMonth: (person.most_a_month as number | null) ?? null,
           status: person.status as string,
           restingUntil: (person.resting_until as string | null) ?? null,
+          leavingAfter: (x.leaving_after as string | null) ?? null,
+          movingTo: x.moving_to ? ((tRows.find((y) => y.id === x.moving_to)?.name as string | undefined) ?? 'another team') : null,
           positions: mpRows.filter((y) => y.team_id === r.id && y.member_id === x.member_id).map((y) => y.position_id as string),
         };
       })

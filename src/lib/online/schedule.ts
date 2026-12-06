@@ -62,6 +62,10 @@ export interface TeamPerson {
   status?: string;
   /** Resting from serving until this day (YYYY-MM-DD): never asked before it */
   restingUntil?: string | null;
+  /** Moving to another team (D58): serves the dates they kept, then leaves on the day after this one */
+  leavingAfter?: string | null;
+  /** The team they are moving to, by name */
+  movingTo?: string | null;
 }
 
 /** Two of a household (D56): together where possible, or apart (asked only if needed) */
@@ -255,6 +259,7 @@ export function whyNot(plan: Plan, person: TeamPerson, event: OnlineEvent, posit
   const all = [...plan.places, ...extra];
   const away = awayFor(plan.away, person.memberId, plan.team.id, event.startsAt);
   if (away) never.push('Away');
+  if (person.leavingAfter) never.push(person.movingTo ? `Moving to ${person.movingTo}` : 'Leaving the team');
   if (restingOn(person.restingUntil, event.startsAt)) never.push(`Resting until ${Number(person.restingUntil!.slice(8, 10))} ${MONTHS_LONG[Number(person.restingUntil!.slice(5, 7)) - 1]}`);
   const other = plan.elsewhere.find((e) => e.memberId === person.memberId && e.eventId === event.id);
   if (other) never.push(`On ${other.teamName} then`);

@@ -10,6 +10,7 @@ import { MessageBoard } from './Messages';
 import { Planning } from './Planning';
 import { householdsOfTeam } from '@/lib/online/planning';
 import { ordinal } from '@/lib/online/planWords';
+import { leavingWords } from '@/lib/online/groupWords';
 import { notify, swaps as loadSwaps, withdrawSwap } from '@/lib/online/messages';
 import { emailWords, swapOpensBy, swapWords, type Swap } from '@/lib/online/messageWords';
 import {
@@ -743,7 +744,7 @@ function TeamPeople({ church, team, runs, onChanged }: { church: MyChurch; team:
               <span>
                 <span className="t">{p.name}</span>
                 <span className="d">
-                  {[p.isLeader ? 'Leader' : null, p.positions.map((id) => team.positions.find((x) => x.id === id)?.name).filter(Boolean).join(', ') || 'No position yet', p.status === 'added' ? 'no phone' : p.status === 'invited' ? 'not joined yet' : null]
+                  {[p.isLeader ? 'Leader' : null, p.positions.map((id) => team.positions.find((x) => x.id === id)?.name).filter(Boolean).join(', ') || 'No position yet', p.status === 'added' ? 'no phone' : p.status === 'invited' ? 'not joined yet' : null, leavingWords(p)]
                     .filter(Boolean)
                     .join(' · ')}
                 </span>
@@ -754,6 +755,11 @@ function TeamPeople({ church, team, runs, onChanged }: { church: MyChurch; team:
                     Away days
                   </button>
                 )}
+                {isAdmin && !p.leavingAfter && (
+                  <Link className="st-btn ghost" style={{ textDecoration: 'none' }} to={`/online/groups?person=${p.memberId}&from=${team.id}`} data-online-move-from-team={p.name}>
+                    Move
+                  </Link>
+                )}
                 {isAdmin && (
                   <button type="button" className="st-btn ghost" onClick={() => act(() => setLeader(team.id, p.memberId, !p.isLeader), p.isLeader ? `${p.name} isn’t a leader now.` : `${p.name} leads ${team.name}.`)} data-online-leader={p.name}>
                     {p.isLeader ? 'Not a leader' : 'Make leader'}
@@ -762,7 +768,7 @@ function TeamPeople({ church, team, runs, onChanged }: { church: MyChurch; team:
                 {runs && (isAdmin || !p.isLeader) && p.memberId !== church.memberId && (
                   sure === p.memberId ? (
                     <>
-                      <button type="button" className="st-btn" onClick={() => (setSure(null), act(() => takeOffTeam(team.id, p.memberId), `${p.name} is off ${team.name}. Their places are open.`))} data-online-take-off-team-yes>
+                      <button type="button" className="st-btn" onClick={() => (setSure(null), act(() => takeOffTeam(team.id, p.memberId), `${p.name} is off ${team.name}. Their places still to come are open; what they served stays with them.`))} data-online-take-off-team-yes>
                         Take {p.name} off
                       </button>
                       <button type="button" className="st-btn ghost" onClick={() => setSure(null)}>

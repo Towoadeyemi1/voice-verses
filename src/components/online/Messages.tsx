@@ -7,6 +7,8 @@ import type { MyChurch } from '@/lib/online/api';
 import { colourFor } from '@/lib/online/invites';
 import { events as loadEvents, names as loadNames, places as loadPlaces, runsTeam, teams as loadTeams, type Team } from '@/lib/online/teams';
 import { dayOf, shortDay, type OnlineEvent, type Place } from '@/lib/online/schedule';
+import { groups as loadGroups, sendGroupMessage } from '@/lib/online/groups';
+import type { Group } from '@/lib/online/groupWords';
 import { answerMessage, messages as loadMessages, readMessage, remind, removeMessage, reply as sendReply, runSheetOf, sendMessage, setPinned } from '@/lib/online/messages';
 import {
   emailWords,
@@ -26,6 +28,8 @@ const say = (e: unknown) => toast.error((e as Error).message);
 
 interface Board {
   teams: Team[];
+  /** The groups this person sees (D58): every one for an admin, the ones they are in otherwise */
+  groups: Group[];
   messages: Message[];
   recipients: Recipient[];
   names: Record<string, string>;
@@ -43,6 +47,8 @@ interface Board {
 export function MessageBoard({ church, teamId }: { church: MyChurch; teamId?: string }) {
   const [params, setParams] = useSearchParams();
   const chosenTeam = teamId ?? params.get('team') ?? '';
+  const chosenGroup = teamId ? '' : params.get('group') ?? '';
+  const isAdmin = church.role !== 'member';
   const [board, setBoard] = useState<Board | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const fresh = useRef<Set<string>>(new Set());
@@ -50,33 +56,36 @@ export function MessageBoard({ church, teamId }: { church: MyChurch; teamId?: st
   const load = useCallback(async () => {
     try {
       const now = Date.now();
-      const [t, m, nm, ev] = await Promise.all([
+      const [t, g, m, nm, ev] = await Promise.all([
         loadTeams(church.churchId),
-        loadMessages({ churchId: church.churchId, teamId: chosenTeam || undefined }),
+        loadGroups(church.churchId).catch(() => [] as Group[]),
+        loadMessages({ churchId: church.churchId, teamId: chosenTeam || undefined, groupId: chosenGroup || undefined }),
         loadNames(church.churchId),
         loadEvents(church.churchId, new Date(now - 35 * 86_400_000), new Date(now + 120 * 86_400_000)),
       ]);
-      const running = t.filter((x) => runsTeam(church, x) && (!chosenTeam || x.id === chosenTeam));
+      const running = chosenGroup ? [] : t.filter((x) => runsTeam(church, x) && (!chosenTeam || x.id === chosenTeam));
       const pl = running.length ? (await Promise.all(running.map((x) => loadPlaces({ teamId: x.id, eventIds: ev.filter((e) => new Date(e.startsAt).getTime() > now).map((e) => e.id) })))).flat() : [];
       // Shown now: read now (what was new keeps its "New" until the page is left)
       const mineUnread = m.recipients.filter((r) => r.memberId === church.memberId && !r.readAt).map((r) => r.messageId);
       for (const id of mineUnread) fresh.current.add(id);
       const tops = new Set(mineUnread.map((id) => m.messages.find((x) => x.id === id)).filter(Boolean).map((x) => x!.replyTo ?? x!.id));
       await Promise.all([...tops].map((id) => readMessage(id).catch(() => undefined)));
-      setBoard({ teams: t, messages: m.messages, recipients: m.recipients, names: nm, events: ev, places: pl });
+      setBoard({ teams: t, groups: g, messages: m.messages, recipients: m.recipients, names: nm, events: ev, places: pl });
       setProblem(null);
     } catch (e) {
       setProblem((e as Error).message);
     }
-  }, [church, chosenTeam]);
+  }, [church, chosenTeam, chosenGroup]);
   useEffect(() => {
     void load();
   }, [load]);
 
   const team = board?.teams.find((t) => t.id === chosenTeam) ?? null;
-  const runs = !!team && runsTeam(church, team);
+  const group = board?.groups.find((g) => g.id === chosenGroup) ?? null;
+  const runs = (!!team && runsTeam(church, team)) || (!!group && isAdmin);
   const myTeams = board ? board.teams.filter((t) => runsTeam(church, t) || t.people.some((p) => p.memberId === church.memberId)) : [];
-  const shown = board ? threads(board.messages.filter((m) => !chosenTeam || m.teamId === chosenTeam)) : [];
+  const myGroups = board?.groups ?? [];
+  const shown = board ? threads(board.messages.filter((m) => (!chosenTeam || m.teamId === chosenTeam) && (!chosenGroup || m.groupId === chosenGroup))) : [];
 
   // From an email: open on that message
   const focus = params.get('m');
@@ -93,17 +102,24 @@ export function MessageBoard({ church, teamId }: { church: MyChurch; teamId?: st
       {!teamId && (
         <div className="on-head">
           <span>
-            <h1 className="on-h">{team ? `Messages to the ${team.name} team` : 'Messages'}</h1>
-            <p className="on-sub">{runs ? 'Write once; each person gets it the way they chose. You see who has read it.' : 'From your teams’ leaders, and the replies. Each team sees only its own.'}</p>
+            <h1 className="on-h">{team ? `Messages to the ${team.name} team` : group ? `Messages to ${group.name}` : 'Messages'}</h1>
+            <p className="on-sub">
+              {runs ? 'Write once; each person gets it the way they chose. You see who has read it.' : group ? `To everyone in ${group.name}, and the replies.` : 'From your teams’ leaders, and the replies. Each team sees only its own.'}
+            </p>
           </span>
-          {myTeams.length > 1 && (
-            <span className="st-seg on-seg" role="group" aria-label="Which team">
-              <button type="button" aria-pressed={!chosenTeam} onClick={() => setParams({})} data-online-msg-team="">
-                All my teams
+          {myTeams.length + myGroups.length > 1 && (
+            <span className="st-seg on-seg" role="group" aria-label="Which team or group">
+              <button type="button" aria-pressed={!chosenTeam && !chosenGroup} onClick={() => setParams({})} data-online-msg-team="">
+                {myGroups.length ? 'All' : 'All my teams'}
               </button>
               {myTeams.map((t) => (
                 <button key={t.id} type="button" aria-pressed={chosenTeam === t.id} onClick={() => setParams({ team: t.id })} data-online-msg-team={t.name}>
                   {t.name}
+                </button>
+              ))}
+              {myGroups.map((g) => (
+                <button key={g.id} type="button" aria-pressed={chosenGroup === g.id} onClick={() => setParams({ group: g.id })} data-online-msg-group={g.name}>
+                  {g.name}
                 </button>
               ))}
             </span>
@@ -115,7 +131,15 @@ export function MessageBoard({ church, teamId }: { church: MyChurch; teamId?: st
           {shown.length === 0 ? (
             <Empty
               title="No messages yet"
-              text={runs ? 'Write to the whole team, everyone serving at one service, one position or the leaders.' : 'When a leader writes to your team, it shows here and, if you chose, comes by email.'}
+              text={
+                group
+                  ? runs
+                    ? `Write once to everyone in ${group.name}.`
+                    : `When someone writes to ${group.name}, it shows here.`
+                  : runs
+                    ? 'Write to the whole team, everyone serving at one service, one position or the leaders.'
+                    : 'When a leader writes to your team, it shows here and, if you chose, comes by email.'
+              }
             />
           ) : (
             shown.map((t) => (
@@ -126,16 +150,17 @@ export function MessageBoard({ church, teamId }: { church: MyChurch; teamId?: st
                 message={t.message}
                 replies={t.replies}
                 isNew={fresh.current.has(t.message.id) || t.replies.some((r) => fresh.current.has(r.id))}
-                showTeam={!chosenTeam && myTeams.length > 1}
+                showTeam={!chosenTeam && !chosenGroup && myTeams.length + myGroups.length > 1}
                 onChanged={() => void load()}
               />
             ))
           )}
         </div>
         {runs && team && <Compose church={church} team={team} board={board} to={params.get('to')} onSent={() => void load()} />}
+        {runs && group && <GroupCompose group={group} board={board} onSent={() => void load()} />}
       </div>
-      {!teamId && !chosenTeam && myTeams.some((t) => runsTeam(church, t)) && (
-        <p className="on-hint">To write to a team, choose it above.</p>
+      {!teamId && !chosenTeam && !chosenGroup && (myTeams.some((t) => runsTeam(church, t)) || (isAdmin && myGroups.length > 0)) && (
+        <p className="on-hint">{isAdmin && myGroups.length ? 'To write to a team or a group, choose it above.' : 'To write to a team, choose it above.'}</p>
       )}
     </>
   );
@@ -143,7 +168,8 @@ export function MessageBoard({ church, teamId }: { church: MyChurch; teamId?: st
 
 function Thread({ church, board, message, replies, isNew, showTeam, onChanged }: { church: MyChurch; board: Board; message: Message; replies: Message[]; isNew: boolean; showTeam: boolean; onChanged: () => void }) {
   const team = board.teams.find((t) => t.id === message.teamId);
-  const runs = !!team && runsTeam(church, team);
+  const group = message.groupId ? board.groups.find((g) => g.id === message.groupId) : undefined;
+  const runs = (!!team && runsTeam(church, team)) || (!!message.groupId && church.role !== 'member');
   const wrote = message.authorId === church.memberId;
   const seesWho = runs || wrote;
   const rec = board.recipients.filter((r) => r.messageId === message.id);
@@ -155,7 +181,7 @@ function Thread({ church, board, message, replies, isNew, showTeam, onChanged }:
   const [sheet, setSheet] = useState<ReturnType<typeof runSheetLines> | null>(null);
   const [sure, setSure] = useState(false);
   const event = message.eventId ? board.events.find((e) => e.id === message.eventId) : undefined;
-  const ctx = { events: board.events, positions: team?.positions ?? [], names: board.names };
+  const ctx = { events: board.events, positions: team?.positions ?? [], names: board.names, groupName: group?.name };
 
   const openSheet = async () => {
     if (sheet) return setSheet(null);
@@ -289,6 +315,48 @@ function Thread({ church, board, message, replies, isNew, showTeam, onChanged }:
           </span>
         )}
       </span>
+    </div>
+  );
+}
+
+/** Write once to a group (admins, D58): everyone in it who has joined, the way each chose */
+function GroupCompose({ group, board, onSent }: { group: Group; board: Board; onSent: () => void }) {
+  const [body, setBody] = useState('');
+  const [pinned, setPin] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const send = async () => {
+    setBusy(true);
+    try {
+      const r = await sendGroupMessage(group.id, body, pinned);
+      toast.success(`Sent to ${group.name}. ${emailWords(r.emailed, board.names)}`);
+      setBody('');
+      setPin(false);
+      onSent();
+    } catch (e) {
+      say(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="on-card" data-online-group-compose>
+      <b>New message to {group.name}</b>
+      <span className="on-hint">Everyone in it who has joined gets it, in the app and by email if they chose. Replies go to all of them.</span>
+      <label className="on-field">
+        Message
+        <textarea className="st-input" value={body} maxLength={2000} onChange={(e) => setBody(e.target.value)} placeholder="Workers’ meeting on Saturday at 10, in the main hall." data-online-compose-text />
+      </label>
+      <span className="row" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button type="button" className="st-btn ghost" aria-pressed={pinned} onClick={() => setPin(!pinned)} data-online-compose-pin>
+          {pinned ? '✓ Pinned to the top' : 'Pin to the top'}
+        </button>
+      </span>
+      <button type="button" className="st-btn primary" disabled={busy || !body.trim()} onClick={() => void send()} data-online-compose-send>
+        Send to {group.name}
+      </button>
+      <Link to="/online/groups" className="st-btn link" style={{ textDecoration: 'none' }}>
+        Who is in {group.name}
+      </Link>
     </div>
   );
 }

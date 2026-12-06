@@ -642,6 +642,21 @@ The autopilot that learns how a church runs its service. Approved mock-up: `docs
 - **The run sheet** (every screen and the phone layout) shows who serves at the booth's own service, by team: "Media · Sister Ruth (Presentation), David (Stream)" (up to three teams), from the kept copy.
 - Checked by CHECK 26 (`supabase/tests/online_teams_today.test.sql`), CHECK 31 (`tools/checks/online-today-check.ts`) and `tools/e2e/online-today.cjs`.
 
+## 8k12. Voice Verses Online, part 4a: groups and moving between teams (1.19.46, D58; approved mock-up `docs/design/serving-teams.html` screen 8, `lib/online/groupWords.ts`, `lib/online/groups.ts`, `components/online/Groups.tsx`)
+
+- **Groups and people** (`#/online/groups`, the **Groups** tab for admins and team leaders): on the left, **Groups**: "People from any team, to message together. A group has no schedule of its own." Each group with its line and **Message**:
+  - **All workers**: "Everyone on any team · 74 people from 6 teams · kept up by itself";
+  - **Heads of department**: "Every team’s leaders · 9 people · kept up by itself";
+  - groups an admin made: "Chosen by name, from 4 teams · 12 people", "Chosen by name, and the whole Choir team · 14 people", or "Nobody in it yet: choose people or whole teams". **Change** opens its name (**Rename**), whole teams (everyone on them now and later) and people by name ("Miriam (with a team)" when a whole team brings them in), and **Remove this group** (asks once; its messages go with it). **Make a group** asks for a name. Leaders see only the groups they are in, without Change.
+- **Whose teams** on the right: choose someone (admins: anyone; leaders: anyone on a team) to see each of their teams ("Choir · leader", "Tenor · Moving to Protocol after Thu 24 Dec") with **Move**, and **Add to another team…** (admins, or a team's leaders for their own team). **Move** (an admin, or someone who leads both teams) opens "Move Brother James to another team": the team and position now → the team they move to and a position (or Choose later), then:
+  - **Hand back Brother James’s 2 Choir dates to Miriam** — "Sun 13 and Thu 24 Dec: the places open for Miriam now" (the default);
+  - **Keep them, then move** — "Brother James still serves Sun 13 and Thu 24 Dec, then leaves Choir after Thu 24 Dec. On Protocol from today.";
+  - with nothing still to come, only **Move now**. Then "What Brother James served stays with them. Miriam and Protocol’s leaders are told. Brother James stays on Media." and **Move to Protocol**. Done: "Brother James is on Protocol now. Their 2 dates in Choir are open." or "… and leaves Media after Thu 24 Dec."
+- **Emails** (to those who chose email): the old team's leaders "Brother James moves to Protocol" (which dates are open for them now, or kept until when; "What Brother James served stays with them."), the new team's leaders "Brother James joins Protocol" (with the position); **Open who serves when**. Never the person who made the move.
+- **A team's people** show "Moving to Protocol after Thu 24 Dec"; admins have **Move** beside each person (opens Whose teams). Someone moving on is never offered for a new place ("Moving to Protocol"), and the database refuses it. **Take off** keeps what they served; only places still to come open.
+- **Messages:** groups sit beside teams in the choice at the top; a group's messages say "to All workers"; an admin writing to a group has **New message to All workers** ("Everyone in it who has joined gets it, in the app and by email if they chose. Replies go to all of them."), **Pin to the top** and **Send to All workers**. Everyone it went to reads and replies; the admin sees "3 of 5 read".
+- Checked by CHECK 26 (`supabase/tests/online_teams_x_groups.test.sql`), CHECK 32 (`tools/checks/online-groups-check.ts`) and `tools/e2e/online-groups.cjs`.
+
 ## 8l. Add from a file and stage notes (1.19.7, D36)
 
 - **Where:**
