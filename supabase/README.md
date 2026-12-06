@@ -1,0 +1,24 @@
+# Voice Verses Online: the database
+
+Voice Verses Online (D46, D53) runs on one Supabase project shared by every church. This folder holds everything the database needs; nothing here is a secret.
+
+- `migrations/`: the tables, row-level security and functions, applied in name order.
+- `functions/`: the `invite` Edge Function (sends invitations; its code is in `functions/_shared/handlers.ts`, also run by the end-to-end tests).
+- `templates/`: the sign-in and invitation emails.
+- `tests/`: who can see and change what, run as each kind of person (super admin, admin, team leader, volunteer, someone who asked to join, someone without a phone, another church, someone signed out). CI CHECK 26 runs them on Supabase's own Postgres image: `bash tools/checks/online-db-check.sh` (needs Docker).
+
+## Setting up the project (the owner, once)
+
+1. Make a project at supabase.com, in the region the churches' data should stay in.
+2. Apply the migrations in order (SQL editor, or `supabase db push` with the Supabase CLI linked to the project).
+3. **Authentication → Sign In / Providers → Email:** on, "Confirm email" on, passwords not used by the app. Email OTP length 6.
+4. **Authentication → URL Configuration:** the site URL is the Voice Verses Online address (`https://towoadeyemi1.github.io/voice-verses/`); add `<that address>**` to the redirect URLs.
+5. **Authentication → Emails → Templates:** paste `templates/magic_link.html` into "Magic link", `templates/confirmation.html` into "Confirm signup" and `templates/invite.html` into "Invite user", with the subjects "Your code for Voice Verses Online" and "{{ .Data.church_name }} invited you to Voice Verses Online". Each carries the 6-digit code and a button.
+   - Supabase's own email sender allows only a few emails an hour: set up **custom SMTP** (Authentication → Emails → SMTP settings) with the church's email service before inviting many people.
+6. **Edge Functions:** deploy `functions/invite` (`supabase functions deploy invite`, or paste it into the dashboard with `_shared/handlers.ts`), and add the secret `VV_SITE_URL` = the Voice Verses Online address. Supabase gives the function its URL and keys by itself.
+7. Give Voice Verses the project's URL and **anon** key through the secure form in a Claude session (never chat). The anon key is public by design; the **service-role key is never given to the app or put in this repository**.
+
+## Adding to it
+
+- A new table is per church (`church_id`), turns on row-level security, revokes everything from `anon`, grants `authenticated` only what it needs (columns one by one where only some may change), and adds tests in `tests/` for each kind of person before it ships. CHECK 26 fails if any table in `public` has row-level security off or gives `anon` anything.
+- Anything that changes someone's place (role, status, joining, leaving) is a `security definer` function with `set search_path = ''`, checking who is asking with the helpers in `private`.

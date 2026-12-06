@@ -137,6 +137,10 @@ handle('secrets:has', (name) => secrets.hasSecret(name));
 handle('secrets:set', (name, value) => secrets.setSecret(name, value));
 handle('secrets:clear', (name) => secrets.clearSecret(name));
 handle('secrets:fetch', (name, request) => secrets.fetchWithSecret(name, request));
+// Voice Verses Online (D53): the booth's sign-in, kept with safeStorage
+handle('online:session-get', (key) => secrets.onlineSessionGet(String(key)));
+handle('online:session-set', (key, value) => secrets.onlineSessionSet(String(key), value));
+handle('online:session-remove', (key) => secrets.onlineSessionRemove(String(key)));
 
 // Free translations from eBible.org, added in one click (1.19.24): only the listed ones, with progress
 handle('bibles:download', (id, event) =>
@@ -376,6 +380,7 @@ handle('ndi:set', (config) => ndi.setConfig(config));
 handle('ndi:status', () => ndi.getStatus());
 
 handle('app:version', () => app.getVersion());
+handle('app:computer-name', () => hostname().replace(/\.local$/i, ''));
 // Updates (1.19.9): the state, Check now, download this Mac's installer, Restart to update / Open the installer
 handle('app:update-state', () => updateState());
 handle('app:update-check', () => checkForUpdates());

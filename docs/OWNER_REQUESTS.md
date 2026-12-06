@@ -705,3 +705,18 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 - ✅ **Sent straight to the podcast host, shipped in 1.19.40** (D52, approved mock-up `docs/design/where-sermons-go.html` screens 1 and 3): Buzzsprout, Transistor, Podbean, Podigee and Captivate connected in Settings → Podcast with the key from the church's own account (checked with the host first, kept on this computer and only ever sent there), a podcast chosen for each place, as a draft to check or published; Send the episode on After the service sends it with how far it has got, keeps a copy on the computer, and says why in words if a host refuses, with Get it ready still there. The mock-up's "Connect and send a test" became **Connect and check**, so no test episode lands in the church's real feed.
 - ⏳ **Spreaker:** it only takes episodes from apps registered with it, through a browser sign-in. It needs a Spreaker developer app in the owner's name (spreaker.com, account, developer); until then it is made ready, like Spotify for Creators.
 
+## "Proceed" … Voice Verses Online on Supabase
+
+(6 Dec 2026, after 1.19.40 merged.) Asked where Voice Verses Online should run, the owner chose **Supabase** (recommended: sign-in by email code, a database that keeps each church's data apart, live updates to phones). The owner makes the Supabase project; its keys come through the secure form, never in chat or the repository. Until then it is built and tested here against a local copy.
+- ⏳ **Voice Verses Online, first part:** serving teams, schedules and away days on phones (approved `docs/design/serving-teams.html` screens 1 to 7), synced with the booth, which keeps working offline.
+
+  - Mock-up for putting the church online, people and joining: `docs/design/online-start.html` (sent 6 Dec 2026, ⏳ waiting for approval).
+  - ✅ The database (D53, `supabase/migrations/`, CI CHECK 26): churches, people, invitations and asking to join, teams, positions and leaders, services and who serves when, answers, away days with private reasons, booths; every rule about who sees what tested as each kind of person. ⏳ The pages, the booth's connection and the phones, after the mock-up is approved and the project exists.
+
+## "Complete the online"
+
+(6 Dec 2026, after the database for part 1 and the mock-up `docs/design/online-start.html` were sent, and asked whether every feature was complete.) Taken as the go-ahead for the mock-up and for building all of Voice Verses Online, in parts, each shipped and tested against a local copy of Supabase until the owner's project exists:
+- ✅ Part 1: sign-in by email code, putting the church online, people and invitations, joining on a phone, the booth connected (`online-start.html`). Shipped in 1.19.41, tested against a local copy of Supabase; it opens for churches once the owner's project and its keys exist.
+- ⏳ Part 2: teams and leaders, who serves when, the volunteer's phone, away days (`serving-teams.html` 1, 2, 3, 6).
+- ⏳ Part 3: planning a month, messages, on the day (7, 4, 5).
+- ⏳ Part 4: groups and moving, checklists on phones (8, 9), and the members' app (the podcast and the week's devotionals).

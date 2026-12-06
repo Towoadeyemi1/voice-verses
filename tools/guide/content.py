@@ -1130,6 +1130,59 @@ CHECKLISTS = {
 }
 _insert_after("people", CHECKLISTS)
 
+ONLINE = {
+    "id": "online",
+    "title": "Voice Verses Online",
+    "intro": "**Voice Verses Online** lets the people who serve see when they serve, answer, and add the days they’re away, on their phones. A church puts itself online from the booth (or from any browser), invites its people by email, and they join with one tap: there are no passwords anywhere. The booth sends its services online by itself and **never waits for the internet**. It is optional, and off until you turn it on.",
+    "figures": [
+        {
+            "img": "online-1-put",
+            "caption": "Settings → Voice Verses Online: put your church online",
+            "steps": [
+                "**Your email**, then **Send me a code**. There is no password.",
+                "Type the **6 digits** from the email. The email also has a button that signs you in on the device you open it on.",
+                "Your church’s name, and your name as your church knows you. You become its first **super admin**.",
+                "**Put Grace Chapel online**. This booth connects to it at once.",
+            ],
+        },
+        {
+            "img": "online-2-connected",
+            "caption": "The booth, connected",
+            "steps": [
+                "**In touch**, with the time. Without the internet it says when it last was, and catches up when it’s back.",
+                "**Services go online by themselves**: the next 8 weeks, with their times and types, so leaders can plan who serves. The words of songs and scriptures stay at the booth.",
+                "**Open** goes to People, and later teams and schedules. Leaders can open the same pages from home in a browser.",
+                "**Sign out** asks once. The church stays online; this booth stops keeping in touch.",
+            ],
+        },
+        {
+            "img": "online-3-people",
+            "caption": "People: invite, let in, and the join link",
+            "steps": [
+                "Everyone who serves: **Joined**, **Not joined yet** (with **Send again** and **Take back**), **Added by a leader**, or asked with the church’s link (**Let … in** or **No**).",
+                "**Change** (super admins and admins): make someone an admin or a super admin (at most two), or take them off the church.",
+                "**Invite people**: paste names and emails, one per line or from a spreadsheet. Lines it can’t read are said under the box. Each person gets an email from your church with **Join**.",
+                "**Add someone without a phone**: you answer for them.",
+                "**The church’s join link**, with its QR code, for the screen or the bulletin. Anyone can ask to join; a leader lets them in.",
+            ],
+        },
+        {
+            "img": "online-4-phone",
+            "caption": "Joining on a phone",
+            "steps": [
+                "The **Join** button in the email signs them in on that phone, which remembers them.",
+                "**Keep it on your home screen**: then it opens like an app.",
+            ],
+        },
+    ],
+    "points": [
+        "Each church sees only its own people. Volunteers see their own teams and schedule; emails and phone numbers are seen by admins and their own leaders only; the reason for an away day only if they share it.",
+        "Only an admin can connect a booth. The booth’s sign-in is kept locked on the computer, like the keys.",
+        "**Me** on the phone: change your name, sign out, or **Leave** the church (it asks once; your name stays on what you served).",
+    ],
+}
+_insert_after("checklists", ONLINE)
+
 _settings = _sec("settings")["figures"]
 _settings.insert([f["img"] for f in _settings].index("settings-3-listening") + 1, {
     "img": "settings-3b-engine",
@@ -1283,6 +1336,7 @@ FEATURES = [
     ("Listen with this computer: a microphone on the preacher; where the booth hears the preacher from", "sermons"),
     ("People and roles: who is at the booth, what each person changes, open once, who changed what", "people"),
     ("Checklists before the service: who is ready, ticking, can't do this one, ticked by the app", "checklists"),
+    ("Voice Verses Online: put the church online, invite people, join on a phone, the booth connected", "online"),
     ("Features and presets", "settings"),
     ("Microphone, desk channel and sound check", "settings"),
     ("Speech engines: on this computer, browser, OpenAI", "settings"),

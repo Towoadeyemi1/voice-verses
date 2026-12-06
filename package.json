@@ -2,7 +2,7 @@
   "name": "voice-verses",
   "productName": "Voice Verses",
   "private": true,
-  "version": "1.19.40",
+  "version": "1.19.41",
   "description": "Voice-activated Bible verse projection system for church services",
   "author": "Voice Verses Team",
   "main": "electron/main.js",
@@ -23,6 +23,7 @@
     "models": "node scripts/fetch-models.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "electron-updater": "^6.8.11",
     "jsqr": "^1.4.0",
     "koffi": "2.9.1",

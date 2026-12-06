@@ -11,6 +11,7 @@ const invoke = (channel, ...args) =>
 contextBridge.exposeInMainWorld('voiceVerses', {
   platform: process.platform,
   getVersion: () => invoke('app:version'),
+  computerName: () => invoke('app:computer-name'),
   setListening: (listening) => invoke('power:listening', listening),
   // Updates (1.19.9): ask for the state when a window opens, then follow it
   updates: {
@@ -65,6 +66,13 @@ contextBridge.exposeInMainWorld('voiceVerses', {
       const listener = (_event, e) => callback(e);
       ipcRenderer.on('booth:event', listener);
       return () => ipcRenderer.removeListener('booth:event', listener);
+    },
+  },
+  online: {
+    session: {
+      get: (key) => invoke('online:session-get', key),
+      set: (key, value) => invoke('online:session-set', key, value),
+      remove: (key) => invoke('online:session-remove', key),
     },
   },
   secrets: {

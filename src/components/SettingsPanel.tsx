@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AudioLines, BookOpen, Podcast, Users, CalendarDays, Download, FolderSync, Image as ImageIcon, Laptop, Mic, MonitorUp, Music2, Network, Radio, SlidersHorizontal, Sparkles, Workflow, X, type LucideIcon } from 'lucide-react';
+import { AudioLines, BookOpen, Globe, Podcast, Users, CalendarDays, Download, FolderSync, Image as ImageIcon, Laptop, Mic, MonitorUp, Music2, Network, Radio, SlidersHorizontal, Sparkles, Workflow, X, type LucideIcon } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { BibleVersionSettings } from './BibleVersionSettings';
 import { StorageSettings } from './StorageSettings';
@@ -21,6 +21,7 @@ import { MovesPage } from './settings/MovesPage';
 import { DevicesPage } from './settings/DevicesPage';
 import { PlanningCenterPage } from './settings/PlanningCenterPage';
 import { PodcastPage } from './settings/PodcastPage';
+import { OnlinePage } from './settings/OnlinePage';
 import { RolePage } from './settings/RolePage';
 import { PeoplePage } from './settings/PeoplePage';
 import { PartGate } from './people/PartGate';
@@ -37,7 +38,7 @@ import { desktop } from '@/lib/desktop';
 import type { BoothFix } from './live/BoothCheck';
 import type { Service } from '@/types/service';
 
-export type Pane = 'booth' | 'spirit' | 'moves' | 'cues' | 'features' | 'bible' | 'listening' | 'screens' | 'network' | 'songs' | 'logo' | 'library' | 'propresenter' | 'devices' | 'planningcenter' | 'podcast' | 'people' | 'role' | 'app';
+export type Pane = 'booth' | 'spirit' | 'moves' | 'cues' | 'features' | 'bible' | 'listening' | 'screens' | 'network' | 'songs' | 'logo' | 'library' | 'propresenter' | 'devices' | 'planningcenter' | 'online' | 'podcast' | 'people' | 'role' | 'app';
 
 const GROUPS: { label: string; panes: { id: Pane; label: string; hint: string; icon: LucideIcon; tint: Tint }[] }[] = [
   {
@@ -72,6 +73,7 @@ const GROUPS: { label: string; panes: { id: Pane; label: string; hint: string; i
   {
     label: 'Other apps',
     panes: [
+      { id: 'online', label: 'Voice Verses Online', hint: 'Volunteers see when they serve, answer and add away days on their phones.', icon: Globe, tint: 'blue' },
       { id: 'planningcenter', label: 'Planning Center', hint: 'Your plans come in by themselves: the order, songs with their words, readings, notes and pictures.', icon: CalendarDays, tint: 'teal' },
       { id: 'devices', label: 'Other apps and devices', hint: 'Let a Stream Deck, a phone or your church’s apps use Voice Verses over the network.', icon: Network, tint: 'indigo' },
     ],
@@ -91,7 +93,7 @@ const PANES = GROUPS.flatMap((g) => g.panes);
 const PANE_PART: Partial<Record<Pane, PartId | 'people'>> = {
   spirit: 'listening', moves: 'listening', cues: 'listening', features: 'listening', bible: 'listening', listening: 'listening',
   songs: 'songs', logo: 'media', screens: 'screens', network: 'screens',
-  propresenter: 'connections', devices: 'connections', planningcenter: 'connections',
+  propresenter: 'connections', devices: 'connections', planningcenter: 'connections', online: 'people',
   podcast: 'after', people: 'people', role: 'computer', library: 'computer', app: 'computer',
 };
 /** A computer for preparing and preaching (1.19.30) has only what it uses */
@@ -266,6 +268,7 @@ export const SettingsPanel = ({
         {pane === 'devices' && <DevicesPage />}
         {pane === 'planningcenter' && <PlanningCenterPage />}
         {pane === 'podcast' && <PodcastPage />}
+        {pane === 'online' && <OnlinePage />}
         {pane === 'role' && <RolePage />}
 
         {pane === 'bible' && (
