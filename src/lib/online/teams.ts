@@ -10,6 +10,8 @@ export interface Team {
   name: string;
   mostAMonth: number;
   askWeeksAhead: number;
+  /** The day each month the next month is planned (null: no set day) */
+  planDay: number | null;
   positions: { id: string; name: string; sort: number }[];
   /** Only the people this person may see: every team's for admins and leaders, their own teams' otherwise */
   people: TeamPerson[];
@@ -30,11 +32,11 @@ type Row = Record<string, unknown>;
 export async function teams(churchId: string): Promise<Team[]> {
   const c = need();
   const [t, p, tm, mp, m] = await Promise.all([
-    c.from('teams').select('id, name, most_a_month, ask_weeks_ahead').eq('church_id', churchId).order('name'),
+    c.from('teams').select('id, name, most_a_month, ask_weeks_ahead, plan_day').eq('church_id', churchId).order('name'),
     c.from('positions').select('id, team_id, name, sort').eq('church_id', churchId).order('sort').order('name'),
     c.from('team_members').select('team_id, member_id, is_leader').eq('church_id', churchId),
     c.from('member_positions').select('team_id, member_id, position_id').eq('church_id', churchId),
-    c.from('members').select('id, name, most_a_month, status').eq('church_id', churchId).neq('status', 'left'),
+    c.from('members').select('id, name, most_a_month, status, resting_until').eq('church_id', churchId).neq('status', 'left'),
   ]);
   const tRows = ok(t) as Row[];
   const pRows = ok(p) as Row[];
@@ -46,6 +48,7 @@ export async function teams(churchId: string): Promise<Team[]> {
     name: r.name as string,
     mostAMonth: r.most_a_month as number,
     askWeeksAhead: r.ask_weeks_ahead as number,
+    planDay: (r.plan_day as number | null) ?? null,
     positions: pRows.filter((x) => x.team_id === r.id).map((x) => ({ id: x.id as string, name: x.name as string, sort: x.sort as number })),
     people: tmRows
       .filter((x) => x.team_id === r.id && people.has(x.member_id as string))
@@ -57,6 +60,7 @@ export async function teams(churchId: string): Promise<Team[]> {
           isLeader: !!x.is_leader,
           mostAMonth: (person.most_a_month as number | null) ?? null,
           status: person.status as string,
+          restingUntil: (person.resting_until as string | null) ?? null,
           positions: mpRows.filter((y) => y.team_id === r.id && y.member_id === x.member_id).map((y) => y.position_id as string),
         };
       })
@@ -75,8 +79,8 @@ export async function addTeam(churchId: string, name: string, positions: string[
 }
 export const renameTeam = async (id: string, name: string) => void ok(await need().from('teams').update({ name: name.trim() }).eq('id', id));
 export const removeTeam = async (id: string) => void ok(await need().from('teams').delete().eq('id', id));
-export const setTeamRules = async (id: string, mostAMonth: number, askWeeksAhead: number) =>
-  void ok(await need().from('teams').update({ most_a_month: mostAMonth, ask_weeks_ahead: askWeeksAhead }).eq('id', id));
+export const setTeamRules = async (id: string, mostAMonth: number, askWeeksAhead: number, planDay?: number | null) =>
+  void ok(await need().from('teams').update({ most_a_month: mostAMonth, ask_weeks_ahead: askWeeksAhead, ...(planDay !== undefined ? { plan_day: planDay } : {}) }).eq('id', id));
 
 export const addPosition = async (teamId: string, name: string, sort: number) => void ok(await need().from('positions').insert({ team_id: teamId, name: name.trim(), sort }));
 export const renamePosition = async (id: string, name: string) => void ok(await need().from('positions').update({ name: name.trim() }).eq('id', id));

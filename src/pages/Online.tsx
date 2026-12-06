@@ -8,6 +8,7 @@ import { TeamPage, TeamsPage } from '@/components/online/Teams';
 import { AwayPage, ServingPage } from '@/components/online/Serving';
 import { MessageBoard } from '@/components/online/Messages';
 import { hearByEmail, setHearByEmail } from '@/lib/online/messages';
+import { CalendarCard, HouseholdCard } from '@/components/online/MeExtras';
 import { onlineConfig } from '@/lib/online/client';
 import {
   askToJoin,
@@ -320,6 +321,8 @@ function Me({ church, onChanged }: { church: MyChurch; onChanged: () => void }) 
         <p className="on-hint">Signed in as {email}.</p>
       </div>
       <HearBy church={church} />
+      <CalendarCard church={church} />
+      <HouseholdCard church={church} />
       <div className="on-card">
         <span className="t">Sign out of this {desktop ? 'computer' : 'phone'}</span>
         <span className="d">You stay in {church.name}. Sign in again with your email.</span>

@@ -171,3 +171,7 @@
 .vvs .on-to button:disabled { color: var(--s-ink-3); cursor: default; }
 .vvs .on-swap { background: var(--s-surface); border-radius: 16px; padding: 16px; display: grid; gap: 10px; border: 1px solid var(--s-line); }
 .vvs .on-swap .row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Planning a month (D56): who has checked, as a bar */
+.vvs .on-bar { display: block; height: 8px; border-radius: 99px; background: var(--s-fill-2); overflow: hidden; }
+.vvs .on-bar > i { display: block; height: 100%; background: var(--s-accent); border-radius: 99px; }

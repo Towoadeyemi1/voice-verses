@@ -17,7 +17,8 @@ Voice Verses Online (D46, D53) runs on one Supabase project shared by every chur
    - Supabase's own email sender allows only a few emails an hour: set up **custom SMTP** (Authentication → Emails → SMTP settings) with the church's email service before inviting many people.
 6. **Edge Functions:** deploy `functions/invite` (`supabase functions deploy invite`, or paste it into the dashboard with `_shared/handlers.ts`), and add the secret `VV_SITE_URL` = the Voice Verses Online address. Supabase gives the function its URL and keys by itself.
 7. **Email for requests, messages and swaps:** deploy `functions/notify` the same way. It sends through the church's own email service: make an account at an email service with Resend's API (resend.com, or another with the same call), verify the church's domain there, and add the Edge Function secrets `VV_EMAIL_KEY` (that service's key), `VV_EMAIL_FROM` (e.g. `Grace Chapel <serving@gracechapel.org>`) and, for a service other than Resend, `VV_EMAIL_API` (its address for sending one email). Without them everything still works in the app, and the app says email isn't set up yet.
-8. Give Voice Verses the project's URL and **anon** key through the secure form in a Claude session (never chat). The anon key is public by design; the **service-role key is never given to the app or put in this repository**.
+8. **Calendar links:** deploy `functions/calendar` **without the sign-in check** (`supabase functions deploy calendar --no-verify-jwt`): calendar apps can't sign in, so each person's link carries a long private token instead.
+9. Give Voice Verses the project's URL and **anon** key through the secure form in a Claude session (never chat). The anon key is public by design; the **service-role key is never given to the app or put in this repository**.
 
 ## Adding to it
 

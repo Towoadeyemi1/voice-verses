@@ -57,6 +57,18 @@ export interface TeamPerson {
   mostAMonth: number | null;
   /** joined, invited or added (no phone: a leader answers for them) */
   status?: string;
+  /** Resting from serving until this day (YYYY-MM-DD): never asked before it */
+  restingUntil?: string | null;
+}
+
+/** Two of a household (D56): together where possible, or apart (asked only if needed) */
+export interface HouseholdLink {
+  memberId: string;
+  partnerId: string;
+  partnerName: string;
+  together: boolean;
+  /** An event the partner serves at (any team), or null for the link itself */
+  eventId: string | null;
 }
 
 // ---- Days
@@ -202,6 +214,20 @@ export interface Plan {
   away: AwayDay[];
   /** From serving_elsewhere(): someone on another team at an event */
   elsewhere: { memberId: string; eventId: string; teamName: string }[];
+  /** From households_of_team(): each person's household, and when the other serves */
+  households?: HouseholdLink[];
+}
+
+/** Resting from serving on this day? */
+export const restingOn = (restingUntil: string | null | undefined, at: string) => !!restingUntil && dayOf(at) < restingUntil;
+
+/** The partner of someone in a household who serves at this event: in this plan, or on another team */
+export function partnerAt(links: HouseholdLink[], memberId: string, eventId: string, places: Place[]): HouseholdLink | null {
+  for (const l of links.filter((x) => x.memberId === memberId && x.eventId === null)) {
+    if (links.some((x) => x.memberId === memberId && x.partnerId === l.partnerId && x.eventId === eventId)) return l;
+    if (places.some((p) => p.eventId === eventId && p.memberId === l.partnerId && p.status !== 'no')) return l;
+  }
+  return null;
 }
 
 /** A place is filled while someone has it who hasn't said no, or it isn't needed */
@@ -226,6 +252,7 @@ export function whyNot(plan: Plan, person: TeamPerson, event: OnlineEvent, posit
   const all = [...plan.places, ...extra];
   const away = awayFor(plan.away, person.memberId, plan.team.id, event.startsAt);
   if (away) never.push('Away');
+  if (restingOn(person.restingUntil, event.startsAt)) never.push(`Resting until ${Number(person.restingUntil!.slice(8, 10))} ${MONTHS_LONG[Number(person.restingUntil!.slice(5, 7)) - 1]}`);
   const other = plan.elsewhere.find((e) => e.memberId === person.memberId && e.eventId === event.id);
   if (other) never.push(`On ${other.teamName} then`);
   if (all.some((p) => p.eventId === event.id && p.memberId === person.memberId && p.positionId !== positionId && p.status !== 'no')) never.push('Already serving in this service');
@@ -235,6 +262,8 @@ export function whyNot(plan: Plan, person: TeamPerson, event: OnlineEvent, posit
   const most = mostFor(plan, person);
   const count = servingCount(all, plan.events, person.memberId, month);
   if (count >= most) maybe.push(most === 1 ? 'Already serving once this month, their most' : `Already serving ${count} times this month, their most`);
+  const partner = partnerAt(plan.households ?? [], person.memberId, event.id, all);
+  if (partner && !partner.together) maybe.push(`Apart from their household: ${partner.partnerName} serves then`);
   return { never, maybe };
 }
 
@@ -254,7 +283,12 @@ export function fillOpenPlaces(plan: Plan, eventIds?: string[]): { eventId: stri
           const why = whyNot(plan, p, event, pos.id, extra);
           return why.never.length === 0 && why.maybe.length === 0;
         })
-        .sort((a, b) => servingCount([...plan.places, ...extra], plan.events, a.memberId, month) - servingCount([...plan.places, ...extra], plan.events, b.memberId, month) || a.name.localeCompare(b.name));
+        .sort((a, b) => {
+          // Together where possible: someone whose household is serving then comes first
+          const all = [...plan.places, ...extra];
+          const with_ = (p: TeamPerson) => (partnerAt(plan.households ?? [], p.memberId, event.id, all)?.together ? 0 : 1);
+          return with_(a) - with_(b) || servingCount(all, plan.events, a.memberId, month) - servingCount(all, plan.events, b.memberId, month) || a.name.localeCompare(b.name);
+        });
       const pick = candidates[0];
       if (!pick) continue;
       const open = here.find((p) => !p.memberId && !p.notNeeded) ?? here.find((p) => p.status === 'no');

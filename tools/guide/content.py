@@ -1294,6 +1294,62 @@ ONLINE_MESSAGES = {
 }
 _insert_after("online-teams", ONLINE_MESSAGES)
 
+ONLINE_PLANNING = {
+    "id": "online-planning",
+    "title": "Planning a month",
+    "intro": "Each team plans the next month on a set day (the 20th, say). A week before, everyone’s phone asks them to check their away days for that month, and the leader sees who has. People can **rest from serving** for a while, say who in their **household** serves too, and add their serving days to their own **calendar**.",
+    "figures": [
+        {
+            "img": "online-13-planning",
+            "caption": "Planning a month, for a team’s leaders (Teams → a team → Planning a month)",
+            "steps": [
+                "**Planning a month** shows the month the team is planning now; the arrows go to the month before or after.",
+                "The day you plan (set it under **People and positions → Rules**), and when everyone was asked and reminded.",
+                "How many have checked their away days for that month, and who hasn’t yet.",
+                "**Ask everyone to check** (the first time) or **Remind** those who haven’t: their phones show it, and those who chose email get one.",
+                "Someone without a phone: **Add for** them opens their away days at that month; or say they **aren’t away**.",
+                "What Fill the open places keeps: someone on another team at the same time, a household kept together or apart, someone resting.",
+                "**Plan** the month: Who serves when opens at that month, with everyone’s away days in.",
+            ],
+        },
+        {
+            "img": "online-14-check",
+            "caption": "Checking a month, on a phone",
+            "steps": [
+                "The team that is planning, and on which day.",
+                "Shown from a week before the plan day, or as soon as the leader asks.",
+                "**Add away days** opens your away days at that month; then **I’ve checked**.",
+                "**I’m not away**: one tap, and your leaders see you’ve checked.",
+            ],
+        },
+        {
+            "img": "online-15-resting",
+            "caption": "Resting from serving (Serving → Away → Rest from serving)",
+            "steps": [
+                "Until the day you chose, no leader asks you, on any team. They see you’re resting and until when, never why.",
+                "**Serve again now** whenever you like. A leader can do this only for someone without a phone.",
+            ],
+        },
+        {
+            "img": "online-16-me-calendar",
+            "caption": "Your calendar and household (Me)",
+            "steps": [
+                "**Add to my calendar**: your serving days appear in your phone’s calendar and keep up when the schedule changes. Places you haven’t answered show as “Asked”.",
+                "**Copy the link** for a calendar on a computer (add a calendar “from a link” or “by URL”).",
+                "**Make a new link** if someone else has yours: the old one stops.",
+                "Someone in your household who serves too.",
+                "**Together** (at the same service where possible) or **Apart** (one of you stays with the children). Apart is asked only if needed, and the leader sees why.",
+            ],
+        },
+    ],
+    "points": [
+        "**Never asked**: on an away day, on another team at the same time, or resting. **Asked only if needed**: over their most a month, or apart from their household; the leader can still ask, and is told why it may be a lot to ask.",
+        "Away after saying yes is never dropped quietly: you look for a swap first, and the place opens for the leader a week before (see **Messages, swaps and email**).",
+        "The calendar link is private: anyone with it sees your serving days, and nothing else.",
+    ],
+}
+_insert_after("online-messages", ONLINE_PLANNING)
+
 _settings = _sec("settings")["figures"]
 _settings.insert([f["img"] for f in _settings].index("settings-3-listening") + 1, {
     "img": "settings-3b-engine",
@@ -1450,6 +1506,7 @@ FEATURES = [
     ("Voice Verses Online: put the church online, invite people, join on a phone, the booth connected", "online"),
     ("Teams and who serves when: teams and leaders, filling the open places, answering on a phone, away days", "online-teams"),
     ("Messages, swaps and email: write once to a team, who read it, swaps taken in one tap", "online-messages"),
+    ("Planning a month: who has checked their away days, resting, households, your own calendar", "online-planning"),
     ("Features and presets", "settings"),
     ("Microphone, desk channel and sound check", "settings"),
     ("Speech engines: on this computer, browser, OpenAI", "settings"),

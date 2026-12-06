@@ -6,6 +6,8 @@ import { Loading, Problem } from '@/components/states';
 import { canInvite, type MyChurch } from '@/lib/online/api';
 import { askForSwap, swaps as loadSwaps, takeSwap, unreadCount, withdrawSwap } from '@/lib/online/messages';
 import { emailWords, plural, swapOpensBy, swapsICanTake, whoCanSwap, type Swap } from '@/lib/online/messageWords';
+import { checkMonth, monthAsks, monthChecks, restUntil } from '@/lib/online/planning';
+import { addMonths, dayMonth, monthHeading, monthsToCheck, ordinal, restingWords } from '@/lib/online/planWords';
 import {
   addAwayDay,
   answerPlace,
@@ -50,6 +52,9 @@ interface Mine {
   teams: Team[];
   names: Record<string, string>;
   away: AwayDay[];
+  /** Months this person has checked their away days for (YYYY-MM), and months their teams asked about */
+  checked: string[];
+  asks: { teamId: string; month: string }[];
 }
 
 async function loadMine(church: MyChurch, memberId: string): Promise<Mine> {
@@ -62,8 +67,32 @@ async function loadMine(church: MyChurch, memberId: string): Promise<Mine> {
     loadSwaps(church.churchId).catch(() => [] as Swap[]),
     unreadCount(memberId).catch(() => 0),
   ]);
-  const all = await loadPlaces({ eventIds: ev.map((e) => e.id) });
-  return { teams: t, events: ev, names: nm, away: aw, places: all.filter((p) => p.memberId === memberId), teamPlaces: all, swaps: sw, unread };
+  const months = [0, 1, 2, 3].map((n) => addMonths(monthOf(now), n));
+  const theirs = t.filter((x) => x.people.some((p) => p.memberId === memberId));
+  const [all, ch, asks] = await Promise.all([
+    loadPlaces({ eventIds: ev.map((e) => e.id) }),
+    monthChecks([memberId], months).catch(() => new Map<string, string[]>()),
+    monthAsks(theirs.map((x) => x.id), months).catch(() => []),
+  ]);
+  return { teams: t, events: ev, names: nm, away: aw, places: all.filter((p) => p.memberId === memberId), teamPlaces: all, swaps: sw, unread, checked: ch.get(memberId) ?? [], asks };
+}
+
+const addDays = (day: string, n: number) => {
+  const d = new Date(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10)) + n);
+  return dayOf(d);
+};
+
+/** The months this person should check now, each with the team that asks first */
+function checksDue(mine: Mine, memberId: string): { month: string; team: Team }[] {
+  const theirs = mine.teams.filter((t) => t.people.some((p) => p.memberId === memberId));
+  const months = monthsToCheck(
+    theirs.map((t) => ({ planDay: t.planDay, askedMonths: mine.asks.filter((a) => a.teamId === t.id).map((a) => a.month) })),
+    mine.checked,
+  );
+  return months.map((month) => ({
+    month,
+    team: theirs.find((t) => mine.asks.some((a) => a.teamId === t.id && a.month === month)) ?? theirs.find((t) => t.planDay != null) ?? theirs[0],
+  })).filter((x) => !!x.team);
 }
 
 /**
@@ -110,6 +139,7 @@ export function ServingPage({ church }: { church: MyChurch }) {
     return e && new Date(e.startsAt).getTime() > now;
   }) : [];
   const myOpenSwap = (p: Place) => mine?.swaps.find((x) => x.placeId === p.id && x.state === 'open' && x.askedBy === church.memberId);
+  const toCheck = mine ? checksDue(mine, church.memberId) : [];
 
   // The buttons in an email: "I'll be there" answers at once; "I can't" opens the card to say why
   const answerParam = params.get('answer');
@@ -129,6 +159,12 @@ export function ServingPage({ church }: { church: MyChurch }) {
     if (comingParam === 'yes') void answerPlace(p.id, true).then(() => (toast.success('Thank you. Your leader sees you’re coming.'), load()), say);
     else setCantFirst(p.id);
   }, [mine, answerParam, comingParam, setParams, load]);
+  // "Check January" in an email opens the away days at that month
+  const navigate = useNavigate();
+  const checkParam = params.get('check');
+  useEffect(() => {
+    if (checkParam && /^\d{4}-\d{2}$/.test(checkParam)) navigate(`/online/away?check=${checkParam}`, { replace: true });
+  }, [checkParam, navigate]);
   const swapParam = params.get('swap');
   useEffect(() => {
     if (!mine || !swapParam) return;
@@ -181,7 +217,32 @@ export function ServingPage({ church }: { church: MyChurch }) {
           {asked.map((p) => (
             <Ask key={p.id} place={p} event={ev(p.eventId)!} position={pos(p)} team={team(p)} asker={p.askedBy ? mine.names[p.askedBy] : undefined} startCant={cantFirst === p.id} onDone={() => void load()} />
           ))}
-          {asked.length === 0 && canTake.length === 0 && (
+          {toCheck.map(({ month, team: t }) => (
+            <div key={month} className="on-ask" data-online-check-card={month}>
+              <span className="who">
+                {t.name}
+                {t.planDay ? ` plans ${monthHeading(month)} on the ${ordinal(t.planDay)}` : ` is planning ${monthHeading(month)}`}
+              </span>
+              <span className="on-big">Are you away any day in {monthHeading(month)}?</span>
+              <span className="d" style={{ fontSize: 14, color: 'var(--s-ink-2)' }}>
+                Add the days you’re away, so you’re not asked then. Nobody sees why, unless you share it.
+              </span>
+              <span className="row">
+                <Link to={`/online/away?check=${month}`} className="st-btn primary" style={{ textDecoration: 'none' }} data-online-check-add>
+                  Add away days
+                </Link>
+                <button
+                  type="button"
+                  className="st-btn"
+                  onClick={() => void checkMonth(church.memberId, month).then(() => (toast.success(`Thank you. Your leaders see you’ve checked ${monthHeading(month)}.`), load()), say)}
+                  data-online-check-none
+                >
+                  I’m not away in {monthHeading(month)}
+                </button>
+              </span>
+            </div>
+          ))}
+          {asked.length === 0 && canTake.length === 0 && toCheck.length === 0 && (
             <div className="on-card">
               <span className="t">Nothing to answer</span>
               <span className="d">When a leader asks you to serve, it shows here with I’ll be there and I can’t.</span>
@@ -426,9 +487,11 @@ export function AwayPage({ church }: { church: MyChurch }) {
   const navigate = useNavigate();
   const forId = params.get('for') ?? church.memberId;
   const forSelf = forId === church.memberId;
+  const checkParam = params.get('check');
   const [mine, setMine] = useState<Mine | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [month, setMonth] = useState(monthOf(new Date()));
+  const [month, setMonth] = useState(checkParam && /^\d{4}-\d{2}$/.test(checkParam) ? checkParam : monthOf(new Date()));
+  const [restDay, setRestDay] = useState('');
   const [adding, setAdding] = useState(false);
   const [most, setMost] = useState<number | null | undefined>(undefined);
   const [sure, setSure] = useState<string | null>(null);
@@ -448,6 +511,16 @@ export function AwayPage({ church }: { church: MyChurch }) {
 
   const who = forSelf ? null : (mine?.names[forId] ?? 'them');
   const myTeams = (mine?.teams ?? []).filter((t) => t.people.some((p) => p.memberId === forId));
+  const resting = myTeams.flatMap((t) => t.people).find((p) => p.memberId === forId)?.restingUntil ?? null;
+  // The month being checked: from the email or the Serving card, or any month a team is asking about now
+  const due = mine ? checksDue(mine, forId).map((x) => x.month) : [];
+  const checking = checkParam && /^\d{4}-\d{2}$/.test(checkParam) ? checkParam : due[0] ?? null;
+  const checkedIt = !!checking && !!mine?.checked.includes(checking);
+  const check = (m: string, done: boolean) =>
+    void checkMonth(forId, m, done).then(
+      () => (toast.success(done ? (forSelf ? `Thank you. Your leaders see you’ve checked ${monthHeading(m)}.` : `${who}’s away days for ${monthHeading(m)} are checked.`) : 'Taken back: it shows as not checked yet.'), load()),
+      say,
+    );
   const marks = useMemo(() => (mine ? awayDaysInMonth(mine.away, month) : new Map<string, DayPart>()), [mine, month]);
   const serving = useMemo(() => {
     const m = new Map<string, string>();
@@ -485,6 +558,29 @@ export function AwayPage({ church }: { church: MyChurch }) {
         <h1 className="on-big">{forSelf ? 'When I can serve' : `When ${who} can serve`}</h1>
         <p className="on-sub">{forSelf ? 'For every team you’re on. You’re never asked on a day you’re away.' : `${who} has no phone: you add their away days for them.`}</p>
       </span>
+      {checking && (
+        <div className={checkedIt ? 'on-card' : 'on-ask'} data-online-checking={checking}>
+          {checkedIt ? (
+            <>
+              <span className="t">✓ {monthHeading(checking)} is checked</span>
+              <span className="d">{forSelf ? 'Your leaders see it. Add more away days any time; you won’t be asked on them.' : `${who}’s leaders see it.`}</span>
+              <button type="button" className="st-btn ghost" style={{ justifySelf: 'start' }} onClick={() => check(checking, false)} data-online-uncheck-month>
+                Take it back
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="who">Checking {monthHeading(checking)}</span>
+              <span className="on-big">{forSelf ? `Add any day you’re away in ${monthHeading(checking)}, then say you’ve checked.` : `Add ${who}’s away days in ${monthHeading(checking)}, then say they’re checked.`}</span>
+              <span className="row">
+                <button type="button" className="st-btn primary" onClick={() => check(checking, true)} data-online-check-month>
+                  {forSelf ? `I’ve checked ${monthHeading(checking)}` : `${monthHeading(checking)} is checked`}
+                </button>
+              </span>
+            </>
+          )}
+        </div>
+      )}
       <div className="on-card">
         <span className="on-head" style={{ alignItems: 'center' }}>
           <b>{monthName(month)}</b>
@@ -570,7 +666,7 @@ export function AwayPage({ church }: { church: MyChurch }) {
       )}
 
       {adding ? (
-        <AddAway memberId={forId} forSelf={forSelf} teams={myTeams} mine={mine} onDone={(saved) => (setAdding(false), saved ? void load() : undefined)} />
+        <AddAway memberId={forId} forSelf={forSelf} teams={myTeams} mine={mine} start={checking && !checkedIt ? `${checking}-01` : undefined} onDone={(saved) => (setAdding(false), saved ? void load() : undefined)} />
       ) : (
         <button type="button" className="st-btn primary on-wide-btn" onClick={() => setAdding(true)} data-online-add-away>
           Add away days
@@ -606,15 +702,49 @@ export function AwayPage({ church }: { church: MyChurch }) {
           </div>
         </div>
       )}
+
+      <div className="on-card" data-online-resting>
+        {resting ? (
+          <>
+            <span className="t" data-online-resting-words>
+              {restingWords(resting)}
+            </span>
+            <span className="d">{forSelf ? 'No leader asks you to serve until then. Your places already planned stay as they are.' : `No leader asks ${who} to serve until then.`}</span>
+            <button type="button" className="st-btn" style={{ justifySelf: 'start' }} onClick={() => void restUntil(forId, null).then(() => (toast.success(forSelf ? 'Welcome back. Leaders can ask you again.' : `Leaders can ask ${who} again.`), load()), say)} data-online-serve-again>
+              {forSelf ? 'Serve again now' : `${who} serves again now`}
+            </button>
+          </>
+        ) : (
+          <>
+            <span className="t">Rest from serving</span>
+            <span className="d">{forSelf ? 'For a while, on every team: a new baby, exams, or simply rest. Leaders see you’re resting and until when, not why.' : `For a while, on every team. Leaders see ${who} is resting and until when.`}</span>
+            <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
+              <label className="on-field" style={{ flex: '1 1 160px' }}>
+                Until
+                <input className="st-input" type="date" value={restDay} min={addDays(dayOf(new Date()), 1)} max={addDays(dayOf(new Date()), 366)} onChange={(e) => setRestDay(e.target.value)} data-online-rest-until />
+              </label>
+              <button
+                type="button"
+                className="st-btn"
+                disabled={!restDay}
+                onClick={() => void restUntil(forId, restDay).then(() => (toast.success(`${forSelf ? 'You’re resting' : `${who} is resting`} until ${dayMonth(restDay)}. Nobody is asked to serve before then.`), setRestDay(''), load()), say)}
+                data-online-rest
+              >
+                Rest until then
+              </button>
+            </span>
+          </>
+        )}
+      </div>
     </div>
   );
 }
 
-function AddAway({ memberId, forSelf, teams, mine, onDone }: { memberId: string; forSelf: boolean; teams: Team[]; mine: Mine; onDone: (saved: boolean) => void }) {
+function AddAway({ memberId, forSelf, teams, mine, start, onDone }: { memberId: string; forSelf: boolean; teams: Team[]; mine: Mine; start?: string; onDone: (saved: boolean) => void }) {
   const today = dayOf(new Date());
   const [kind, setKind] = useState<Kind>('days');
-  const [from, setFrom] = useState(today);
-  const [to, setTo] = useState(today);
+  const [from, setFrom] = useState(start && start > today ? start : today);
+  const [to, setTo] = useState(start && start > today ? start : today);
   const [part, setPart] = useState<Exclude<DayPart, 'all_day'>>('evening');
   const [repeat, setRepeat] = useState<Exclude<Repeat, 'none'>>('monthly_same_weekday');
   const [repeatPart, setRepeatPart] = useState<DayPart>('all_day');
