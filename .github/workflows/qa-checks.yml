@@ -191,6 +191,11 @@ jobs:
           npx esbuild tools/checks/online-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-check.cjs --log-level=error
           node /tmp/online-check.cjs
 
+      - name: "CHECK 28: Who serves when: away days that repeat, open places filled fairly, nobody away, busy or past their most"
+        run: |
+          npx esbuild tools/checks/online-teams-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-teams-check.cjs --log-level=error
+          node /tmp/online-teams-check.cjs
+
       - name: QA Summary
         if: success()
         run: |
