@@ -917,7 +917,16 @@ AFTER = {
                 "Switch off **Add the church’s welcome and closing to this one** to send this sermon alone.",
                 "The places it goes, ticked as this computer usually does. Untick one to leave it out this time.",
                 "**Send to … places** makes the episode (an MP3 with its title, the church’s name and its chapters inside) and sends it. **✓ Saved** shows where it went; the folder button shows the file.",
-                "A host that takes no episodes from other apps, like Spotify for Creators, shows **Get it ready**. **Save it somewhere else…** saves one more copy where you choose.",
+                "A host that takes no episodes from other apps, like Spotify for Creators, or one not connected yet, shows **Get it ready**. **Save it somewhere else…** saves one more copy where you choose.",
+            ],
+        },
+        {
+            "img": "after-10-sent",
+            "caption": "Sent straight to your podcast host",
+            "steps": [
+                "A connected host (Buzzsprout, Transistor, Podbean, Captivate or Podigee) gets the episode straight away: **Sending · 45%** while it goes up, then **✓ Sent as a draft**, waiting there for someone to publish it.",
+                "Or **✓ Published**, as chosen in Settings → Podcast. Podcast apps pick it up from your host.",
+                "Open the episode’s page at the host, when the host gives one. A copy is always kept on this computer too.",
             ],
         },
         {
@@ -971,10 +980,22 @@ AFTER = {
                 "**Add where your podcast is**: Buzzsprout, Transistor, Podbean, Captivate, Spreaker, Podigee, Spotify for Creators, another host, or another folder. Apple Podcasts, Spotify and YouTube Music list your podcast from your host’s feed, so your host is enough.",
             ],
         },
+        {
+            "img": "after-9-connect",
+            "caption": "Settings → Podcast: connect your podcast host",
+            "steps": [
+                "A connected host says where each sermon goes: **Sent straight to “…” on Buzzsprout, as a draft to check.**",
+                "**Your podcast**: which of your podcasts there it goes to.",
+                "**Send each sermon**: **As a draft to check** (someone publishes it there) or **Published**.",
+                "**Disconnect** asks once, then removes the key from this computer. Nothing changes at the host.",
+                "To connect, paste what the host gives you (the hint says where to find it in your account): a token or API key, or two parts for Podbean and Captivate. It is kept on this computer and only ever sent to that host.",
+                "**Connect and check** asks the host before anything is kept. A wrong key is said under the field.",
+            ],
+        },
     ],
     "points": [
         "**Settings → Listening → AI** is where you choose the AI. Voice Verses uses it only for what you ask; recognising described verses during the service is a separate switch there.",
-        "Sending straight to Buzzsprout, Transistor, Podbean and Podigee is coming next; until then, use **Get it ready** for any host.",
+        "Buzzsprout, Transistor, Podbean, Captivate and Podigee are sent straight to once connected. Spreaker only takes episodes from apps it has registered, and Spotify for Creators from none: use **Get it ready** for those. If a host can’t take it (the key changed, the plan ran out), the page says why and **Get it ready** still works.",
         "Voice Verses keeps what it listens to: the desk, or the preacher’s laptop when the booth listens to it. With listening in the cloud, nothing is kept.",
         "A recording shorter than 20 seconds isn’t kept. If the computer stops in the middle, the recording is mended the next time you open this page.",
     ],

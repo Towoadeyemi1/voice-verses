@@ -23,7 +23,7 @@ export interface Review {
   /** Where sermons go (1.19.37): the welcome and closing left off this one */
   plain?: boolean;
   /** Places this sermon was sent or made ready for, by place id */
-  sent?: Record<string, { at: string; path?: string }>;
+  sent?: Record<string, { at: string; path?: string; state?: 'draft' | 'published'; url?: string }>;
 }
 
 export interface StoredSession extends RecordingSession {

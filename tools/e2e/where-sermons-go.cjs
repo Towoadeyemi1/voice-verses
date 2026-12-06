@@ -94,7 +94,7 @@ const hasFfmpeg = (() => {
   check('every host in the approved mock-up can be added, by name', hosts.join(' | ') === 'Buzzsprout | Transistor | Podbean | Captivate | Spreaker | Podigee | Spotify for Creators | Another host | Another folder', hosts.join(' | '));
   await win.locator('[data-add-place="buzzsprout"]').click();
   let added = (await place()).places.at(-1);
-  check('Buzzsprout is added by name with its page, made ready until it is sent straight', added.kind === 'buzzsprout' && added.name === 'Buzzsprout' && added.url === 'https://www.buzzsprout.com/' && /next update/.test(await win.locator(`[data-podcast-place="${added.id}"]`).innerText()));
+  check('Buzzsprout is added by name with its page, made ready until it is sent straight', added.kind === 'buzzsprout' && added.name === 'Buzzsprout' && added.url === 'https://www.buzzsprout.com/' && /Not connected yet/.test(await win.locator(`[data-podcast-place="${added.id}"]`).innerText()));
   await win.evaluate((id) => {
     const s = JSON.parse(localStorage.getItem('podcast-settings'));
     s.places = s.places.filter((p) => p.id !== id);

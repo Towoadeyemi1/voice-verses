@@ -122,6 +122,16 @@ contextBridge.exposeInMainWorld('voiceVerses', {
     saveAs: (request) => invoke('podcast:save-as', request),
     showFile: (path) => invoke('podcast:show-file', path),
     openPage: (url) => invoke('podcast:open-page', url),
+    hostsConnected: () => invoke('podcast:hosts-connected'),
+    connectHost: (kind, key) => invoke('podcast:hosts-connect', kind, key),
+    hostPodcasts: (kind) => invoke('podcast:hosts-podcasts', kind),
+    forgetHost: (kind) => invoke('podcast:hosts-forget', kind),
+    send: (request) => invoke('podcast:send', request),
+    onSendProgress: (callback) => {
+      const listener = (_event, progress) => callback(progress);
+      ipcRenderer.on('podcast:send-progress', listener);
+      return () => ipcRenderer.removeListener('podcast:send-progress', listener);
+    },
   },
   proPresenter: {
     status: (connection) => invoke('propresenter:status', connection),

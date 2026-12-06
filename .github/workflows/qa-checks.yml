@@ -178,6 +178,11 @@ jobs:
           npx esbuild tools/checks/checklist-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/checklist-check.cjs --log-level=error
           node /tmp/checklist-check.cjs
 
+      - name: "CHECK 25: Sent straight to the podcast host: each key only to its host, the whole sound, a draft or published, refusals in words"
+        run: |
+          npx esbuild tools/checks/podcast-hosts-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/podcast-hosts-check.cjs --log-level=error
+          node /tmp/podcast-hosts-check.cjs
+
       - name: QA Summary
         if: success()
         run: |

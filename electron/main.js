@@ -3,6 +3,7 @@ import { app, BrowserWindow, dialog, ipcMain, powerMonitor, protocol, shell, sys
 import { fileURLToPath, pathToFileURL } from 'url';
 import { dirname, isAbsolute, join } from 'path';
 import * as secrets from './secrets.js';
+import * as podcastHosts from './podcastHosts.js';
 import * as library from './library.js';
 import * as proPresenter from './propresenter.js';
 import * as linkedText from './linkedText.js';
@@ -299,6 +300,41 @@ handle('podcast:save-as', async (request, event) => {
 handle('podcast:show-file', (path) => {
   if (savedEpisodes.has(path)) shell.showItemInFolder(path);
 });
+// Sent straight to the church's podcast host (part C2, 1.19.40; D52): its key checked, then kept here
+// (secrets.js) and only ever sent to that host's API by podcastHosts.js
+const hostKind = (kind) => {
+  if (!podcastHosts.isHost(kind)) throw new Error('Voice Verses can’t send episodes to that host');
+  return kind;
+};
+handle('podcast:hosts-connected', async () => Object.fromEntries(await Promise.all(Object.keys(podcastHosts.HOST_NAMES).map(async (k) => [k, await secrets.hasSecret(k)]))));
+handle('podcast:hosts-connect', async (kind, key) => {
+  const value = String(key ?? '').trim();
+  const list = await podcastHosts.podcastsFor(hostKind(kind), value);
+  await secrets.setSecret(kind, value);
+  return list;
+});
+handle('podcast:hosts-podcasts', async (kind) => podcastHosts.podcastsFor(hostKind(kind), await secrets.hostKey(kind)));
+handle('podcast:hosts-forget', (kind) => secrets.clearSecret(hostKind(kind)));
+handle('podcast:send', async (request, event) => {
+  if (!madeEpisodes.has(request?.file)) throw new Error('Make the episode again, then send it');
+  const kind = hostKind(request?.kind);
+  const sender = event.sender;
+  const placeId = String(request?.placeId ?? '');
+  return podcastHosts.send(
+    kind,
+    await secrets.hostKey(kind),
+    {
+      file: request.file,
+      podcastId: String(request?.podcastId ?? ''),
+      title: String(request?.title ?? '').slice(0, 300),
+      description: String(request?.description ?? '').slice(0, 20000),
+      author: String(request?.author ?? '').slice(0, 200),
+      chapters: Array.isArray(request?.chapters) ? request.chapters.slice(0, 200).map((c) => ({ at: Number(c?.at), title: String(c?.title ?? '').slice(0, 200) })) : [],
+      publish: request?.publish === true,
+    },
+    (fraction) => !sender.isDestroyed() && sender.send('podcast:send-progress', { placeId, fraction }),
+  );
+});
 // A host's own upload page, in the browser (https only)
 handle('podcast:open-page', (url) => {
   const u = new URL(String(url));
@@ -392,6 +428,7 @@ function apiSpec(name) {
 app.whenReady().then(async () => {
   recordings.init(join(app.getPath('userData'), 'recordings'));
   episode.init(join(app.getPath('userData'), 'podcast'));
+  podcastHosts.configure({ userAgent: `Voice Verses/${app.getVersion()} (church presentation app)` });
   // vv-recording://audio/<id> is a sermon; vv-recording://sound/<id> a welcome or closing recording
   protocol.handle(recordings.SCHEME, (request) => {
     const url = new URL(request.url);

@@ -478,3 +478,11 @@
 .vvs .st-log li:first-child { border-top: 0; }
 .vvs .st-log li > span:first-child { color: var(--s-ink-2); font-variant-numeric: tabular-nums; }
 .vvs .st-log b { font-weight: 650; }
+
+/* Settings → Podcast: connecting a host sent straight to (1.19.40, approved mock-up where-sermons-go.html, screen 3) */
+.vvs .pd-connect { flex-basis: 100%; display: grid; gap: 10px; margin-top: 4px; padding: 14px 16px; border-radius: 14px; background: var(--s-fill); }
+.vvs .pd-connect-h { font-size: 15px; font-weight: 650; color: var(--s-ink); }
+.vvs .pd-fields { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.vvs .pd-field { display: grid; gap: 6px; font-size: 13px; font-weight: 650; color: var(--s-ink-2); min-width: 0; }
+.vvs .pd-field .st-input { width: 300px; max-width: 100%; min-height: 36px; }
+.vvs .pd-connect .st-hint { margin: 0; }

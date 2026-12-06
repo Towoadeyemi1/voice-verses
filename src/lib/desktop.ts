@@ -324,6 +324,15 @@ export interface DesktopBridge {
     showFile(path: string): Promise<void>;
     /** Opens an https page in the browser */
     openPage(url: string): Promise<void>;
+    /** Sent straight to a podcast host (1.19.40; older desktop versions don't have these): which hosts have a key here */
+    hostsConnected?(): Promise<Partial<Record<SendHost, boolean>>>;
+    /** Checks the key with the host and keeps it if it works; the podcasts it can send to */
+    connectHost?(kind: SendHost, key: string): Promise<HostPodcast[]>;
+    hostPodcasts?(kind: SendHost): Promise<HostPodcast[]>;
+    forgetHost?(kind: SendHost): Promise<void>;
+    /** Sends a made episode to the host, as a draft or published */
+    send?(request: { file: string; kind: SendHost; placeId: string; podcastId: string; title: string; description: string; author?: string; chapters: { at: number; title: string }[]; publish: boolean }): Promise<SentEpisode>;
+    onSendProgress?(callback: (progress: { placeId: string; fraction: number }) => void): () => void;
   };
   proPresenter: {
     status(connection: ProPresenterConnection): Promise<ProPresenterStatus>;
@@ -423,6 +432,21 @@ export interface PodcastSound {
   id: string;
   name: string;
   seconds: number;
+}
+
+/** The hosts Voice Verses sends episodes straight to (1.19.40) */
+export type SendHost = 'buzzsprout' | 'transistor' | 'podbean' | 'podigee' | 'captivate';
+
+export interface HostPodcast {
+  id: string;
+  title: string;
+}
+
+export interface SentEpisode {
+  id: string;
+  /** Its page, when the host gives one */
+  url?: string;
+  state: 'draft' | 'published';
 }
 
 export interface MadeEpisode {

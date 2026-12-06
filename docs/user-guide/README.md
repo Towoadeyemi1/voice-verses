@@ -675,7 +675,15 @@ While Voice Verses listens, it keeps the sermon on this computer: the sound, eve
 3. Switch off **Add the church’s welcome and closing to this one** to send this sermon alone.
 4. The places it goes, ticked as this computer usually does. Untick one to leave it out this time.
 5. **Send to … places** makes the episode (an MP3 with its title, the church’s name and its chapters inside) and sends it. **✓ Saved** shows where it went; the folder button shows the file.
-6. A host that takes no episodes from other apps, like Spotify for Creators, shows **Get it ready**. **Save it somewhere else…** saves one more copy where you choose.
+6. A host that takes no episodes from other apps, like Spotify for Creators, or one not connected yet, shows **Get it ready**. **Save it somewhere else…** saves one more copy where you choose.
+
+### Sent straight to your podcast host
+
+![Sent straight to your podcast host](img/after-10-sent.jpg)
+
+1. A connected host (Buzzsprout, Transistor, Podbean, Captivate or Podigee) gets the episode straight away: **Sending · 45%** while it goes up, then **✓ Sent as a draft**, waiting there for someone to publish it.
+2. Or **✓ Published**, as chosen in Settings → Podcast. Podcast apps pick it up from your host.
+3. Open the episode’s page at the host, when the host gives one. A copy is always kept on this computer too.
 
 ### Get it ready for Spotify for Creators, or any other host
 
@@ -723,10 +731,21 @@ While Voice Verses listens, it keeps the sermon on this computer: the sound, eve
 3. A host made ready, with its own welcome and closing. **Ticked each time** decides whether it is ticked when you send.
 4. **Add where your podcast is**: Buzzsprout, Transistor, Podbean, Captivate, Spreaker, Podigee, Spotify for Creators, another host, or another folder. Apple Podcasts, Spotify and YouTube Music list your podcast from your host’s feed, so your host is enough.
 
+### Settings → Podcast: connect your podcast host
+
+![Settings → Podcast: connect your podcast host](img/after-9-connect.jpg)
+
+1. A connected host says where each sermon goes: **Sent straight to “…” on Buzzsprout, as a draft to check.**
+2. **Your podcast**: which of your podcasts there it goes to.
+3. **Send each sermon**: **As a draft to check** (someone publishes it there) or **Published**.
+4. **Disconnect** asks once, then removes the key from this computer. Nothing changes at the host.
+5. To connect, paste what the host gives you (the hint says where to find it in your account): a token or API key, or two parts for Podbean and Captivate. It is kept on this computer and only ever sent to that host.
+6. **Connect and check** asks the host before anything is kept. A wrong key is said under the field.
+
 **Good to know**
 
 - **Settings → Listening → AI** is where you choose the AI. Voice Verses uses it only for what you ask; recognising described verses during the service is a separate switch there.
-- Sending straight to Buzzsprout, Transistor, Podbean and Podigee is coming next; until then, use **Get it ready** for any host.
+- Buzzsprout, Transistor, Podbean, Captivate and Podigee are sent straight to once connected. Spreaker only takes episodes from apps it has registered, and Spotify for Creators from none: use **Get it ready** for those. If a host can’t take it (the key changed, the plan ran out), the page says why and **Get it ready** still works.
 - Voice Verses keeps what it listens to: the desk, or the preacher’s laptop when the booth listens to it. With listening in the cloud, nothing is kept.
 - A recording shorter than 20 seconds isn’t kept. If the computer stops in the middle, the recording is mended the next time you open this page.
 
