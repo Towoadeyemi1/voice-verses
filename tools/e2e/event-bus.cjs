@@ -15,7 +15,7 @@ const { OUT, launch, check, done } = require('./lib.cjs');
 
   const first = await bus();
   check('every module registered (twelve, with Planning Center and Checklists)', first.modules.length === 12 && first.modules.includes('propresenter') && first.modules.includes('planningcenter') && first.modules.includes('checklists'), first.modules.join(','));
-  check('each announced itself', first.events.filter((e) => e.name === 'module.registered').length === 11);
+  check('each announced itself', first.events.filter((e) => e.name === 'module.registered').length === 12);
 
   // Take a verse
   await win.locator('[data-guide="search"]').click();
