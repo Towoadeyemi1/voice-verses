@@ -1225,7 +1225,7 @@ ONLINE_TEAMS = {
                 "A day away (for every team, or one team only).",
                 "A day they serve.",
                 "Away days in words: days, part of a day (“Wednesday evenings”), repeats (the first Sunday of every month, every other Sunday, every Wednesday) until a date, or for a while. **Only they see why** unless they let their leaders see it.",
-                "**Add away days**. Away on a day they already said yes to? It says so, and **Save, and say I can’t** tells the leader.",
+                "**Add away days**. Away on a day they already said yes to? It says so: **Save, and find a swap** asks everyone in that position, or **Save, and say I can’t** tells the leader.",
             ],
         },
     ],
@@ -1236,6 +1236,63 @@ ONLINE_TEAMS = {
     ],
 }
 _insert_after("online", ONLINE_TEAMS)
+
+ONLINE_MESSAGES = {
+    "id": "online-messages",
+    "title": "Messages, swaps and email",
+    "intro": "Leaders write once to the whole team, everyone serving at one service, one position, the leaders or one person. Everyone reads it in the app, and by email if they chose. Someone who can’t keep a place asks for a **swap**, and whoever takes it is in the place at once; the leader sees every change.",
+    "figures": [
+        {
+            "img": "online-9-messages",
+            "caption": "Messages to a team (Teams → a team → Messages, or the Messages tab)",
+            "steps": [
+                "Who wrote it, to whom (“to everyone serving Sun 13 Dec”) and when. Pinned messages stay at the top.",
+                "Who has read it, and when you asked, who is coming. Only the writer and the team’s leaders see this.",
+                "**Remind** emails those who haven’t read it yet.",
+                "Replies go to everyone the message went to.",
+                "**To**: the whole team, those serving on one service, one position, the leaders, or one person.",
+                "**Attach the run sheet**: the service’s parts and times, sent by the booth. **Ask who is coming** adds I’m coming / I can’t.",
+                "**Send to N people**. Afterwards it says who was emailed, and who sees it in the app only (they chose the app only, or have no email).",
+            ],
+        },
+        {
+            "img": "online-10-message-phone",
+            "caption": "A message on a phone",
+            "steps": [
+                "Who wrote it and to whom; **New** until it has been seen.",
+                "**Run sheet**: open it.",
+                "Each part at its time.",
+                "**Reply**, to everyone it went to.",
+            ],
+        },
+        {
+            "img": "online-11-swap",
+            "caption": "A swap to take",
+            "steps": [
+                "Who asks. They asked everyone in that position who is free then, or just you.",
+                "The place, the day, and why if they said.",
+                "**I’ll take it**: the place is yours, you’re coming, and they and the leader are told.",
+            ],
+        },
+        {
+            "img": "online-12-swaps",
+            "caption": "Swaps on Who serves when, for the leader",
+            "steps": [
+                "Who is looking for a swap, and when the place opens for you if nobody takes it (a week before). Nothing is taken off without you knowing.",
+                "**Find someone now** ends the swap and opens that place, so you choose. Or **Wait for the swap**.",
+                "The place says “looking for a swap”. A swap taken shows **Swapped**, with who took it.",
+                "**Send** also emails each person asked, with **I’ll be there** and **I can’t** in it.",
+            ],
+        },
+    ],
+    "points": [
+        "To ask for a swap: **Serving** → your place → **Find a swap**. Ask anyone in that position, or one person, and say why if you like. You stay on it until someone takes it; **I’ll keep it** if plans change.",
+        "**Me → How you hear**: requests, messages and swaps are always in the app; **By email too** is on unless you turn it off.",
+        "Email comes from your church’s own email service, set up once by whoever looks after Voice Verses Online (see `supabase/README.md`). Until then everything is in the app, and it says so.",
+        "Someone without a phone isn’t sent messages; their leader tells them.",
+    ],
+}
+_insert_after("online-teams", ONLINE_MESSAGES)
 
 _settings = _sec("settings")["figures"]
 _settings.insert([f["img"] for f in _settings].index("settings-3-listening") + 1, {
@@ -1392,6 +1449,7 @@ FEATURES = [
     ("Checklists before the service: who is ready, ticking, can't do this one, ticked by the app", "checklists"),
     ("Voice Verses Online: put the church online, invite people, join on a phone, the booth connected", "online"),
     ("Teams and who serves when: teams and leaders, filling the open places, answering on a phone, away days", "online-teams"),
+    ("Messages, swaps and email: write once to a team, who read it, swaps taken in one tap", "online-messages"),
     ("Features and presets", "settings"),
     ("Microphone, desk channel and sound check", "settings"),
     ("Speech engines: on this computer, browser, OpenAI", "settings"),

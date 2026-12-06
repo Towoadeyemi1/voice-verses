@@ -23,12 +23,13 @@ How to use every part of Voice Verses, step by step. The numbers in each picture
 - [16. Checklists before the service](#checklists)
 - [17. Voice Verses Online](#online)
 - [18. Teams and who serves when](#online-teams)
-- [19. Settings, page by page](#settings)
-- [20. spirit: let it run the service](#spirit)
-- [21. Plan your services](#planning)
-- [22. Media, the Screens page and Presenter](#pages)
-- [23. Training](#training)
-- [24. What the room sees](#room)
+- [19. Messages, swaps and email](#online-messages)
+- [20. Settings, page by page](#settings)
+- [21. spirit: let it run the service](#spirit)
+- [22. Plan your services](#planning)
+- [23. Media, the Screens page and Presenter](#pages)
+- [24. Training](#training)
+- [25. What the room sees](#room)
 - [Keyboard](#keyboard)
 - [When something goes wrong](#trouble)
 - [Every feature, and where to find it](#features)
@@ -952,7 +953,7 @@ Once your church is online, **Teams** holds its serving teams, each with its own
 1. A day away (for every team, or one team only).
 2. A day they serve.
 3. Away days in words: days, part of a day (“Wednesday evenings”), repeats (the first Sunday of every month, every other Sunday, every Wednesday) until a date, or for a while. **Only they see why** unless they let their leaders see it.
-4. **Add away days**. Away on a day they already said yes to? It says so, and **Save, and say I can’t** tells the leader.
+4. **Add away days**. Away on a day they already said yes to? It says so: **Save, and find a swap** asks everyone in that position, or **Save, and say I can’t** tells the leader.
 
 **Good to know**
 
@@ -960,9 +961,60 @@ Once your church is online, **Teams** holds its serving teams, each with its own
 - Someone without a phone: their leader adds their away days (**Away days** beside their name) and answers for them (**Coming** or **Can’t** on their place).
 - Volunteers see their own teams’ schedules once sent, never a leader’s plan; leaders see the away days of their own team’s people, not why.
 
+<a id="online-messages"></a>
+
+## 19. Messages, swaps and email
+
+Leaders write once to the whole team, everyone serving at one service, one position, the leaders or one person. Everyone reads it in the app, and by email if they chose. Someone who can’t keep a place asks for a **swap**, and whoever takes it is in the place at once; the leader sees every change.
+
+### Messages to a team (Teams → a team → Messages, or the Messages tab)
+
+![Messages to a team (Teams → a team → Messages, or the Messages tab)](img/online-9-messages.jpg)
+
+1. Who wrote it, to whom (“to everyone serving Sun 13 Dec”) and when. Pinned messages stay at the top.
+2. Who has read it, and when you asked, who is coming. Only the writer and the team’s leaders see this.
+3. **Remind** emails those who haven’t read it yet.
+4. Replies go to everyone the message went to.
+5. **To**: the whole team, those serving on one service, one position, the leaders, or one person.
+6. **Attach the run sheet**: the service’s parts and times, sent by the booth. **Ask who is coming** adds I’m coming / I can’t.
+7. **Send to N people**. Afterwards it says who was emailed, and who sees it in the app only (they chose the app only, or have no email).
+
+### A message on a phone
+
+![A message on a phone](img/online-10-message-phone.jpg)
+
+1. Who wrote it and to whom; **New** until it has been seen.
+2. **Run sheet**: open it.
+3. Each part at its time.
+4. **Reply**, to everyone it went to.
+
+### A swap to take
+
+![A swap to take](img/online-11-swap.jpg)
+
+1. Who asks. They asked everyone in that position who is free then, or just you.
+2. The place, the day, and why if they said.
+3. **I’ll take it**: the place is yours, you’re coming, and they and the leader are told.
+
+### Swaps on Who serves when, for the leader
+
+![Swaps on Who serves when, for the leader](img/online-12-swaps.jpg)
+
+1. Who is looking for a swap, and when the place opens for you if nobody takes it (a week before). Nothing is taken off without you knowing.
+2. **Find someone now** ends the swap and opens that place, so you choose. Or **Wait for the swap**.
+3. The place says “looking for a swap”. A swap taken shows **Swapped**, with who took it.
+4. **Send** also emails each person asked, with **I’ll be there** and **I can’t** in it.
+
+**Good to know**
+
+- To ask for a swap: **Serving** → your place → **Find a swap**. Ask anyone in that position, or one person, and say why if you like. You stay on it until someone takes it; **I’ll keep it** if plans change.
+- **Me → How you hear**: requests, messages and swaps are always in the app; **By email too** is on unless you turn it off.
+- Email comes from your church’s own email service, set up once by whoever looks after Voice Verses Online (see `supabase/README.md`). Until then everything is in the app, and it says so.
+- Someone without a phone isn’t sent messages; their leader tells them.
+
 <a id="settings"></a>
 
-## 19. Settings, page by page
+## 20. Settings, page by page
 
 Open Settings with the gear. Everything saves as you change it; there is no Save button to forget. Screens and ProPresenter have their own sections above.
 
@@ -1039,7 +1091,7 @@ Open Settings with the gear. Everything saves as you change it; there is no Save
 
 <a id="spirit"></a>
 
-## 20. spirit: let it run the service
+## 21. spirit: let it run the service
 
 spirit learns how your church runs its service, gets the next thing ready, and earns your trust one move at a time. It never puts a verse up that wasn’t said.
 
@@ -1087,7 +1139,7 @@ spirit learns how your church runs its service, gets the next thing ready, and e
 
 <a id="planning"></a>
 
-## 21. Plan your services
+## 22. Plan your services
 
 Open **Services** from the page bar (or the service name on the live screen).
 
@@ -1151,7 +1203,7 @@ Open **Services** from the page bar (or the service name on the live screen).
 
 <a id="pages"></a>
 
-## 22. Media, the Screens page and Presenter
+## 23. Media, the Screens page and Presenter
 
 ### Media
 
@@ -1181,7 +1233,7 @@ Every slide of the service by section. Click one to show it; **Start presenting*
 
 <a id="training"></a>
 
-## 23. Training
+## 24. Training
 
 Short lessons on the real screens, in practice: nothing reaches the projector, the stream, the stage or ProPresenter. Each lesson and the demo first asks whether to play the guide’s voice. During a service the guide is never heard.
 
@@ -1219,7 +1271,7 @@ Short lessons on the real screens, in practice: nothing reaches the projector, t
 
 <a id="room"></a>
 
-## 24. What the room sees
+## 25. What the room sees
 
 ### The projector
 
@@ -1322,29 +1374,30 @@ The verse on a green key colour for the stream switcher. Over NDI it goes see-th
 | Checklists before the service: who is ready, ticking, can't do this one, ticked by the app | [16. Checklists before the service](#checklists) |
 | Voice Verses Online: put the church online, invite people, join on a phone, the booth connected | [17. Voice Verses Online](#online) |
 | Teams and who serves when: teams and leaders, filling the open places, answering on a phone, away days | [18. Teams and who serves when](#online-teams) |
-| Features and presets | [19. Settings, page by page](#settings) |
-| Microphone, desk channel and sound check | [19. Settings, page by page](#settings) |
-| Speech engines: on this computer, browser, OpenAI | [19. Settings, page by page](#settings) |
-| Test with a recording | [19. Settings, page by page](#settings) |
-| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [19. Settings, page by page](#settings) |
-| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [19. Settings, page by page](#settings) |
-| CCLI licence number | [19. Settings, page by page](#settings) |
-| Church logo | [19. Settings, page by page](#settings) |
-| Library folder and backup across computers | [19. Settings, page by page](#settings) |
-| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [19. Settings, page by page](#settings) |
-| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [20. spirit: let it run the service](#spirit) |
-| Moments on cue and sermon points | [20. spirit: let it run the service](#spirit) |
-| Services: calendar, new, import, save to a file, copy for next Sunday | [21. Plan your services](#planning) |
-| Service templates, ready-made orders, types of service | [21. Plan your services](#planning) |
-| The service editor: parts, slides, timers, reorder | [21. Plan your services](#planning) |
-| Make slides with AI | [21. Plan your services](#planning) |
-| Add from a file: PDF, PowerPoint, Word or text sermon notes | [21. Plan your services](#planning) |
-| Notes on the stage monitor (a slide’s or its part’s) | [21. Plan your services](#planning) |
-| Media: pictures, videos, SongSelect import, lyrics | [22. Media, the Screens page and Presenter](#pages) |
-| Presenter | [22. Media, the Screens page and Presenter](#pages) |
-| Training: Show me, Let me try, practice | [23. Training](#training) |
+| Messages, swaps and email: write once to a team, who read it, swaps taken in one tap | [19. Messages, swaps and email](#online-messages) |
+| Features and presets | [20. Settings, page by page](#settings) |
+| Microphone, desk channel and sound check | [20. Settings, page by page](#settings) |
+| Speech engines: on this computer, browser, OpenAI | [20. Settings, page by page](#settings) |
+| Test with a recording | [20. Settings, page by page](#settings) |
+| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [20. Settings, page by page](#settings) |
+| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [20. Settings, page by page](#settings) |
+| CCLI licence number | [20. Settings, page by page](#settings) |
+| Church logo | [20. Settings, page by page](#settings) |
+| Library folder and backup across computers | [20. Settings, page by page](#settings) |
+| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [20. Settings, page by page](#settings) |
+| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [21. spirit: let it run the service](#spirit) |
+| Moments on cue and sermon points | [21. spirit: let it run the service](#spirit) |
+| Services: calendar, new, import, save to a file, copy for next Sunday | [22. Plan your services](#planning) |
+| Service templates, ready-made orders, types of service | [22. Plan your services](#planning) |
+| The service editor: parts, slides, timers, reorder | [22. Plan your services](#planning) |
+| Make slides with AI | [22. Plan your services](#planning) |
+| Add from a file: PDF, PowerPoint, Word or text sermon notes | [22. Plan your services](#planning) |
+| Notes on the stage monitor (a slide’s or its part’s) | [22. Plan your services](#planning) |
+| Media: pictures, videos, SongSelect import, lyrics | [23. Media, the Screens page and Presenter](#pages) |
+| Presenter | [23. Media, the Screens page and Presenter](#pages) |
+| Training: Show me, Let me try, practice | [24. Training](#training) |
 | After the service: the sermon kept, trimmed, the podcast episode, notes and transcript | [14. After the service](#after) |
-| What the projector, stage and stream show | [24. What the room sees](#room) |
+| What the projector, stage and stream show | [25. What the room sees](#room) |
 | Keyboard | [Keyboard](#keyboard) |
 | When something goes wrong | [When something goes wrong](#trouble) |
 

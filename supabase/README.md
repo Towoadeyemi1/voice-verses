@@ -3,7 +3,7 @@
 Voice Verses Online (D46, D53) runs on one Supabase project shared by every church. This folder holds everything the database needs; nothing here is a secret.
 
 - `migrations/`: the tables, row-level security and functions, applied in name order.
-- `functions/`: the `invite` Edge Function (sends invitations; its code is in `functions/_shared/handlers.ts`, also run by the end-to-end tests).
+- `functions/`: the `invite` Edge Function (sends invitations) and `notify` (emails requests, team messages and swaps); their code is in `functions/_shared/handlers.ts`, also run by the end-to-end tests.
 - `templates/`: the sign-in and invitation emails.
 - `tests/`: who can see and change what, run as each kind of person (super admin, admin, team leader, volunteer, someone who asked to join, someone without a phone, another church, someone signed out). CI CHECK 26 runs them on Supabase's own Postgres image: `bash tools/checks/online-db-check.sh` (needs Docker).
 
@@ -16,7 +16,8 @@ Voice Verses Online (D46, D53) runs on one Supabase project shared by every chur
 5. **Authentication → Emails → Templates:** paste `templates/magic_link.html` into "Magic link", `templates/confirmation.html` into "Confirm signup" and `templates/invite.html` into "Invite user", with the subjects "Your code for Voice Verses Online" and "{{ .Data.church_name }} invited you to Voice Verses Online". Each carries the 6-digit code and a button.
    - Supabase's own email sender allows only a few emails an hour: set up **custom SMTP** (Authentication → Emails → SMTP settings) with the church's email service before inviting many people.
 6. **Edge Functions:** deploy `functions/invite` (`supabase functions deploy invite`, or paste it into the dashboard with `_shared/handlers.ts`), and add the secret `VV_SITE_URL` = the Voice Verses Online address. Supabase gives the function its URL and keys by itself.
-7. Give Voice Verses the project's URL and **anon** key through the secure form in a Claude session (never chat). The anon key is public by design; the **service-role key is never given to the app or put in this repository**.
+7. **Email for requests, messages and swaps:** deploy `functions/notify` the same way. It sends through the church's own email service: make an account at an email service with Resend's API (resend.com, or another with the same call), verify the church's domain there, and add the Edge Function secrets `VV_EMAIL_KEY` (that service's key), `VV_EMAIL_FROM` (e.g. `Grace Chapel <serving@gracechapel.org>`) and, for a service other than Resend, `VV_EMAIL_API` (its address for sending one email). Without them everything still works in the app, and the app says email isn't set up yet.
+8. Give Voice Verses the project's URL and **anon** key through the secure form in a Claude session (never chat). The anon key is public by design; the **service-role key is never given to the app or put in this repository**.
 
 ## Adding to it
 

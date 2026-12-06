@@ -6,6 +6,9 @@ import { Empty, Loading, Problem } from '@/components/states';
 import { Avatar } from '@/components/people/CodePad';
 import { people as loadMembers, type Member, type MyChurch } from '@/lib/online/api';
 import { colourFor } from '@/lib/online/invites';
+import { MessageBoard } from './Messages';
+import { notify, swaps as loadSwaps, withdrawSwap } from '@/lib/online/messages';
+import { emailWords, swapOpensBy, swapWords, type Swap } from '@/lib/online/messageWords';
 import {
   addEvent,
   addPosition,
@@ -216,7 +219,7 @@ function AddTeam({ church, taken, onDone }: { church: MyChurch; taken: string[];
 export function TeamPage({ church }: { church: MyChurch }) {
   const { id = '' } = useParams();
   const [params, setParams] = useSearchParams();
-  const show = params.get('show') === 'people' ? 'people' : 'schedule';
+  const show = params.get('show') === 'people' ? 'people' : params.get('show') === 'messages' ? 'messages' : 'schedule';
   const [team, setTeam] = useState<Team | null | undefined>(undefined);
   const [problem, setProblem] = useState<string | null>(null);
   const load = useCallback(async () => {
@@ -254,12 +257,21 @@ export function TeamPage({ church }: { church: MyChurch }) {
           <button type="button" aria-pressed={show === 'schedule'} onClick={() => setParams({})} data-online-show="schedule">
             Who serves when
           </button>
+          <button type="button" aria-pressed={show === 'messages'} onClick={() => setParams({ show: 'messages' })} data-online-show="messages">
+            Messages
+          </button>
           <button type="button" aria-pressed={show === 'people'} onClick={() => setParams({ show: 'people' })} data-online-show="people">
             People and positions
           </button>
         </span>
       </div>
-      {show === 'schedule' ? <Schedule church={church} team={team} runs={runs} /> : <TeamPeople church={church} team={team} runs={runs} onChanged={() => void load()} />}
+      {show === 'schedule' ? (
+        <Schedule church={church} team={team} runs={runs} />
+      ) : show === 'messages' ? (
+        <MessageBoard church={church} teamId={team.id} />
+      ) : (
+        <TeamPeople church={church} team={team} runs={runs} onChanged={() => void load()} />
+      )}
     </>
   );
 }
@@ -269,7 +281,8 @@ export function TeamPage({ church }: { church: MyChurch }) {
 function Schedule({ church, team, runs }: { church: MyChurch; team: Team; runs: boolean }) {
   const [params, setParams] = useSearchParams();
   const month = params.get('month') ?? monthOf(new Date());
-  const [data, setData] = useState<{ events: OnlineEvent[]; places: Place[]; away: AwayDay[]; elsewhere: Plan['elsewhere'] } | null>(null);
+  const [data, setData] = useState<{ events: OnlineEvent[]; places: Place[]; away: AwayDay[]; elsewhere: Plan['elsewhere']; swaps: Swap[] } | null>(null);
+  const [waiting, setWaiting] = useState<Set<string>>(new Set());
   const [problem, setProblem] = useState<string | null>(null);
   const [chosen, setChosen] = useState<{ eventId: string; positionId: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -283,12 +296,13 @@ function Schedule({ church, team, runs }: { church: MyChurch; team: Team; runs: 
       const until = new Date(y, m, 1);
       const ev = await loadEvents(church.churchId, from, until);
       const ids = ev.map((e) => e.id);
-      const [pl, aw, el] = await Promise.all([
+      const [pl, aw, el, sw] = await Promise.all([
         loadPlaces({ teamId: team.id, eventIds: ids }),
         runs ? awayDays(team.people.map((p) => p.memberId)) : Promise.resolve([] as AwayDay[]),
         runs ? servingElsewhere(team.id, from, until) : Promise.resolve([] as Plan['elsewhere']),
+        loadSwaps(church.churchId, [team.id]),
       ]);
-      setData({ events: ev, places: pl, away: aw, elsewhere: el });
+      setData({ events: ev, places: pl, away: aw, elsewhere: el, swaps: sw.filter((x) => pl.some((p) => p.id === x.placeId)) });
       setProblem(null);
     } catch (e) {
       setProblem((e as Error).message);
@@ -326,8 +340,10 @@ function Schedule({ church, team, runs }: { church: MyChurch; team: Team; runs: 
   const send = async () => {
     setBusy(true);
     try {
-      const n = await sendRequests(team.id, sending.map((p) => p.id));
-      toast.success(`${plural(n, 'person', 'people')} asked. They answer on their phone.`);
+      const ids = sending.map((p) => p.id);
+      const n = await sendRequests(team.id, ids);
+      const emailed = await notify('requests', ids);
+      toast.success(`${plural(n, 'person', 'people')} asked. ${emailWords(emailed, names)}`);
       await load();
     } catch (e) {
       say(e);
@@ -365,6 +381,13 @@ function Schedule({ church, team, runs }: { church: MyChurch; team: Team; runs: 
           : 'Who serves at each service this month, once the leaders have asked.'}
         {runs && due.length > 0 && ` ${plural(due.length, 'place')} should be asked by now: your team asks ${team.askWeeksAhead} weeks ahead.`}
       </p>
+      {runs && data && <Swaps team={team} data={data} names={names} hidden={waiting} onWait={(id) => setWaiting(new Set([...waiting, id]))} onFind={(swap) => {
+        const place = data.places.find((p) => p.id === swap.placeId);
+        void withdrawSwap(swap.id).then(() => {
+          if (place) setChosen({ eventId: place.eventId, positionId: place.positionId });
+          void load();
+        }, say);
+      }} />}
       {problem ? (
         <Problem title="Who serves when didn’t load" text={problem} action={{ label: 'Try again', onClick: () => void load() }} />
       ) : !data || !plan ? (
@@ -416,6 +439,7 @@ function Schedule({ church, team, runs }: { church: MyChurch; team: Team; runs: 
                                     <small className={w.tone === 'ok' ? 'on-ok' : undefined}>
                                       {w.state}
                                       {away && ` · away ${awayWords(away).when}`}
+                                      {p && data.swaps.some((x) => x.placeId === p.id && x.state === 'open') && ' · looking for a swap'}
                                     </small>
                                   )}
                                 </span>
@@ -479,6 +503,57 @@ function Schedule({ church, team, runs }: { church: MyChurch; team: Team; runs: 
 }
 
 /** Who goes in a place: everyone on the team, with why someone may not be right */
+/** Swaps on the team (screen 7): asked for, and taken. Nothing is taken off without the leader knowing. */
+function Swaps({ team, data, names, hidden, onWait, onFind }: { team: Team; data: { events: OnlineEvent[]; places: Place[]; swaps: Swap[] }; names: Record<string, string>; hidden: Set<string>; onWait: (id: string) => void; onFind: (s: Swap) => void }) {
+  const today = dayOf(new Date());
+  const open = data.swaps.filter((x) => x.state === 'open' && !hidden.has(x.id));
+  const taken = data.swaps.filter((x) => x.state === 'taken' && x.decidedAt && Date.now() - new Date(x.decidedAt).getTime() < 14 * 86_400_000);
+  if (!open.length && !taken.length) return null;
+  return (
+    <div className="on-lines" data-online-swaps>
+      {open.map((x) => {
+        const place = data.places.find((p) => p.id === x.placeId);
+        const event = place && data.events.find((e) => e.id === place.eventId);
+        const by = event ? swapOpensBy(event) : today;
+        return (
+          <div key={x.id} className="on-line" data-online-swap-open={names[x.askedBy] ?? ''}>
+            <span>
+              <span className="t">{swapWords(x, names, place, event, team.positions)}</span>
+              <span className="d">
+                {x.offeredTo ? `Asked ${names[x.offeredTo] ?? 'someone'}. ` : 'Asked everyone in that position. '}
+                {by <= today ? 'Nobody has taken it yet: the place is yours to fill.' : `If nobody takes it by ${shortDay(by)}, the place opens for you. Nothing is taken off without you knowing.`}
+              </span>
+            </span>
+            <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <button type="button" className="st-btn" onClick={() => onFind(x)} data-online-find-now>
+                Find someone now
+              </button>
+              {by > today && (
+                <button type="button" className="st-btn ghost" onClick={() => onWait(x.id)}>
+                  Wait for the swap
+                </button>
+              )}
+            </span>
+          </div>
+        );
+      })}
+      {taken.map((x) => {
+        const place = data.places.find((p) => p.id === x.placeId);
+        const event = place && data.events.find((e) => e.id === place.eventId);
+        return (
+          <div key={x.id} className="on-line" data-online-swap-taken>
+            <span>
+              <span className="t">{swapWords(x, names, place, event, team.positions)}</span>
+              <span className="d">Who serves when changed by itself. {x.takenBy ? names[x.takenBy] ?? 'They' : 'They'} said they’ll be there.</span>
+            </span>
+            <span className="st-pill accent">Swapped</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function PlacePicker({ team, plan, chosen, names, onChanged, onClose }: { team: Team; plan: Plan; chosen: { eventId: string; positionId: string }; names: Record<string, string>; onChanged: () => void; onClose: () => void }) {
   const event = plan.events.find((e) => e.id === chosen.eventId)!;
   const pos = team.positions.find((p) => p.id === chosen.positionId)!;

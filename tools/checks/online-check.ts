@@ -1,6 +1,6 @@
 /**
  * Checks Voice Verses Online's own code in Node (D53): invitations read from any pasted list, the
- * services a booth sends (8 weeks, never samples or templates, only names, times and types), and
+ * services a booth sends (8 weeks, never samples or templates, only names, times, types and run sheets), and
  * problems said in words. Who may see and change what is checked in the database (CHECK 26); the
  * pages in tools/e2e/online-start.cjs. CI CHECK 27:
  *   npx esbuild tools/checks/online-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-check.cjs && node /tmp/online-check.cjs
@@ -56,7 +56,7 @@ check('the same name always gets the same colour', colourFor('Sister Ruth') === 
 
 // ---- What a booth sends
 const now = new Date(2026, 11, 6, 8, 0);
-const svc = (over: Partial<Service>): Service => ({ id: 's', name: 'Sunday Celebration', date: new Date(2026, 11, 6), startTime: '10:00', sections: [{ id: 'x', title: 'Worship', items: [{ id: 'i', type: 'song', title: 'Amazing Grace', content: 'Amazing grace how sweet the sound' }] }] as unknown as Service['sections'], isTemplate: false, type: 'Sunday service', ...over });
+const svc = (over: Partial<Service>): Service => ({ id: 's', name: 'Sunday Celebration', date: new Date(2026, 11, 6), startTime: '10:00', sections: [{ id: 'x', name: 'Worship', subsections: [{ id: 'i', name: 'Opening song', slides: [{ id: 'l1', type: 'lyrics', songTitle: 'Amazing Grace', text: 'Amazing grace how sweet the sound' }] }] }] as unknown as Service['sections'], isTemplate: false, type: 'Sunday service', ...over });
 const list = [
   svc({ id: 'today' }),
   svc({ id: 'yesterday', date: new Date(2026, 11, 5) }),
@@ -72,7 +72,9 @@ check('never last week, past 8 weeks, samples or templates', !['last-week', 'in-
 const booth: BoothState = { churchId: 'c', churchName: 'Grace Chapel', boothId: 'b', sendServices: true };
 const ev = eventFor(list[0], booth);
 check('a service goes online as its name, time and type, from this booth', ev.title === 'Sunday Celebration' && ev.kind === 'Sunday service' && ev.booth_service_id === 'today' && ev.booth_id === 'b' && ev.church_id === 'c' && new Date(ev.starts_at).getHours() === 10);
-check('…and nothing else: no songs, words or scriptures', !/Amazing|grace|Worship/i.test(JSON.stringify(ev)) && Object.keys(ev).sort().join(',') === 'booth_id,booth_service_id,church_id,kind,starts_at,title');
+check('…with its run sheet (D55), and nothing else', Object.keys(ev).sort().join(',') === 'booth_id,booth_service_id,church_id,kind,parts,starts_at,title');
+check('the run sheet names the part and its song', ev.parts.length === 1 && ev.parts[0].name === 'Opening song' && ev.parts[0].about === 'Amazing Grace', JSON.stringify(ev.parts));
+check('the run sheet has each part’s name and times, never the words sung or read', Array.isArray(ev.parts) && !/how sweet the sound/i.test(JSON.stringify(ev)) && ev.parts.every((p) => Object.keys(p).sort().join(',') === 'about,minutes,name,section,start'));
 
 // ---- Problems in words
 check('a wrong or old code', /That code isn’t right/.test(inWords({ message: 'Token has expired or is invalid', status: 403 })));
