@@ -7,6 +7,7 @@ import { Avatar } from '@/components/people/CodePad';
 import { people as loadMembers, type Member, type MyChurch } from '@/lib/online/api';
 import { colourFor } from '@/lib/online/invites';
 import { MessageBoard } from './Messages';
+import { ChecklistsPanel } from './Checklists';
 import { Planning } from './Planning';
 import { householdsOfTeam } from '@/lib/online/planning';
 import { ordinal } from '@/lib/online/planWords';
@@ -224,7 +225,7 @@ export function TeamPage({ church }: { church: MyChurch }) {
   const { id = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const asked = params.get('show');
-  const show = asked === 'people' ? 'people' : asked === 'messages' ? 'messages' : asked === 'planning' ? 'planning' : 'schedule';
+  const show = asked === 'people' ? 'people' : asked === 'messages' ? 'messages' : asked === 'planning' ? 'planning' : asked === 'checklists' ? 'checklists' : 'schedule';
   const [team, setTeam] = useState<Team | null | undefined>(undefined);
   const [problem, setProblem] = useState<string | null>(null);
   const load = useCallback(async () => {
@@ -270,6 +271,9 @@ export function TeamPage({ church }: { church: MyChurch }) {
           <button type="button" aria-pressed={show === 'messages'} onClick={() => setParams({ show: 'messages' })} data-online-show="messages">
             Messages
           </button>
+          <button type="button" aria-pressed={show === 'checklists'} onClick={() => setParams({ show: 'checklists' })} data-online-show="checklists">
+            Checklists
+          </button>
           <button type="button" aria-pressed={show === 'people'} onClick={() => setParams({ show: 'people' })} data-online-show="people">
             People and positions
           </button>
@@ -281,6 +285,8 @@ export function TeamPage({ church }: { church: MyChurch }) {
         <Planning church={church} team={team} />
       ) : show === 'messages' ? (
         <MessageBoard church={church} teamId={team.id} />
+      ) : show === 'checklists' ? (
+        <ChecklistsPanel church={church} owner={{ kind: 'team', team }} runs={runs} />
       ) : (
         <TeamPeople church={church} team={team} runs={runs} onChanged={() => void load()} />
       )}

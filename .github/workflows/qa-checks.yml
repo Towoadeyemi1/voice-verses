@@ -216,6 +216,11 @@ jobs:
           npx esbuild tools/checks/online-groups-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-groups-check.cjs --log-level=error
           node /tmp/online-groups-check.cjs
 
+      - name: "CHECK 33: Checklists on phones: whose list at a service, who is ready in words, only the person tells the leaders"
+        run: |
+          npx esbuild tools/checks/online-checklists-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-checklists-check.cjs --log-level=error
+          node /tmp/online-checklists-check.cjs
+
       - name: QA Summary
         if: success()
         run: |

@@ -9,6 +9,7 @@ import { addToTeam, events as loadEvents, places as loadPlaces, teams as loadTea
 import type { OnlineEvent, Place } from '@/lib/online/schedule';
 import { dayOf } from '@/lib/online/schedule';
 import { chooseTeam, choosePerson, groups as loadGroups, makeGroup, moveToTeam, removeGroup, renameGroup } from '@/lib/online/groups';
+import { ChecklistsPanel } from './Checklists';
 import { andList, datesToCome, groupLine, groupPeople, leavingWords, movedWords, moveWords, type Group } from '@/lib/online/groupWords';
 
 const say = (e: unknown) => toast.error((e as Error).message);
@@ -210,6 +211,7 @@ function GroupRow({ church, group, data, open, onOpen, onChanged }: { church: My
               );
             })}
           </span>
+          <ChecklistsPanel church={church} owner={{ kind: 'group', group }} runs />
           <span className="row">
             {sure ? (
               <>
