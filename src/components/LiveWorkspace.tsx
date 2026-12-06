@@ -33,6 +33,7 @@ import { publish } from '@/core/bus';
 import { showMeTheFix } from '@/lib/fixGuide';
 import { findSound } from '@/lib/boothSetup';
 import { runBoothCheck } from '@/lib/boothCheck';
+import { soundHeard } from '@/lib/checklists';
 import { answer, CommandError } from '@/core/commands';
 import { hasSecret } from '@/lib/secrets';
 import { desktop } from '@/lib/desktop';
@@ -1158,7 +1159,10 @@ export const LiveWorkspace = () => {
         onVolumeUpdate: (v) => {
           // The meter needs about 15 updates a second, not one per sliver of sound (125): each redraws the live screen
           loudest.current = Math.max(loudest.current, v);
-          if (v >= 2) lastSound.current = Date.now();
+          if (v >= 2) {
+            lastSound.current = Date.now();
+            soundHeard();
+          }
           meterPeak.current = Math.max(meterPeak.current, v);
           const t = performance.now();
           if (t - meterAt.current >= 66) {
@@ -1284,6 +1288,7 @@ export const LiveWorkspace = () => {
   const fixBooth = (fix: BoothFix, item?: { id: string }) => {
     if (fix.action === 'microphone') void desktop?.microphone?.openSettings();
     else if (fix.action === 'plan') navigate('/service-planner');
+    else if (fix.action === 'checklists') navigate('/checklists');
     else if (fix.pane) {
       void showMeTheFix(fix, {
         open: (pane) => {
@@ -1920,7 +1925,7 @@ export const LiveWorkspace = () => {
           </div>
         </div>
       </header>
-      {features.guardian && <Guardian listening={listening} muted={muted} lastSound={() => lastSound.current} onFix={fixBooth} />}
+      {features.guardian && <Guardian listening={listening} muted={muted} lastSound={() => lastSound.current} onFix={fixBooth} service={service && todays.some((s) => s.id === service.id) ? service : null} />}
 
       <div className="relative">
       <nav className={`relative px-6 pt-1 ${service && spiritState.level !== 'off' ? 'pb-2' : 'pb-4'} flex items-center gap-3`} aria-label="Order of service">

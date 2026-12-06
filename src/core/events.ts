@@ -58,6 +58,8 @@ export interface EventMap {
   'package.received': { serviceId: string; name: string; date: string; from: string; created: boolean; warnings: number };
   /** Planning Center was checked (1.19.27): services added, updated by themselves, changes waiting, plans to choose */
   'planningcenter.checked': { added: number; updated: number; waiting: number; available: number; problem?: string };
+  /** A step of a checklist before the service can't be done (1.19.39): who, which step and why */
+  'checklist.problem': { service: string; checklist: string; position: string; step: string; why?: string; by?: string; madeBy?: string };
   /** The translation on the screens changed */
   'bible.changed': { translation: string; label: string };
   /** A module started and told the registry what it does */

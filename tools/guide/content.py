@@ -1055,6 +1055,60 @@ PEOPLE = {
 }
 _insert_after("after", PEOPLE)
 
+CHECKLISTS = {
+    "id": "checklists",
+    "title": "Checklists before the service",
+    "intro": "A leader makes a list once for each position at the booth (Presentation, Sound, Stream, Camera 1 and so on); the people serving tick it before every service it fits. **Services → Checklists** shows who is ready for today’s service. What Voice Verses can see for itself, such as the projector showing or the preacher’s microphone heard, ticks itself. A checklist never holds up the service: **Live works whatever the lists say.**",
+    "figures": [
+        {
+            "img": "checklists-1-ready",
+            "caption": "Who is ready, and ticking a list",
+            "steps": [
+                "**Who is ready**: one row for each position, with how far it has got. Tap a row to tick its list. A problem shows first in the words, with why.",
+                "Steps Voice Verses ticked by itself are named, for example “the projector is showing”.",
+                "**Who is doing this?** Your name (the person at the booth, if People and roles is on).",
+                "Tap the box when a step is done; tap it again if it wasn’t.",
+                "A note step: write the few words it asks for, and it counts as done.",
+                "**Can’t do this one**: say why and press **Report it**. When it is sorted, **It’s fine now**.",
+            ],
+        },
+        {
+            "img": "checklists-3-live",
+            "caption": "A step that can’t be done, on the live screen",
+            "steps": [
+                "The live screen says so at once: who, which step and why. It stays until it is fine again or the service has been going half an hour; **Not now** hides it.",
+                "**Open the checklists** goes to the list.",
+            ],
+        },
+        {
+            "img": "checklists-4-check",
+            "caption": "In the booth check",
+            "steps": [
+                "The booth check counts the checklists for today’s service.",
+                "How many are ready, any problem, and any list not done by its time.",
+                "**Open the checklists**.",
+            ],
+        },
+        {
+            "img": "checklists-2-make",
+            "caption": "Making a list",
+            "steps": [
+                "**Make a checklist**, or start from a ready-made one (Presentation, Sound, Stream or Camera) and change it to fit. Give it a name.",
+                "**For**: the positions that do it. Each ticks their own copy. Type another position if yours isn’t there.",
+                "**Which services**: every service, or only the types you choose (a Christmas list for Christmas).",
+                "**Done by**: the start, or up to two hours before.",
+                "Each step is a **Tick** or **A note**. For a tick Voice Verses can check, choose **The app ticks it when …**. **Add a step** is below the steps.",
+            ],
+        },
+    ],
+    "points": [
+        "Making and changing the lists is part of **Services** in People and roles; anyone at the booth can tick.",
+        "A paired app or webhook hears each problem as `checklist.problem`, so it can pass it on to the leader (Settings → Other apps and devices).",
+        "Ticks are kept for two weeks. On phones, and lists for whole teams, come with Voice Verses Online.",
+    ],
+}
+_insert_after("people", CHECKLISTS)
+
 _settings = _sec("settings")["figures"]
 _settings.insert([f["img"] for f in _settings].index("settings-3-listening") + 1, {
     "img": "settings-3b-engine",
@@ -1207,6 +1261,7 @@ FEATURES = [
     ("Connect by scanning the booth’s QR code; the connection in words", "sermons"),
     ("Listen with this computer: a microphone on the preacher; where the booth hears the preacher from", "sermons"),
     ("People and roles: who is at the booth, what each person changes, open once, who changed what", "people"),
+    ("Checklists before the service: who is ready, ticking, can't do this one, ticked by the app", "checklists"),
     ("Features and presets", "settings"),
     ("Microphone, desk channel and sound check", "settings"),
     ("Speech engines: on this computer, browser, OpenAI", "settings"),

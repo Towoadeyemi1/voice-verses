@@ -502,6 +502,7 @@ export const WATCHED_KEYS: Record<string, { part: PartId; what: string }> = {
   'voice-verses-api': { part: 'connections', what: 'other apps and devices' },
   'podcast-settings': { part: 'after', what: 'where sermons go' },
   'voice-verses-church-types': { part: 'services', what: 'the types of service' },
+  'voice-verses-checklists': { part: 'services', what: 'the checklists' },
   'voice-verses-role': { part: 'computer', what: 'what this computer is for' },
 };
 

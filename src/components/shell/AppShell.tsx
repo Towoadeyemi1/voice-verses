@@ -22,7 +22,7 @@ const PULPIT_PAGES = [
 
 const PAGES = [
   { path: '/', label: 'Live', icon: Radio },
-  { path: '/service-planner', label: 'Services', icon: CalendarDays, also: ['/service-builder', '/presenter'] },
+  { path: '/service-planner', label: 'Services', icon: CalendarDays, also: ['/service-builder', '/presenter', '/checklists'] },
   { path: '/after-the-service', label: 'After the service', icon: AudioLines },
   { path: '/media-library', label: 'Media', icon: Images },
   { path: '/templates', label: 'Looks', icon: Palette },
