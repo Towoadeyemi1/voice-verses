@@ -724,5 +724,5 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
   - ✅ 3c: on the day (checking in on the phone or ticked by a leader, who isn't here yet, Message and Ask a stand-in, the booth keeping today's schedule without internet, today's serving people first at the booth's sign-in, the run sheet showing who serves) (5). Shipped in 1.19.45 (D57). The run sheet shows who serves by team; "who leads each part" waits for parts to have owners.
 - ⏳ Part 4: groups and moving, checklists on phones (8, 9), and the members' app (the podcast and the week's devotionals).
   - ✅ 4a: groups (All workers and Heads of department keeping up by themselves, groups made by name or whole teams, written to once) and moving between teams (dates handed back or kept until done, what was served kept, both leaders told) (8). Shipped in 1.19.46 (D58). Sharing a checklist with a group comes with 4b.
-  - ⏳ 4b: checklists on phones (9).
+  - ✅ 4b: checklists on phones (made once by a team's leaders or for a group, ticked on the day on the phone or by a leader, can't do this one telling the leaders, who is ready) (9). Shipped in 1.19.47 (D59). The booth's own checklists stay at the booth.
   - ⏳ 4c: the members' app (the podcast and the week's devotionals): a mock-up first, for the owner to approve.

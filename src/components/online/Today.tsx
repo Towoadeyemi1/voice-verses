@@ -7,7 +7,8 @@ import { askStandIn, swaps as loadSwaps, withdrawSwap } from '@/lib/online/messa
 import type { Swap } from '@/lib/online/messageWords';
 import { boothState } from '@/lib/online/boothSync';
 import { loadToday, placeLabel } from '@/lib/online/today';
-import { checkIn, runsTeam } from '@/lib/online/teams';
+import { checkIn, runsTeam, type Team } from '@/lib/online/teams';
+import { WhoIsReady } from './Checklists';
 import { timeOf, type Place } from '@/lib/online/schedule';
 import {
   asOfWords,
@@ -51,10 +52,12 @@ interface Service {
   id: string;
   title: string;
   startsAt: string;
+  kind: string | null;
   rows: Row[];
 }
 interface View {
   services: Service[];
+  teams: Team[];
   names: Record<string, string>;
   /** Shown from the booth's kept copy: no internet */
   offline: string | null;
@@ -72,11 +75,13 @@ async function loadView(church: MyChurch): Promise<View> {
     const mine = t.teams.filter((x) => runsTeam(church, x));
     return {
       names: t.names,
+      teams: t.teams,
       offline: null,
       services: t.events.map((e) => ({
         id: e.id,
         title: e.title,
         startsAt: e.startsAt,
+        kind: e.kind,
         rows: t.places
           .filter((p) => p.eventId === e.id && p.status !== 'draft' && mine.some((x) => x.id === p.teamId))
           .map((p) => {
@@ -102,11 +107,13 @@ async function loadView(church: MyChurch): Promise<View> {
     if (!kept || kept.churchId !== church.churchId) throw e;
     return {
       names: {},
+      teams: [],
       offline: asOfWords(kept),
       services: servicesNow(kept, now).map((s) => ({
         id: s.id,
         title: s.title,
         startsAt: s.startsAt,
+        kind: null,
         rows: s.people.map((p) => ({
           place: {
             id: p.placeId,
@@ -273,6 +280,9 @@ export function TodayPage({ church }: { church: MyChurch }) {
                   ))}
               </section>
             ))
+          )}
+          {!view.offline && (
+            <WhoIsReady key={service.id} church={church} event={{ id: service.id, title: service.title, startsAt: service.startsAt, kind: service.kind }} rows={service.rows} teams={view.teams} />
           )}
           {boothState()?.churchId === church.churchId && (
             <div className="on-card">

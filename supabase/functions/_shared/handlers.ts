@@ -152,7 +152,7 @@ export async function notify(req: Request, env: NotifyEnv): Promise<Response> {
   if (req.method !== 'POST') return reply(405, { error: 'Use POST' });
   const auth = req.headers.get('authorization') ?? '';
   if (!/^Bearer\s+\S+$/.test(auth)) return reply(401, { error: 'Sign in first.' });
-  let body: { kind?: unknown; id?: unknown; ids?: unknown; unread_only?: unknown; month?: unknown; from?: unknown; to?: unknown; places?: unknown; keeps_until?: unknown };
+  let body: { kind?: unknown; id?: unknown; ids?: unknown; unread_only?: unknown; month?: unknown; from?: unknown; to?: unknown; places?: unknown; keeps_until?: unknown; event?: unknown; member?: unknown; step?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -160,9 +160,13 @@ export async function notify(req: Request, env: NotifyEnv): Promise<Response> {
   }
   const kind = String(body.kind ?? '');
   const ids = (Array.isArray(body.ids) ? body.ids : [body.id]).map(String).filter((i) => UUID.test(i));
-  if (!['requests', 'message', 'swap', 'swap-taken', 'check', 'moved'].includes(kind) || !ids.length || ids.length > MAX) {
-    return reply(400, { error: 'Send kind (requests, message, swap, swap-taken, check or moved) and the ids.' });
+  if (!['requests', 'message', 'swap', 'swap-taken', 'check', 'moved', 'cant'].includes(kind) || !ids.length || ids.length > MAX) {
+    return reply(400, { error: 'Send kind (requests, message, swap, swap-taken, check, moved or cant) and the ids.' });
   }
+  const eventId = String(body.event ?? '');
+  const memberId = String(body.member ?? '');
+  const stepId = String(body.step ?? '');
+  if (kind === 'cant' && (!UUID.test(eventId) || !UUID.test(memberId) || !/^[\w-]{1,40}$/.test(stepId))) return reply(400, { error: 'Send the service, the person and the step.' });
   const fromTeam = String(body.from ?? '');
   const toTeam = String(body.to ?? '');
   const handedBack = (Array.isArray(body.places) ? body.places : []).map(String).filter((i) => UUID.test(i)).slice(0, MAX);
@@ -314,6 +318,38 @@ export async function notify(req: Request, env: NotifyEnv): Promise<Response> {
           leadsFrom ? `${person.name} moves to ${to.name}` : `${person.name} joins ${to.name}`,
           lines,
           [{ label: 'Open who serves when', href: link(`/online/teams/${leadsFrom ? fromTeam : toTeam}`) }],
+        );
+      }
+    } else if (kind === 'cant') {
+      // "Can't do this one" on a checklist (D59): the list's leaders are told at once. Only the one
+      // who marked it can't tells them, and only for a mark that is there now.
+      type L = { id: string; church_id: string; name: string; team_id: string | null; group_id: string | null; made_by: string | null; steps: { id: string; text: string }[] };
+      const list = (await get<L[]>(`checklists?select=id,church_id,name,team_id,group_id,made_by,steps&id=eq.${ids[0]}`))[0];
+      if (!list) return reply(403, { error: 'Only the person who said it can’t be done tells the leaders.' });
+      const mine = await myMember(list.church_id);
+      type M = { state: string; note: string | null; marked_by: string | null };
+      const mark = (await get<M[]>(`checklist_marks?select=state,note,marked_by&checklist_id=eq.${list.id}&event_id=eq.${eventId}&member_id=eq.${memberId}&step_id=eq.${encodeURIComponent(stepId)}`, true))[0];
+      if (!mine || !mark || mark.state !== 'cant' || mark.marked_by !== mine.id) return reply(403, { error: 'Only the person who said it can’t be done tells the leaders.' });
+      const church = await churchOf(list.church_id);
+      const event = (await get<{ title: string; starts_at: string }[]>(`events?select=title,starts_at&id=eq.${eventId}&church_id=eq.${list.church_id}`, true))[0];
+      const step = list.steps.find((x) => x.id === stepId);
+      const person = (await people([memberId]))[0];
+      if (!event || !step || !person) return reply(400, { error: 'That step or service isn’t there now.' });
+      let tell: string[] = [];
+      if (list.team_id) tell = (await get<{ member_id: string }[]>(`team_members?select=member_id&team_id=eq.${list.team_id}&is_leader=eq.true`, true)).map((x) => x.member_id);
+      if (!tell.length && list.made_by) tell = [list.made_by];
+      if (!tell.length) tell = (await get<{ id: string }[]>(`members?select=id&church_id=eq.${list.church_id}&role=in.(super_admin,admin)&status=eq.joined`, true)).map((x) => x.id);
+      tell = [...new Set(tell)].filter((x) => x !== mine.id && x !== memberId);
+      const who = await people(tell);
+      const by = mine.id === memberId ? '' : ` (marked by ${mine.name})`;
+      for (const id of tell) {
+        await send(
+          who.find((x) => x.id === id),
+          id,
+          church.name,
+          `${person.name} can’t: ${step.text}`,
+          [`${list.name} · ${event.title}, ${when(event.starts_at, church.time_zone)}`, `${person.name} can’t do “${step.text}”${by}.`, `Why: ${mark.note ?? 'not given'}`],
+          [{ label: 'Open serving today', href: link('/online/today') }],
         );
       }
     } else if (kind === 'check') {

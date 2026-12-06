@@ -8,6 +8,7 @@ import { askForSwap, swaps as loadSwaps, takeSwap, unreadCount, withdrawSwap } f
 import { emailWords, plural, swapOpensBy, swapsICanTake, whoCanSwap, type Swap } from '@/lib/online/messageWords';
 import { checkMonth, monthAsks, monthChecks, restUntil } from '@/lib/online/planning';
 import { onTheDay } from '@/lib/online/todayWords';
+import { MyChecklists } from './Checklists';
 import { addMonths, dayMonth, monthHeading, monthsToCheck, ordinal, restingWords } from '@/lib/online/planWords';
 import {
   addAwayDay,
@@ -260,6 +261,7 @@ export function ServingPage({ church }: { church: MyChurch }) {
               </div>
             );
           })}
+          <MyChecklists church={church} events={mine.events} places={mine.places} teams={mine.teams} names={mine.names} />
           {asked.map((p) => (
             <Ask key={p.id} place={p} event={ev(p.eventId)!} position={pos(p)} team={team(p)} asker={p.askedBy ? mine.names[p.askedBy] : undefined} startCant={cantFirst === p.id} onDone={() => void load()} />
           ))}

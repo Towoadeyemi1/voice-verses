@@ -55,6 +55,8 @@ function makeShot(IMG, only, missing) {
         if (b.pos === 'l') [cx, cy] = [b.x - 2, b.y + b.height / 2];
         if (b.pos === 'r') [cx, cy] = [b.x + b.width + 2, b.y + b.height / 2];
         if (b.pos === 'c') [cx, cy] = [b.x + b.width / 2, b.y + b.height / 2];
+        // 'ol': outside on the left, clear of a small pill's words
+        if (b.pos === 'ol') [cx, cy] = [b.x - r - 8, b.y + b.height / 2];
         cx = Math.min(Math.max(cx, r + 3), innerWidth - r - 3);
         cy = Math.min(Math.max(cy, r + 3), innerHeight - r - 3);
         const d = document.createElement('div');
