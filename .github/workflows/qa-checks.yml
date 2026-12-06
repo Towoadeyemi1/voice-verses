@@ -183,6 +183,9 @@ jobs:
           npx esbuild tools/checks/podcast-hosts-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/podcast-hosts-check.cjs --log-level=error
           node /tmp/podcast-hosts-check.cjs
 
+      - name: "CHECK 26: Voice Verses Online's database: each church sees only its own, each person only what their place allows"
+        run: bash tools/checks/online-db-check.sh
+
       - name: QA Summary
         if: success()
         run: |
