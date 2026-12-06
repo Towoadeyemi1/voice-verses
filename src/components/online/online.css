@@ -1,0 +1,73 @@
+/* Voice Verses Online (approved mock-up docs/design/online-start.html): the booth's Settings page,
+   and the pages leaders and volunteers open in a browser or on their phone. Settings tokens (.vvs). */
+
+.vvs .on-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.vvs .on-card { background: var(--s-surface); border-radius: 16px; padding: 18px; display: grid; gap: 12px; align-content: start; }
+.vvs .on-card > b { font-size: 16px; }
+.vvs .on-card .st-btn { justify-self: start; }
+.vvs .on-field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--s-ink-2); }
+.vvs .on-field .st-input { min-height: 44px; font-size: 15px; width: 100%; }
+.vvs .on-field textarea.st-input { min-height: 96px; padding: 10px 12px; line-height: 1.5; resize: vertical; font-family: inherit; }
+.vvs .on-hint { margin: 0; font-size: 13px; color: var(--s-ink-2); }
+.vvs .on-problem { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--s-warn); }
+.vvs .on-code { min-height: 56px; width: 100%; max-width: 300px; border-radius: 12px; border: 0; background: var(--s-fill-2); color: var(--s-ink); font-size: 28px; font-weight: 700; letter-spacing: .5em; text-indent: .5em; text-align: center; font-variant-numeric: tabular-nums; outline: none; }
+.vvs .on-code:focus-visible { box-shadow: 0 0 0 2px var(--s-accent); }
+.vvs .on-code::placeholder { color: var(--s-ink-3); letter-spacing: .5em; }
+.vvs .on-waiting { font-size: 14px; color: var(--s-ink-2); margin: 0; }
+
+.vvs .on-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.vvs .on-h { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; color: var(--s-ink); }
+.vvs .on-sub { margin: 4px 0 0; font-size: 14.5px; color: var(--s-ink-2); max-width: 74ch; }
+
+.vvs .on-pair { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.vvs .on-list { background: var(--s-surface); border-radius: 16px; overflow: hidden; }
+.vvs .on-person { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 12px 16px; min-height: 64px; }
+.vvs .on-person + .on-person, .vvs .on-person + .on-more, .vvs .on-more + .on-person { border-top: 1px solid var(--s-line); }
+.vvs .on-person .t { display: block; font-size: 14.5px; font-weight: 650; color: var(--s-ink); overflow-wrap: anywhere; }
+.vvs .on-person .d { display: block; font-size: 13px; color: var(--s-ink-2); overflow-wrap: anywhere; }
+.vvs .on-person .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.vvs .on-person .st-pill { margin-left: 0; }
+.vvs .on-more { padding: 12px 16px 16px 72px; display: grid; gap: 10px; background: var(--s-raised); }
+.vvs .on-more .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.vvs .on-side { display: grid; gap: 12px; align-content: start; }
+.vvs .on-share { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+.vvs .on-qr { width: 132px; height: 132px; border-radius: 12px; background: #fff; display: grid; place-items: center; overflow: hidden; }
+.vvs .on-qr img { width: 132px; height: 132px; display: block; }
+.vvs .on-card .t { font-size: 15px; font-weight: 650; color: var(--s-ink); }
+.vvs .on-card .d { font-size: 13.5px; color: var(--s-ink-2); }
+.vvs .on-sent { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+.vvs .on-sent li { color: var(--s-ink-2); overflow-wrap: anywhere; }
+.vvs .on-sent li b { color: var(--s-ink); }
+
+/* The pages in a browser or on a phone */
+.vvs.on-app { min-height: 100vh; min-height: 100dvh; background: var(--s-win); display: grid; grid-template-rows: auto auto 1fr; }
+.vvs .on-top { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--s-line); flex-wrap: wrap; }
+.vvs .on-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; color: var(--s-ink); margin-right: auto; min-width: 0; overflow-wrap: anywhere; }
+.vvs .on-brand i { width: 32px; height: 32px; flex: none; border-radius: 9px; background: var(--s-accent); color: var(--s-accent-ink); font-style: normal; font-weight: 800; display: grid; place-items: center; }
+.vvs .on-brand select { min-height: 36px; border-radius: 9px; border: 0; background: var(--s-fill-2); color: var(--s-ink); font: inherit; font-weight: 700; padding: 0 8px; max-width: 60vw; }
+.vvs .on-tabs { display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--s-line); overflow-x: auto; }
+.vvs .on-tabs a { min-height: 40px; padding: 0 14px; border-radius: 10px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--s-ink-2); text-decoration: none; white-space: nowrap; }
+.vvs .on-tabs a:hover { background: var(--s-fill); color: var(--s-ink); }
+.vvs .on-tabs a[aria-current="page"] { background: var(--s-accent-soft); color: var(--s-ink); }
+.vvs .on-main { width: min(1120px, 100%); margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 20px; align-content: start; }
+.vvs .on-narrow { width: min(520px, 100%); margin: 0 auto; display: grid; gap: 14px; }
+.vvs .on-big { font-size: 22px; line-height: 1.25; font-weight: 700; margin: 0; color: var(--s-ink); }
+.vvs .on-tips { display: grid; gap: 0; background: var(--s-raised); border-radius: 12px; }
+.vvs .on-tips > div { padding: 12px 14px; display: grid; gap: 2px; }
+.vvs .on-tips > div + div { border-top: 1px solid var(--s-line); }
+.vvs .on-tips b { font-size: 14.5px; }
+.vvs .on-tips span { font-size: 13.5px; color: var(--s-ink-2); }
+.vvs .on-wide-btn { width: 100%; min-height: 44px; font-size: 15px; }
+
+@media (max-width: 1000px) {
+  .vvs .on-steps, .vvs .on-pair { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .vvs .on-person { grid-template-columns: 40px minmax(0, 1fr); padding: 12px; }
+  .vvs .on-person > :nth-child(n + 3) { grid-column: 2; justify-self: start; }
+  .vvs .on-person .acts { justify-content: flex-start; }
+  .vvs .on-more { padding-left: 12px; }
+  .vvs .on-share { grid-template-columns: minmax(0, 1fr); }
+  .vvs .on-main { padding: 16px 16px 40px; }
+}
+.vvs .on-field .st-input::placeholder { color: var(--s-ink-3); }

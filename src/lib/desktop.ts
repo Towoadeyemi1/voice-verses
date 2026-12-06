@@ -215,6 +215,8 @@ export type NdiStatus = Record<ScreenOutput, { state: 'sending'; name: string; r
 export interface DesktopBridge {
   platform: string;
   getVersion(): Promise<string>;
+  /** This computer's name, e.g. for the booth online (D53) */
+  computerName?(): Promise<string>;
   /** Keeps the computer and screens awake while listening */
   setListening(listening: boolean): Promise<void>;
   /** A newer version exists but this build can't install it itself (unsigned macOS build) */
@@ -304,6 +306,14 @@ export interface DesktopBridge {
     saveCopy(request: { name: string; id?: string; from?: number; to?: number; bytes?: Uint8Array }): Promise<string | null>;
   };
   /** Where sermons go (1.19.37): the finished episode made on this computer (older desktop versions don't have it) */
+  /** Voice Verses Online (D53): the booth's sign-in, kept locked on this computer */
+  online?: {
+    session: {
+      get(key: string): Promise<string | null>;
+      set(key: string, value: string): Promise<void>;
+      remove(key: string): Promise<void>;
+    };
+  };
   podcast?: {
     /** The church's welcome and closing recordings */
     sounds(): Promise<PodcastSound[]>;

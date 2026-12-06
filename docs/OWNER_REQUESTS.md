@@ -712,3 +712,11 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 
   - Mock-up for putting the church online, people and joining: `docs/design/online-start.html` (sent 6 Dec 2026, ⏳ waiting for approval).
   - ✅ The database (D53, `supabase/migrations/`, CI CHECK 26): churches, people, invitations and asking to join, teams, positions and leaders, services and who serves when, answers, away days with private reasons, booths; every rule about who sees what tested as each kind of person. ⏳ The pages, the booth's connection and the phones, after the mock-up is approved and the project exists.
+
+## "Complete the online"
+
+(6 Dec 2026, after the database for part 1 and the mock-up `docs/design/online-start.html` were sent, and asked whether every feature was complete.) Taken as the go-ahead for the mock-up and for building all of Voice Verses Online, in parts, each shipped and tested against a local copy of Supabase until the owner's project exists:
+- ✅ Part 1: sign-in by email code, putting the church online, people and invitations, joining on a phone, the booth connected (`online-start.html`). Shipped in 1.19.41, tested against a local copy of Supabase; it opens for churches once the owner's project and its keys exist.
+- ⏳ Part 2: teams and leaders, who serves when, the volunteer's phone, away days (`serving-teams.html` 1, 2, 3, 6).
+- ⏳ Part 3: planning a month, messages, on the day (7, 4, 5).
+- ⏳ Part 4: groups and moving, checklists on phones (8, 9), and the members' app (the podcast and the week's devotionals).

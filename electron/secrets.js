@@ -127,3 +127,35 @@ export async function fetchWithSecret(name, request) {
     body: await response.text(),
   };
 }
+
+// Voice Verses Online (D53): the booth's sign-in, kept locked like the keys, so the booth stays
+// signed in to its church without a password. A few named values (the session and what Supabase
+// keeps beside it); never sent anywhere from here.
+const onlinePath = () => join(secretsDir(), 'online-session.bin');
+async function readOnline() {
+  try {
+    const value = JSON.parse(safeStorage.decryptString(await readFile(onlinePath())));
+    return value && typeof value === 'object' ? value : {};
+  } catch {
+    return {};
+  }
+}
+export async function onlineSessionGet(key) {
+  const all = await readOnline();
+  return typeof all[key] === 'string' ? all[key] : null;
+}
+export async function onlineSessionSet(key, value) {
+  if (typeof key !== 'string' || key.length > 100 || typeof value !== 'string' || value.length > 64_000) throw new Error('Not a sign-in');
+  if (!safeStorage.isEncryptionAvailable()) throw new Error('Secure storage is not available on this system, so the sign-in cannot be kept.');
+  const all = await readOnline();
+  all[key] = value;
+  if (Object.keys(all).length > 10) throw new Error('Too many values');
+  await mkdir(secretsDir(), { recursive: true });
+  await writeFile(onlinePath(), safeStorage.encryptString(JSON.stringify(all)), { mode: 0o600 });
+}
+export async function onlineSessionRemove(key) {
+  const all = await readOnline();
+  delete all[key];
+  if (!Object.keys(all).length) return rm(onlinePath(), { force: true });
+  await writeFile(onlinePath(), safeStorage.encryptString(JSON.stringify(all)), { mode: 0o600 });
+}

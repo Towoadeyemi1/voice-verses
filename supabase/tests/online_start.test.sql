@@ -256,7 +256,8 @@ select vvtest.ok((select ends_on = '2027-02-07' from public.away_days where id =
 -- ---- Asking to join with the church's link
 select vvtest.as_('kemi');
 select public.ask_to_join(:'code', 'Kemi') as kemi \gset
-select vvtest.ok(vvtest.rows('select 1 from public.churches') = 0, 'someone who asked sees nothing of the church yet');
+select vvtest.ok((select string_agg(name, ',') from public.churches) = 'Grace Chapel', 'someone who asked sees the church''s name');
+select vvtest.ok(vvtest.rows('select 1 from public.teams') + vvtest.rows('select 1 from public.events') + vvtest.rows('select 1 from public.positions') = 0, 'and nothing else of it yet');
 select vvtest.ok(vvtest.rows('select 1 from public.members') = 1, 'only that she asked');
 select vvtest.refused($$select public.ask_to_join('0000000000000000', 'Kemi')$$, 'a wrong link is said in words', 'join link');
 select vvtest.as_('ruth');
@@ -264,7 +265,7 @@ select vvtest.refused(format('select public.let_in(%L)', :'kemi'), 'a volunteer 
 select vvtest.as_('samuel');
 select public.let_in(:'kemi');
 select vvtest.as_('kemi');
-select vvtest.ok(vvtest.rows('select 1 from public.churches') = 1, 'let in by a leader, Kemi sees the church');
+select vvtest.ok(vvtest.rows('select 1 from public.teams') = 2, 'let in by a leader, Kemi sees the church''s teams');
 
 -- ---- Another church sees nothing of this one
 select vvtest.as_('stranger');
@@ -295,6 +296,16 @@ select vvtest.refused($$select public.remove_member(private.my_member(current_se
 select vvtest.as_('samuel');
 select vvtest.refused($$select public.remove_member((select id from public.members where name = 'Pastor Daniel'))$$, 'an admin can''t take a super admin off', 'only a super admin');
 select vvtest.refused($$select public.new_join_link(current_setting('vv.grace')::uuid)$$, 'only a super admin makes a new join link', 'super admin');
+
+-- ---- A booth sends its services, and removes only its own
+select vvtest.as_('daniel');
+insert into public.booths (church_id, name, connected_by) values (:'grace', 'Main booth', private.my_member(:'grace')) returning id as booth \gset
+update public.events set booth_id = :'booth' where id = :'sunday';
+select vvtest.ok((select booth_id = :'booth' from public.events where id = :'sunday'), 'a booth''s services carry its id');
+select vvtest.as_('ruth');
+select vvtest.ok(vvtest.rows('select 1 from public.booths') = 0, 'volunteers don''t see the booths');
+select vvtest.as_('olu');
+select vvtest.refused(format($$insert into public.events (church_id, title, starts_at, booth_id) select %L, 'x', now(), %L$$, :'hope', :'booth'), 'another church can''t use Grace Chapel''s booth');
 
 -- ---- Leaving
 select vvtest.as_('ruth');

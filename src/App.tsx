@@ -30,6 +30,8 @@ import NotFound from "./pages/NotFound";
 import Sermons from "./pages/Sermons";
 import SermonEditor from "./pages/SermonEditor";
 import Pulpit from "./pages/Pulpit";
+import Online from "./pages/Online";
+import { startBoothSync } from "./lib/online/boothSync";
 import { ConnectBooth } from "./components/pulpit/ConnectBooth";
 import { loadRole } from "./lib/role";
 import { librarySync } from "./lib/library/librarySync";
@@ -50,6 +52,8 @@ const App = () => {
   useEffect(() => {
     // Display windows (projection etc.) and network viewers only show slides; the operator window does the rest
     if (isDisplayWindow() || isNetworkViewer) return;
+    // Voice Verses Online opened in a browser or on a phone (D53): only its own pages, none of the booth
+    if (!desktop && location.hash.startsWith('#/online')) return;
     // The modules register and start listening on the event bus (D33)
     startModules();
     // People and roles (1.19.38): who changed what is kept with the services, settings changes noted as they are made
@@ -58,6 +62,8 @@ const App = () => {
     // Read-only view of the bus, for the end-to-end checks and for support
     (window as unknown as { __voiceVersesBus?: unknown }).__voiceVersesBus = { recent: recentEvents, modules: listModules };
     librarySync.start();
+    // The booth keeps in touch with Voice Verses Online when it is connected (D53); never waited for
+    if (desktop) startBoothSync();
     startNetworkPublisher();
     // The first time the app opens: sample services and songs, so it shows what it does (not on a pulpit computer)
     if (loadRole() !== 'pulpit') void seedSamplesOnce();
@@ -123,6 +129,7 @@ const App = () => {
             <Route path="/sermons/:id" element={<SermonEditor />} />
             <Route path="/pulpit" element={<Pulpit />} />
             <Route path="/pulpit/:id" element={<Pulpit />} />
+            <Route path="/online/*" element={<Online />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           {!isNetworkViewer && <HelpAssistant />}

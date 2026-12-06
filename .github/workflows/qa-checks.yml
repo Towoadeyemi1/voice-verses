@@ -186,6 +186,11 @@ jobs:
       - name: "CHECK 26: Voice Verses Online's database: each church sees only its own, each person only what their place allows"
         run: bash tools/checks/online-db-check.sh
 
+      - name: "CHECK 27: Voice Verses Online's own code: invitations from any list, a booth sends only names, times and types, problems in words"
+        run: |
+          npx esbuild tools/checks/online-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-check.cjs --log-level=error
+          node /tmp/online-check.cjs
+
       - name: QA Summary
         if: success()
         run: |

@@ -187,8 +187,13 @@ create table public.booths (
   name text not null check (length(btrim(name)) between 1 and 80),
   connected_by uuid references public.members (id) on delete set null,
   last_seen_at timestamptz,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  unique (id, church_id)
 );
+
+-- The booth a service came from: each booth only ever removes its own
+alter table public.events add column booth_id uuid;
+alter table public.events add constraint events_booth foreign key (booth_id, church_id) references public.booths (id, church_id) on delete set null (booth_id);
 
 -- ---------------------------------------------------------------------------------------------
 -- Who is asking (security definer: they read the tables without row-level security, and only
@@ -203,6 +208,15 @@ $$;
 create function private.is_member(church uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select private.my_member(church) is not null
+$$;
+
+-- Asked to join and waiting: they may see the church's name, nothing else
+create function private.has_asked(church uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.members m
+    where m.church_id = church and m.user_id = (select auth.uid()) and m.status = 'asked'
+  )
 $$;
 
 create function private.is_admin(church uuid) returns boolean
@@ -422,7 +436,7 @@ grant update (is_leader) on public.team_members to authenticated;
 
 -- churches
 create policy "members see their church" on public.churches for select to authenticated
-  using (private.is_member(id));
+  using (private.is_member(id) or private.has_asked(id));
 create policy "admins rename their church" on public.churches for update to authenticated
   using (private.is_admin(id)) with check (private.is_admin(id));
 
