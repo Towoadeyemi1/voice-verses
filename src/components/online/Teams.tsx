@@ -7,6 +7,9 @@ import { Avatar } from '@/components/people/CodePad';
 import { people as loadMembers, type Member, type MyChurch } from '@/lib/online/api';
 import { colourFor } from '@/lib/online/invites';
 import { MessageBoard } from './Messages';
+import { Planning } from './Planning';
+import { householdsOfTeam } from '@/lib/online/planning';
+import { ordinal } from '@/lib/online/planWords';
 import { notify, swaps as loadSwaps, withdrawSwap } from '@/lib/online/messages';
 import { emailWords, swapOpensBy, swapWords, type Swap } from '@/lib/online/messageWords';
 import {
@@ -219,7 +222,8 @@ function AddTeam({ church, taken, onDone }: { church: MyChurch; taken: string[];
 export function TeamPage({ church }: { church: MyChurch }) {
   const { id = '' } = useParams();
   const [params, setParams] = useSearchParams();
-  const show = params.get('show') === 'people' ? 'people' : params.get('show') === 'messages' ? 'messages' : 'schedule';
+  const asked = params.get('show');
+  const show = asked === 'people' ? 'people' : asked === 'messages' ? 'messages' : asked === 'planning' ? 'planning' : 'schedule';
   const [team, setTeam] = useState<Team | null | undefined>(undefined);
   const [problem, setProblem] = useState<string | null>(null);
   const load = useCallback(async () => {
@@ -257,6 +261,11 @@ export function TeamPage({ church }: { church: MyChurch }) {
           <button type="button" aria-pressed={show === 'schedule'} onClick={() => setParams({})} data-online-show="schedule">
             Who serves when
           </button>
+          {runs && (
+            <button type="button" aria-pressed={show === 'planning'} onClick={() => setParams({ show: 'planning' })} data-online-show="planning">
+              Planning a month
+            </button>
+          )}
           <button type="button" aria-pressed={show === 'messages'} onClick={() => setParams({ show: 'messages' })} data-online-show="messages">
             Messages
           </button>
@@ -267,6 +276,8 @@ export function TeamPage({ church }: { church: MyChurch }) {
       </div>
       {show === 'schedule' ? (
         <Schedule church={church} team={team} runs={runs} />
+      ) : show === 'planning' && runs ? (
+        <Planning church={church} team={team} />
       ) : show === 'messages' ? (
         <MessageBoard church={church} teamId={team.id} />
       ) : (
@@ -281,7 +292,7 @@ export function TeamPage({ church }: { church: MyChurch }) {
 function Schedule({ church, team, runs }: { church: MyChurch; team: Team; runs: boolean }) {
   const [params, setParams] = useSearchParams();
   const month = params.get('month') ?? monthOf(new Date());
-  const [data, setData] = useState<{ events: OnlineEvent[]; places: Place[]; away: AwayDay[]; elsewhere: Plan['elsewhere']; swaps: Swap[] } | null>(null);
+  const [data, setData] = useState<{ events: OnlineEvent[]; places: Place[]; away: AwayDay[]; elsewhere: Plan['elsewhere']; households: NonNullable<Plan['households']>; swaps: Swap[] } | null>(null);
   const [waiting, setWaiting] = useState<Set<string>>(new Set());
   const [problem, setProblem] = useState<string | null>(null);
   const [chosen, setChosen] = useState<{ eventId: string; positionId: string } | null>(null);
@@ -296,13 +307,14 @@ function Schedule({ church, team, runs }: { church: MyChurch; team: Team; runs: 
       const until = new Date(y, m, 1);
       const ev = await loadEvents(church.churchId, from, until);
       const ids = ev.map((e) => e.id);
-      const [pl, aw, el, sw] = await Promise.all([
+      const [pl, aw, el, hh, sw] = await Promise.all([
         loadPlaces({ teamId: team.id, eventIds: ids }),
         runs ? awayDays(team.people.map((p) => p.memberId)) : Promise.resolve([] as AwayDay[]),
         runs ? servingElsewhere(team.id, from, until) : Promise.resolve([] as Plan['elsewhere']),
+        runs ? householdsOfTeam(team.id, from, until).catch(() => [] as NonNullable<Plan['households']>) : Promise.resolve([] as NonNullable<Plan['households']>),
         loadSwaps(church.churchId, [team.id]),
       ]);
-      setData({ events: ev, places: pl, away: aw, elsewhere: el, swaps: sw.filter((x) => pl.some((p) => p.id === x.placeId)) });
+      setData({ events: ev, places: pl, away: aw, elsewhere: el, households: hh, swaps: sw.filter((x) => pl.some((p) => p.id === x.placeId)) });
       setProblem(null);
     } catch (e) {
       setProblem((e as Error).message);
@@ -312,7 +324,7 @@ function Schedule({ church, team, runs }: { church: MyChurch; team: Team; runs: 
     void load();
   }, [load]);
 
-  const plan: Plan | null = data ? { team: { id: team.id, mostAMonth: team.mostAMonth }, positions: team.positions, events: data.events, people: team.people, places: data.places, away: data.away, elsewhere: data.elsewhere } : null;
+  const plan: Plan | null = data ? { team: { id: team.id, mostAMonth: team.mostAMonth }, positions: team.positions, events: data.events, people: team.people, places: data.places, away: data.away, elsewhere: data.elsewhere, households: data.households } : null;
   const step = (n: number) => {
     const [y, m] = month.split('-').map(Number);
     const d = new Date(y, m - 1 + n, 1);
@@ -485,12 +497,13 @@ function Schedule({ church, team, runs }: { church: MyChurch; team: Team; runs: 
         <div className="on-pair">
           <div className="on-card">
             <span className="t">Fill the open places</span>
-            <span className="d">Suggests people who serve in that position, aren’t away, aren’t on another team at that time, and haven’t reached their most this month. You check before anything is sent.</span>
+            <span className="d">Suggests people who serve in that position, aren’t away or resting, aren’t on another team at that time, haven’t reached their most this month, and aren’t kept apart from their household then. You check before anything is sent.</span>
           </div>
           <div className="on-card">
             <span className="t">Rules for this team</span>
             <span className="d">
               At most {team.mostAMonth === 1 ? 'once' : team.mostAMonth === 2 ? 'twice' : `${team.mostAMonth} times`} a month each · ask {plural(team.askWeeksAhead, 'week')} ahead
+              {team.planDay ? ` · plan on the ${ordinal(team.planDay)}` : ''}
             </span>
             <Link to={`/online/teams/${team.id}?show=people`} className="st-btn" style={{ textDecoration: 'none' }}>
               Change
@@ -703,6 +716,7 @@ function TeamPeople({ church, team, runs, onChanged }: { church: MyChurch; team:
   const [name, setName] = useState(team.name);
   const [most, setMost] = useState(team.mostAMonth);
   const [ahead, setAhead] = useState(team.askWeeksAhead);
+  const [planDay, setPlanDay] = useState<number | null>(team.planDay);
   useEffect(() => {
     if (runs) loadMembers(church.churchId).then(setMembers, () => setMembers([]));
   }, [church.churchId, runs]);
@@ -865,8 +879,19 @@ function TeamPeople({ church, team, runs, onChanged }: { church: MyChurch; team:
                   </select>
                 </label>
               </div>
-              <span className="on-hint">Someone who chose a lower most is asked only that often.</span>
-              <button type="button" className="st-btn" disabled={most === team.mostAMonth && ahead === team.askWeeksAhead} onClick={() => act(() => setTeamRules(team.id, most, ahead), 'The team’s rules are saved.')} data-online-rules-save>
+              <label className="on-field">
+                Plan the next month on
+                <select className="st-input" value={planDay ?? ''} onChange={(e) => setPlanDay(e.target.value ? Number(e.target.value) : null)} data-online-rule-plan-day>
+                  <option value="">No set day</option>
+                  {Array.from({ length: 28 }, (_, i) => i + 1).map((n) => (
+                    <option key={n} value={n}>
+                      The {ordinal(n)} of each month
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <span className="on-hint">Someone who chose a lower most is asked only that often. A week before the plan day, everyone’s phone asks them to check their away days for the next month.</span>
+              <button type="button" className="st-btn" disabled={most === team.mostAMonth && ahead === team.askWeeksAhead && planDay === team.planDay} onClick={() => act(() => setTeamRules(team.id, most, ahead, planDay), 'The team’s rules are saved.')} data-online-rules-save>
                 Save the rules
               </button>
             </div>

@@ -152,7 +152,7 @@ export async function notify(req: Request, env: NotifyEnv): Promise<Response> {
   if (req.method !== 'POST') return reply(405, { error: 'Use POST' });
   const auth = req.headers.get('authorization') ?? '';
   if (!/^Bearer\s+\S+$/.test(auth)) return reply(401, { error: 'Sign in first.' });
-  let body: { kind?: unknown; id?: unknown; ids?: unknown; unread_only?: unknown };
+  let body: { kind?: unknown; id?: unknown; ids?: unknown; unread_only?: unknown; month?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -160,9 +160,11 @@ export async function notify(req: Request, env: NotifyEnv): Promise<Response> {
   }
   const kind = String(body.kind ?? '');
   const ids = (Array.isArray(body.ids) ? body.ids : [body.id]).map(String).filter((i) => UUID.test(i));
-  if (!['requests', 'message', 'swap', 'swap-taken'].includes(kind) || !ids.length || ids.length > MAX) {
-    return reply(400, { error: 'Send kind (requests, message, swap or swap-taken) and the ids.' });
+  if (!['requests', 'message', 'swap', 'swap-taken', 'check'].includes(kind) || !ids.length || ids.length > MAX) {
+    return reply(400, { error: 'Send kind (requests, message, swap, swap-taken or check) and the ids.' });
   }
+  const month = String(body.month ?? '');
+  if (kind === 'check' && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return reply(400, { error: 'Send the month as YYYY-MM.' });
 
   const asUser = { authorization: auth, apikey: env.anonKey };
   const meRes = await fetch(`${env.url}/auth/v1/user`, { headers: asUser });
@@ -263,6 +265,35 @@ export async function notify(req: Request, env: NotifyEnv): Promise<Response> {
         if (ok) await patch(`message_recipients?message_id=eq.${msg.id}&member_id=eq.${memberId}`, { emailed_at: new Date().toISOString() });
       }
       if (reminder) await patch(`messages?id=eq.${msg.id}`, { reminded_at: new Date().toISOString() });
+    } else if (kind === 'check') {
+      // A team's leader asks everyone to check their away days for a month (or reminds those who
+      // haven't). The database checks it is the team's leader and says whom to tell.
+      type T = { id: string; church_id: string; name: string; plan_day: number | null };
+      const team = (await get<T[]>(`teams?select=id,church_id,name,plan_day&id=eq.${ids[0]}`))[0];
+      if (!team) return reply(403, { error: 'Only the team’s leaders ask the team to check a month.' });
+      const before = (await get<unknown[]>(`month_asks?select=team_id&team_id=eq.${team.id}&month=eq.${month}-01`)).length > 0;
+      const r = await fetch(`${env.url}/rest/v1/rpc/ask_to_check`, {
+        method: 'POST',
+        headers: { ...asUser, 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ team: team.id, month: `${month}-01` }),
+      });
+      if (!r.ok) return reply(r.status === 400 ? 400 : 403, { error: ((await r.json().catch(() => ({}))) as { message?: string }).message ?? 'Only the team’s leaders ask the team to check a month.' });
+      const to = (await r.json()) as string[];
+      const church = await churchOf(team.church_id);
+      const mine = await myMember(team.church_id);
+      const who = await people(to);
+      const name = monthWords(month);
+      const plan = team.plan_day ? `${mine?.name ?? 'Your leader'} plans ${name} on the ${ordinal(team.plan_day)}.` : `${mine?.name ?? 'Your leader'} plans ${name} soon.`;
+      for (const memberId of to) {
+        await send(
+          who.find((x) => x.id === memberId),
+          memberId,
+          church.name,
+          `${before ? 'Reminder: ' : ''}${team.name}: check your away days for ${name}`,
+          [`Are you away any day in ${name}?`, plan, 'Add the days you’re away, then press “I’ve checked”. Nobody sees why, unless you share it.'],
+          [{ label: `Check ${name}`, href: link(`/online?check=${month}`) }],
+        );
+      }
     } else {
       // Swaps: the person who asked tells those who can take it; the person who took it tells whom it concerns
       type S = { id: string; church_id: string; team_id: string; asked_by: string; offered_to: string | null; taken_by: string | null; state: string; note: string | null; assignment_id: string; teams: { name: string } };
@@ -304,4 +335,108 @@ export async function notify(req: Request, env: NotifyEnv): Promise<Response> {
   return reply(200, { results });
 }
 
-export const HANDLERS = { invite, notify } as Record<string, (req: Request, env: NotifyEnv) => Promise<Response>>;
+// ---------------------------------------------------------------------------------------------
+// calendar (D56): each person's serving days as a calendar their phone keeps up with. The link
+// carries a long private token (made by calendar_link()); the calendar app can't sign in, so the
+// function is deployed without the sign-in check and the service key reads only that person's
+// places. Asked and yes places, from two months back; a new link stops the old one.
+
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const monthWords = (month: string) => MONTH_NAMES[Number(month.slice(5, 7)) - 1] ?? month;
+export const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
+
+export interface CalendarPlace {
+  id: string;
+  status: string;
+  title: string;
+  startsAt: string;
+  endsAt: string | null;
+  position: string;
+  team: string;
+}
+
+const icsText = (s: string) => s.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1');
+const icsTime = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+/** Lines longer than 75 bytes go on to the next line, as calendars expect */
+function fold(line: string): string {
+  const out: string[] = [];
+  let cur = '';
+  for (const ch of line) {
+    if (new TextEncoder().encode(cur + ch).length > (out.length ? 74 : 75)) {
+      out.push(cur);
+      cur = '';
+    }
+    cur += ch;
+  }
+  out.push(cur);
+  return out.join('\r\n ');
+}
+
+/** The calendar file for one person: each place they were asked for or said yes to */
+export function icsFor(church: string, person: string, places: CalendarPlace[], now = new Date()): string {
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Voice Verses//Online//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    `X-WR-CALNAME:${icsText(`Serving at ${church}`)}`,
+    'REFRESH-INTERVAL;VALUE=DURATION:PT6H',
+    'X-PUBLISHED-TTL:PT6H',
+  ];
+  for (const p of places) {
+    const start = new Date(p.startsAt);
+    const end = p.endsAt ? new Date(p.endsAt) : new Date(start.getTime() + 90 * 60_000);
+    const asked = p.status === 'asked';
+    lines.push(
+      'BEGIN:VEVENT',
+      `UID:${p.id}@voiceverses.online`,
+      `DTSTAMP:${icsTime(now)}`,
+      `DTSTART:${icsTime(start)}`,
+      `DTEND:${icsTime(end)}`,
+      `SUMMARY:${icsText(`${asked ? 'Asked: ' : ''}${p.position} · ${p.title}`)}`,
+      `DESCRIPTION:${icsText(`${person}: ${p.position}, ${p.team}. ${asked ? 'You haven’t answered yet: answer in Voice Verses Online.' : 'You said you’ll be there.'}`)}`,
+      `STATUS:${asked ? 'TENTATIVE' : 'CONFIRMED'}`,
+      'END:VEVENT',
+    );
+  }
+  lines.push('END:VCALENDAR');
+  return lines.map(fold).join('\r\n') + '\r\n';
+}
+
+export async function calendar(req: Request, env: Env): Promise<Response> {
+  const text = (status: number, body: string) => new Response(body, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  if (req.method !== 'GET' && req.method !== 'HEAD') return text(405, 'Use GET');
+  const token = new URL(req.url).searchParams.get('t') ?? '';
+  if (!/^[0-9a-f]{64}$/.test(token)) return text(404, 'This calendar link isn’t right. Copy it again from Voice Verses Online.');
+  const asService = { authorization: `Bearer ${env.serviceKey}`, apikey: env.serviceKey, accept: 'application/json' };
+  const get = async <T>(q: string): Promise<T> => {
+    const r = await fetch(`${env.url}/rest/v1/${q}`, { headers: asService });
+    if (!r.ok) throw new Error(`The database said ${r.status}`);
+    return (await r.json()) as T;
+  };
+  try {
+    const link = (await get<{ member_id: string; church_id: string }[]>(`calendar_links?select=member_id,church_id&token=eq.${token}`))[0];
+    if (!link) return text(404, 'This calendar link has been replaced. Copy the new one from Voice Verses Online.');
+    const church = (await get<{ name: string }[]>(`churches?select=name&id=eq.${link.church_id}`))[0];
+    const person = (await get<{ name: string; status: string }[]>(`members?select=name,status&id=eq.${link.member_id}`))[0];
+    if (!church || !person || person.status === 'left') return text(404, 'This calendar link no longer works.');
+    const from = new Date(Date.now() - 62 * 86_400_000).toISOString();
+    type A = { id: string; status: string; events: { title: string; starts_at: string; ends_at: string | null } | null; positions: { name: string } | null; teams: { name: string } | null };
+    const rows = await get<A[]>(
+      `assignments?select=id,status,events!inner(title,starts_at,ends_at),positions(name),teams(name)&member_id=eq.${link.member_id}&status=in.(asked,yes)&events.starts_at=gte.${encodeURIComponent(from)}`,
+    );
+    const places: CalendarPlace[] = rows
+      .filter((r) => r.events)
+      .map((r) => ({ id: r.id, status: r.status, title: r.events!.title, startsAt: r.events!.starts_at, endsAt: r.events!.ends_at, position: r.positions?.name ?? 'Serving', team: r.teams?.name ?? '' }))
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    return new Response(req.method === 'HEAD' ? null : icsFor(church.name, person.name, places), {
+      status: 200,
+      headers: { 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'private, max-age=300', 'content-disposition': 'inline; filename="serving.ics"' },
+    });
+  } catch {
+    return text(502, 'Voice Verses Online didn’t answer. Your calendar will try again by itself.');
+  }
+}
+
+export const HANDLERS = { invite, notify, calendar } as Record<string, (req: Request, env: NotifyEnv) => Promise<Response>>;

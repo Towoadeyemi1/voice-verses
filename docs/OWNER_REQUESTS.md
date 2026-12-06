@@ -720,6 +720,6 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 - ✅ Part 2: teams and leaders, who serves when, the volunteer's phone, away days (`serving-teams.html` 1, 2, 3, 6). Shipped in 1.19.42 (D54), tested against a local copy of Supabase. Requests are seen in the app; emailing and WhatsApp reminders come with messages (part 3).
 - ⏳ Part 3: planning a month, messages, on the day (7, 4, 5), in three:
   - ✅ 3a: messages to a team (who read it, who is coming, replies, the run sheet), swaps, and email for requests, messages and swaps (`serving-teams.html` 2, 3, 4). Shipped in 1.19.43 (D55). Email needs the church's email service key (Resend or the same API) as a Supabase secret; WhatsApp needs a WhatsApp Business account. Both are the owner's to set up.
-  - ⏳ 3b: planning a month (who has checked their away days, reminders, household and resting, a calendar link) (7).
+  - ✅ 3b: planning a month (who has checked their away days, asking and reminding, household together or apart, resting from serving, each person's calendar link) (7). Shipped in 1.19.44 (D56). "Their usual service" waits for a church with more than one Sunday service to say how they'd mark it.
   - ⏳ 3c: on the day (checking in, a stand-in, the booth keeping today's schedule) (5).
 - ⏳ Part 4: groups and moving, checklists on phones (8, 9), and the members' app (the podcast and the week's devotionals).
