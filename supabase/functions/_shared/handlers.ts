@@ -533,4 +533,135 @@ export async function calendar(req: Request, env: Env): Promise<Response> {
   }
 }
 
-export const HANDLERS = { invite, notify, calendar } as Record<string, (req: Request, env: NotifyEnv) => Promise<Response>>;
+// ---------------------------------------------------------------------------------------------
+// feed (D61): the church's own podcast as podcast apps read it: RSS 2.0 with Apple's tags, which
+// Apple Podcasts, Spotify, YouTube Music and Amazon Music all read. Podcast apps can't sign in, so
+// the function is deployed without the sign-in check, and reads with the public key through
+// podcast_feed(), which shows only published episodes.
+
+export interface FeedEpisode {
+  guid: string;
+  title: string;
+  description: string;
+  audioPath: string;
+  bytes: number;
+  seconds: number;
+  publishedAt: string;
+  preachedAt: string;
+}
+
+export interface Feed {
+  title: string;
+  author: string;
+  description: string;
+  language: string;
+  category: string;
+  subcategory: string | null;
+  ownerEmail: string | null;
+  coverPath: string | null;
+  updatedAt: string | null;
+  pageCode: string | null;
+  episodes: FeedEpisode[];
+}
+
+/** Text as XML carries it (and never a character XML forbids) */
+export const xmlText = (s: string) =>
+  String(s ?? '')
+    .replace(/[^\u0009\u000A\u000D -퟿-�\u{10000}-\u{10FFFF}]/gu, '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const two = (n: number) => String(n).padStart(2, '0');
+/** "Sun, 06 Dec 2026 12:30:00 GMT", the date podcast feeds use */
+export const rssDate = (iso: string) => {
+  const d = new Date(iso);
+  return `${DAYS[d.getUTCDay()]}, ${two(d.getUTCDate())} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()} ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}:${two(d.getUTCSeconds())} GMT`;
+};
+/** "41:12" or "1:02:05" */
+export const feedDuration = (seconds: number) => {
+  const s = Math.max(0, Math.round(seconds));
+  const h = Math.floor(s / 3600);
+  return h ? `${h}:${two(Math.floor((s % 3600) / 60))}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`;
+};
+/** A file in the public bucket, each part of its path kept safe */
+export const publicFile = (projectUrl: string, path: string) => `${projectUrl.replace(/\/$/, '')}/storage/v1/object/public/sermons/${path.split('/').map(encodeURIComponent).join('/')}`;
+
+/** The feed itself */
+export function feedXml(feed: Feed, at: { projectUrl: string; siteUrl: string; self: string }): string {
+  const site = at.siteUrl.replace(/\/?$/, '/');
+  const link = feed.pageCode ? `${site}#/c/${feed.pageCode}` : site;
+  const cover = feed.coverPath ? publicFile(at.projectUrl, feed.coverPath) : '';
+  const t = xmlText;
+  const lines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '<channel>',
+    `<title>${t(feed.title)}</title>`,
+    `<link>${t(link)}</link>`,
+    `<atom:link href="${t(at.self)}" rel="self" type="application/rss+xml"/>`,
+    `<description>${t(feed.description || feed.title)}</description>`,
+    `<language>${t(feed.language)}</language>`,
+    `<generator>Voice Verses Online</generator>`,
+    ...(feed.updatedAt ? [`<lastBuildDate>${rssDate(feed.updatedAt)}</lastBuildDate>`] : []),
+    `<itunes:author>${t(feed.author)}</itunes:author>`,
+    `<itunes:summary>${t(feed.description || feed.title)}</itunes:summary>`,
+    `<itunes:type>episodic</itunes:type>`,
+    `<itunes:explicit>false</itunes:explicit>`,
+    feed.subcategory ? `<itunes:category text="${t(feed.category)}"><itunes:category text="${t(feed.subcategory)}"/></itunes:category>` : `<itunes:category text="${t(feed.category)}"/>`,
+    ...(feed.ownerEmail ? [`<itunes:owner><itunes:name>${t(feed.author)}</itunes:name><itunes:email>${t(feed.ownerEmail)}</itunes:email></itunes:owner>`] : []),
+    ...(cover ? [`<itunes:image href="${t(cover)}"/>`, `<image><url>${t(cover)}</url><title>${t(feed.title)}</title><link>${t(link)}</link></image>`] : []),
+  ];
+  for (const e of feed.episodes) {
+    const audio = publicFile(at.projectUrl, e.audioPath);
+    lines.push(
+      '<item>',
+      `<title>${t(e.title)}</title>`,
+      `<description>${t(e.description || e.title)}</description>`,
+      `<content:encoded>${t((e.description || e.title).split(/\n{2,}/).map((p) => `<p>${t(p).replace(/\n/g, '<br/>')}</p>`).join(''))}</content:encoded>`,
+      `<enclosure url="${t(audio)}" length="${Math.max(0, Math.round(e.bytes))}" type="audio/mpeg"/>`,
+      `<guid isPermaLink="false">${t(e.guid)}</guid>`,
+      `<pubDate>${rssDate(e.publishedAt || e.preachedAt)}</pubDate>`,
+      `<itunes:duration>${feedDuration(e.seconds)}</itunes:duration>`,
+      `<itunes:episodeType>full</itunes:episodeType>`,
+      `<itunes:explicit>false</itunes:explicit>`,
+      `<itunes:author>${t(feed.author)}</itunes:author>`,
+      ...(cover ? [`<itunes:image href="${t(cover)}"/>`] : []),
+      '</item>',
+    );
+  }
+  lines.push('</channel>', '</rss>', '');
+  return lines.join('\n');
+}
+
+export async function feed(req: Request, env: Env): Promise<Response> {
+  const text = (status: number, body: string) => new Response(body, { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'access-control-allow-origin': '*' } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, HEAD, OPTIONS' } });
+  if (req.method !== 'GET' && req.method !== 'HEAD') return text(405, 'Use GET');
+  const url = new URL(req.url);
+  const code = (url.searchParams.get('p') ?? '').toLowerCase();
+  if (!/^[a-z0-9]{12,32}$/.test(code)) return text(404, 'This podcast link isn’t right. Copy it again from Voice Verses.');
+  try {
+    const r = await fetch(`${env.url}/rest/v1/rpc/podcast_feed`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.anonKey}`, apikey: env.anonKey, 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ code }),
+    });
+    if (!r.ok) throw new Error(`${r.status}`);
+    const data = (await r.json()) as Feed | null;
+    if (!data) return text(404, 'There is no podcast at this link.');
+    const self = `${env.url.replace(/\/$/, '')}/functions/v1/feed?p=${code}`;
+    const body = feedXml(data, { projectUrl: env.url, siteUrl: env.siteUrl, self });
+    return new Response(req.method === 'HEAD' ? null : body, {
+      status: 200,
+      headers: { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' },
+    });
+  } catch {
+    return text(502, 'Voice Verses Online didn’t answer. Podcast apps will try again by themselves.');
+  }
+}
+
+export const HANDLERS = { invite, notify, calendar, feed } as Record<string, (req: Request, env: NotifyEnv) => Promise<Response>>;

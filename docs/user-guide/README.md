@@ -29,12 +29,13 @@ How to use every part of Voice Verses, step by step. The numbers in each picture
 - [22. Groups and moving between teams](#online-groups)
 - [23. Checklists on phones](#online-checklists)
 - [24. The members’ app: your church’s page](#online-members)
-- [25. Settings, page by page](#settings)
-- [26. spirit: let it run the service](#spirit)
-- [27. Plan your services](#planning)
-- [28. Media, the Screens page and Presenter](#pages)
-- [29. Training](#training)
-- [30. What the room sees](#room)
+- [25. Our podcast: a podcast kept for you](#online-podcast)
+- [26. Settings, page by page](#settings)
+- [27. spirit: let it run the service](#spirit)
+- [28. Plan your services](#planning)
+- [29. Media, the Screens page and Presenter](#pages)
+- [30. Training](#training)
+- [31. What the room sees](#room)
 - [Keyboard](#keyboard)
 - [When something goes wrong](#trouble)
 - [Every feature, and where to find it](#features)
@@ -1247,9 +1248,54 @@ Every member, not only those who serve, can have Sunday’s sermon and a devotio
 - The sermon’s sound is the sermon by itself, without the podcast’s welcome and closing.
 - Supabase’s free plan takes files up to 50 MB, about an hour and 40 minutes of sermon. Voice Verses says so if a sermon is longer.
 
+<a id="online-podcast"></a>
+
+## 25. Our podcast: a podcast kept for you
+
+A church with no podcast yet can have one kept for it by Voice Verses Online. Make it once in Settings → Podcast, give it a cover and the church office’s email, and add it to Apple Podcasts, Spotify, YouTube Music and Amazon Music, each once, step by step. After every service, Send the episode puts the sermon in it, with its welcome and closing, and every app that lists it gets it by itself. Your church app and website play it from the same link.
+
+### Our podcast (Settings → Podcast, at a booth connected to Voice Verses Online)
+
+![Our podcast (Settings → Podcast, at a booth connected to Voice Verses Online)](img/online-29-podcast.jpg)
+
+1. The cover, as podcast apps show it.
+2. **Change the cover and words**: the cover (any picture: its middle square is used), the name, who it is from, what it is, the email and the language.
+3. **✓ Listed**: added there already.
+4. **Add it**: shows each step to add it to that app, once.
+5. **Copy the link** for your church app and website.
+6. The podcast’s link: every app reads the podcast from it.
+7. **✓ Published**: in the podcast for everyone.
+8. **Approve**: an episode sent to wait for approval goes into the podcast.
+9. **Take it off** takes an episode and its sound out of the podcast. The copy on the booth stays.
+
+### Adding it to YouTube Music, once
+
+![Adding it to YouTube Music, once](img/online-30-listen.jpg)
+
+1. Each step, with the email the app sends its code to.
+2. **Copy the podcast’s link** to paste there.
+3. **Open** the app’s page in your browser.
+4. **It’s listed** marks it done, with the day.
+
+### Sending the sermon to Our podcast (After the service)
+
+![Sending the sermon to Our podcast (After the service)](img/online-31-send.jpg)
+
+1. Ticked each time, unless you untick it for one sermon.
+2. **Our podcast**: what goes around the sermon, and how it goes in.
+3. **✓ Published**: in the podcast, and on the apps that list it.
+4. **Change where sermons go**: Settings → Podcast, where *Published at once* can be turned off so an admin approves each one first.
+
+**Good to know**
+
+- Apple Podcasts, Spotify, YouTube Music and Amazon Music each check the podcast is yours by sending a code to its email. The email is in the podcast’s link for anyone to read, so use the church office’s address.
+- Apple needs one episode in the podcast before it can be added: send a Sunday’s sermon first.
+- Sending a sermon again replaces it; podcast apps keep it as the same episode.
+- Supabase’s free plan takes files up to 50 MB, about an hour and 40 minutes. Voice Verses says so if an episode is longer.
+
 <a id="settings"></a>
 
-## 25. Settings, page by page
+## 26. Settings, page by page
 
 Open Settings with the gear. Everything saves as you change it; there is no Save button to forget. Screens and ProPresenter have their own sections above.
 
@@ -1326,7 +1372,7 @@ Open Settings with the gear. Everything saves as you change it; there is no Save
 
 <a id="spirit"></a>
 
-## 26. spirit: let it run the service
+## 27. spirit: let it run the service
 
 spirit learns how your church runs its service, gets the next thing ready, and earns your trust one move at a time. It never puts a verse up that wasn’t said.
 
@@ -1374,7 +1420,7 @@ spirit learns how your church runs its service, gets the next thing ready, and e
 
 <a id="planning"></a>
 
-## 27. Plan your services
+## 28. Plan your services
 
 Open **Services** from the page bar (or the service name on the live screen).
 
@@ -1438,7 +1484,7 @@ Open **Services** from the page bar (or the service name on the live screen).
 
 <a id="pages"></a>
 
-## 28. Media, the Screens page and Presenter
+## 29. Media, the Screens page and Presenter
 
 ### Media
 
@@ -1468,7 +1514,7 @@ Every slide of the service by section. Click one to show it; **Start presenting*
 
 <a id="training"></a>
 
-## 29. Training
+## 30. Training
 
 Short lessons on the real screens, in practice: nothing reaches the projector, the stream, the stage or ProPresenter. Each lesson and the demo first asks whether to play the guide’s voice. During a service the guide is never heard.
 
@@ -1506,7 +1552,7 @@ Short lessons on the real screens, in practice: nothing reaches the projector, t
 
 <a id="room"></a>
 
-## 30. What the room sees
+## 31. What the room sees
 
 ### The projector
 
@@ -1615,29 +1661,30 @@ The verse on a green key colour for the stream switcher. Over NDI it goes see-th
 | Groups and moving: All workers, Heads of department, groups you make, moving someone to another team | [22. Groups and moving between teams](#online-groups) |
 | Checklists on phones: made once by the leaders, ticked on the day, can’t do this one, who is ready | [23. Checklists on phones](#online-checklists) |
 | The members’ app: your church’s page, this week’s devotional each morning, sermons by their points | [24. The members’ app: your church’s page](#online-members) |
-| Features and presets | [25. Settings, page by page](#settings) |
-| Microphone, desk channel and sound check | [25. Settings, page by page](#settings) |
-| Speech engines: on this computer, browser, OpenAI | [25. Settings, page by page](#settings) |
-| Test with a recording | [25. Settings, page by page](#settings) |
-| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [25. Settings, page by page](#settings) |
-| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [25. Settings, page by page](#settings) |
-| CCLI licence number | [25. Settings, page by page](#settings) |
-| Church logo | [25. Settings, page by page](#settings) |
-| Library folder and backup across computers | [25. Settings, page by page](#settings) |
-| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [25. Settings, page by page](#settings) |
-| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [26. spirit: let it run the service](#spirit) |
-| Moments on cue and sermon points | [26. spirit: let it run the service](#spirit) |
-| Services: calendar, new, import, save to a file, copy for next Sunday | [27. Plan your services](#planning) |
-| Service templates, ready-made orders, types of service | [27. Plan your services](#planning) |
-| The service editor: parts, slides, timers, reorder | [27. Plan your services](#planning) |
-| Make slides with AI | [27. Plan your services](#planning) |
-| Add from a file: PDF, PowerPoint, Word or text sermon notes | [27. Plan your services](#planning) |
-| Notes on the stage monitor (a slide’s or its part’s) | [27. Plan your services](#planning) |
-| Media: pictures, videos, SongSelect import, lyrics | [28. Media, the Screens page and Presenter](#pages) |
-| Presenter | [28. Media, the Screens page and Presenter](#pages) |
-| Training: Show me, Let me try, practice | [29. Training](#training) |
+| Our podcast: kept for you, its cover and words, listed on Apple Podcasts, Spotify, YouTube Music and Amazon Music | [25. Our podcast: a podcast kept for you](#online-podcast) |
+| Features and presets | [26. Settings, page by page](#settings) |
+| Microphone, desk channel and sound check | [26. Settings, page by page](#settings) |
+| Speech engines: on this computer, browser, OpenAI | [26. Settings, page by page](#settings) |
+| Test with a recording | [26. Settings, page by page](#settings) |
+| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [26. Settings, page by page](#settings) |
+| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [26. Settings, page by page](#settings) |
+| CCLI licence number | [26. Settings, page by page](#settings) |
+| Church logo | [26. Settings, page by page](#settings) |
+| Library folder and backup across computers | [26. Settings, page by page](#settings) |
+| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [26. Settings, page by page](#settings) |
+| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [27. spirit: let it run the service](#spirit) |
+| Moments on cue and sermon points | [27. spirit: let it run the service](#spirit) |
+| Services: calendar, new, import, save to a file, copy for next Sunday | [28. Plan your services](#planning) |
+| Service templates, ready-made orders, types of service | [28. Plan your services](#planning) |
+| The service editor: parts, slides, timers, reorder | [28. Plan your services](#planning) |
+| Make slides with AI | [28. Plan your services](#planning) |
+| Add from a file: PDF, PowerPoint, Word or text sermon notes | [28. Plan your services](#planning) |
+| Notes on the stage monitor (a slide’s or its part’s) | [28. Plan your services](#planning) |
+| Media: pictures, videos, SongSelect import, lyrics | [29. Media, the Screens page and Presenter](#pages) |
+| Presenter | [29. Media, the Screens page and Presenter](#pages) |
+| Training: Show me, Let me try, practice | [30. Training](#training) |
 | After the service: the sermon kept, trimmed, the podcast episode, notes and transcript | [14. After the service](#after) |
-| What the projector, stage and stream show | [30. What the room sees](#room) |
+| What the projector, stage and stream show | [31. What the room sees](#room) |
 | Keyboard | [Keyboard](#keyboard) |
 | When something goes wrong | [When something goes wrong](#trouble) |
 

@@ -13,7 +13,8 @@ import type { SendHost } from './desktop';
 
 /** The podcast hosts a church can choose (the approved mock-up's "Add a place"), in that order */
 export type HostKind = 'buzzsprout' | 'transistor' | 'podbean' | 'captivate' | 'spreaker' | 'podigee' | 'spotify' | 'other';
-export type PlaceKind = 'computer' | HostKind;
+/** 'ours': the church's own podcast, kept by Voice Verses Online (part C3a, 1.19.49, D61) */
+export type PlaceKind = 'computer' | 'ours' | HostKind;
 
 export interface PodcastPlace {
   id: string;
@@ -29,7 +30,8 @@ export interface PodcastPlace {
   end: string;
   /** Ticked when sending, unless unticked for one sermon */
   on: boolean;
-  /** For a host sent straight to: which of the church's podcasts there, and as a draft or published */
+  /** For a host sent straight to: which of the church's podcasts there, and as a draft or published
+   * (for our podcast: published at once, or waiting for an admin to approve it) */
   podcastId?: string;
   podcastTitle?: string;
   publish?: boolean;
@@ -113,7 +115,7 @@ export function loadPodcast(): PodcastSettings {
     const raw = JSON.parse(localStorage.getItem(PODCAST_KEY) || 'null');
     if (!raw || !Array.isArray(raw.places)) return DEFAULT_PODCAST;
     const places = raw.places
-      .filter((p: Partial<PodcastPlace>) => p && typeof p.id === 'string' && ['computer', ...HOST_KINDS].includes(String(p.kind)))
+      .filter((p: Partial<PodcastPlace>) => p && typeof p.id === 'string' && ['computer', 'ours', ...HOST_KINDS].includes(String(p.kind)))
       .map((p: PodcastPlace) => ({ ...p, name: String(p.name || ''), start: String(p.start || ''), end: String(p.end || ''), on: p.on !== false, podcastId: p.podcastId ? String(p.podcastId) : undefined, podcastTitle: p.podcastTitle ? String(p.podcastTitle) : undefined, publish: p.publish === true }));
     return { author: String(raw.author || ''), places };
   } catch {
@@ -129,7 +131,13 @@ export function savePodcast(settings: PodcastSettings) {
 export const newPlaceId = () => `place-${Math.random().toString(36).slice(2, 8)}`;
 
 /** A place's name, or what it is when unnamed */
-export const placeName = (p: PodcastPlace) => p.name.trim() || (p.kind === 'computer' ? 'This computer' : READY_HOSTS[p.kind].name);
+export const placeName = (p: PodcastPlace) => p.name.trim() || (p.kind === 'computer' ? 'This computer' : p.kind === 'ours' ? 'Our podcast' : READY_HOSTS[p.kind].name);
+
+/** A place in someone else's hands: a podcast host (not this computer, not our own podcast) */
+export const isHost = (kind: PlaceKind): kind is HostKind => kind !== 'computer' && kind !== 'ours';
+
+/** The place for our podcast, the first time it is added */
+export const ourPlace = (): PodcastPlace => ({ id: 'ours', kind: 'ours', name: '', start: '', end: '', on: true, publish: true });
 
 /** The welcome and closing a place puts around the sermon, unless left off for this sermon */
 export const bumpersFor = (p: PodcastPlace, plain: boolean) => (plain ? { start: '', end: '' } : { start: p.start, end: p.end });

@@ -87,8 +87,8 @@ select vvtest.ok(not exists (
 ), 'people signed out have no rights on any table');
 select vvtest.ok(not exists (
   select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute') and p.proname not in ('church_for_code', 'members_page', 'members_sermon')
-), 'people signed out can call only church_for_code, and the members'' page (members_page, members_sermon)');
+  where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute') and p.proname not in ('church_for_code', 'members_page', 'members_sermon', 'podcast_feed')
+), 'people signed out can call only church_for_code, and the members'' page (members_page, members_sermon) and the podcast''s feed (podcast_feed)');
 select vvtest.ok(not exists (
   select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname in ('public', 'private') and p.prosecdef

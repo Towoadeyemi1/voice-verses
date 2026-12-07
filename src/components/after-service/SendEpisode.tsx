@@ -9,9 +9,12 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Section } from '@/components/shell/AppShell';
 import { desktop, type MadeEpisode, type PodcastSound, type SendHost } from '@/lib/desktop';
 import { clock, howLong, type Review } from '@/lib/afterService';
-import { aroundIt, bumpersFor, episodesNeeded, loadPodcast, PODCAST_CHANGED_EVENT, placeName, READY_HOSTS, sendsStraight, withChapters, type PodcastPlace } from '@/lib/podcastPlaces';
+import { aroundIt, bumpersFor, episodesNeeded, isHost, loadPodcast, PODCAST_CHANGED_EVENT, placeName, READY_HOSTS, sendsStraight, withChapters, type PodcastPlace } from '@/lib/podcastPlaces';
+import { BOOTH_CHANGED, boothState } from '@/lib/online/boothSync';
+import { ourPodcast, sendToOurPodcast, type OurPodcast } from '@/lib/online/podcast';
+import { LISTEN_ORDER, LISTEN_PLACES } from '@/lib/online/podcastWords';
 
-type Status = { state: 'waiting' | 'saved' | 'ready' | 'sending' | 'sent' | 'done' | 'problem'; path?: string; message?: string; made?: MadeEpisode; fraction?: number; url?: string; as?: 'draft' | 'published' };
+type Status = { state: 'waiting' | 'saved' | 'ready' | 'sending' | 'sent' | 'done' | 'problem'; path?: string; message?: string; made?: MadeEpisode; fraction?: number; url?: string; as?: 'draft' | 'published' | 'waiting' };
 
 const plainError = (e: unknown) => (e instanceof Error ? e.message : String(e)).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
 
@@ -29,6 +32,7 @@ export function SendEpisode({
   chapters,
   baseName,
   date,
+  preachedAt,
   onReview,
 }: {
   recordingId: string;
@@ -38,6 +42,8 @@ export function SendEpisode({
   /** "2026-12-06 Sunday Celebration - Hope that holds" */
   baseName: string;
   date: string;
+  /** When the recording started (ISO): the episode's date in our podcast */
+  preachedAt?: string;
   onReview: (change: Partial<Review>) => void;
 }) {
   const navigate = useNavigate();
@@ -49,6 +55,10 @@ export function SendEpisode({
   const [status, setStatus] = useState<Record<string, Status>>({});
   const [readyFor, setReadyFor] = useState<PodcastPlace | null>(null);
   const [connected, setConnected] = useState<Partial<Record<SendHost, boolean>>>({});
+  const [booth, setBooth] = useState(boothState);
+  // Our podcast (D61): undefined while looking, null when the church hasn't made it
+  const [ours, setOurs] = useState<OurPodcast | null | undefined>(undefined);
+  const wantsOurs = settings.places.some((p) => p.kind === 'ours');
 
   useEffect(() => {
     const reload = () => setSettings(loadPodcast());
@@ -64,6 +74,21 @@ export function SendEpisode({
   }, [podcast, settings]);
   useEffect(() => podcast?.onProgress((p) => p.id === recordingId && setBusy(p.fraction)), [podcast, recordingId]);
   useEffect(() => void podcast?.hostsConnected?.().then(setConnected).catch(() => setConnected({})), [podcast, settings]);
+  useEffect(() => {
+    const changed = () => setBooth(boothState());
+    window.addEventListener(BOOTH_CHANGED, changed);
+    return () => window.removeEventListener(BOOTH_CHANGED, changed);
+  }, []);
+  useEffect(() => {
+    if (!wantsOurs || !booth) return setOurs(null);
+    let live = true;
+    ourPodcast(booth.churchId)
+      .then((p) => live && setOurs(p))
+      .catch(() => live && setOurs(null));
+    return () => {
+      live = false;
+    };
+  }, [wantsOurs, booth]);
   useEffect(
     () => podcast?.onSendProgress?.((p) => setStatus((s) => (s[p.placeId]?.state === 'sending' ? { ...s, [p.placeId]: { ...s[p.placeId], fraction: p.fraction } } : s))),
     [podcast],
@@ -113,6 +138,28 @@ export function SendEpisode({
           if (p.kind === 'computer') {
             sent[p.id] = { at: new Date().toISOString(), path };
             setStatus((s) => ({ ...s, [p.id]: { state: 'saved', path, made } }));
+          } else if (p.kind === 'ours') {
+            if (!booth) throw new Error('This computer isn’t connected to Voice Verses Online. The episode is saved; connect in Settings → Online and send it again.');
+            if (!ours) throw new Error('The church’s podcast isn’t made yet. The episode is saved; make the podcast in Settings → Podcast and send it again.');
+            if (!podcast.read) throw new Error('Update Voice Verses to send to the church’s podcast.');
+            setStatus((s) => ({ ...s, [p.id]: { state: 'sending', path, made, fraction: 0 } }));
+            const mp3 = new Uint8Array(await podcast.read(made.file));
+            const state = await sendToOurPodcast(
+              {
+                churchId: booth.churchId,
+                podcastId: ours.id,
+                sourceId: recordingId,
+                title: review.title,
+                description: withChapters(review.description, made.chapters),
+                preachedAt: preachedAt || `${date}T12:00:00Z`,
+                seconds: made.seconds,
+                mp3,
+                publish: p.publish !== false,
+              },
+              (step) => setStatus((s) => (s[p.id]?.state === 'sending' ? { ...s, [p.id]: { ...s[p.id], fraction: step === 'sound' ? 0.1 : 0.9 } } : s)),
+            );
+            sent[p.id] = { at: new Date().toISOString(), path, state: state === 'published' ? 'published' : 'draft' };
+            setStatus((s) => ({ ...s, [p.id]: { state: 'sent', path, made, as: state } }));
           } else if (sendsStraight(p, connected) && podcast.send) {
             setStatus((s) => ({ ...s, [p.id]: { state: 'sending', path, made, fraction: 0 } }));
             const result = await podcast.send({
@@ -138,8 +185,8 @@ export function SendEpisode({
     }
     onReview({ sent });
     setBusy(null);
-    const byHand = chosen.filter((p) => p.kind !== 'computer' && !sendsStraight(p, connected)).map(placeName);
-    const straight = chosen.filter((p) => sendsStraight(p, connected));
+    const byHand = chosen.filter((p) => isHost(p.kind) && !sendsStraight(p, connected)).map(placeName);
+    const straight = chosen.filter((p) => sendsStraight(p, connected) || p.kind === 'ours');
     if (problems) toast.error(`${problems} place${problems === 1 ? '' : 's'} couldn’t be done`, { description: 'Each says why. The rest are done.' });
     else
       toast.success(straight.length ? `Sent to ${straight.map(placeName).join(' and ')}` : 'The episode is made', {
@@ -171,6 +218,7 @@ export function SendEpisode({
   const describe = (p: PodcastPlace) => {
     const st = status[p.id];
     if (st?.state === 'problem') return st.message;
+    if (p.kind === 'ours') return ourWords(p, st);
     if (st?.state === 'sending') return `Sending to ${READY_HOSTS[p.kind as SendHost].name}… ${Math.round((st.fraction ?? 0) * 100)}%`;
     if (st?.state === 'sent') {
       const host = READY_HOSTS[p.kind as SendHost].name;
@@ -189,6 +237,21 @@ export function SendEpisode({
     const when = was ? new Date(was.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
     return was ? `${what} · ${was.state === 'published' ? 'published' : was.state === 'draft' ? 'sent as a draft' : 'done'} ${when}` : what;
   };
+
+  /** Our podcast in words: where it goes, how, and where people hear it */
+  function ourWords(p: PodcastPlace, st?: Status): string {
+    const title = ours?.title ? `“${ours.title}”` : 'your podcast';
+    const listed = ours ? LISTEN_ORDER.filter((k) => ours.listed[k]).map((k) => LISTEN_PLACES[k].name) : [];
+    const where = listed.length ? `on ${listed.join(', ').replace(/, ([^,]*)$/, ' and $1')}` : 'by its link';
+    if (st?.state === 'sending') return `Sending to ${title}… ${Math.round((st.fraction ?? 0) * 100)}%`;
+    if (st?.state === 'sent') return st.as === 'waiting' ? `In ${title}, waiting for an admin to approve it in Settings → Podcast · a copy kept on this computer` : `In ${title}, published: people hear it ${where} · a copy kept on this computer`;
+    if (!booth) return 'This computer isn’t connected to Voice Verses Online. Connect it in Settings → Online.';
+    if (ours === null) return 'The church’s podcast isn’t made yet. Make it in Settings → Podcast.';
+    const around = aroundIt(bumpersFor(p, plain).start, bumpersFor(p, plain).end, sounds);
+    const was = review.sent?.[p.id];
+    const when = was ? ` · ${was.state === 'published' ? 'published' : 'sent to wait for approval'} ${new Date(was.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : '';
+    return `${around} · kept for you by Voice Verses Online, ${p.publish !== false ? 'published at once' : 'waiting for an admin to approve it'}${when}`;
+  }
 
   return (
     <Section
@@ -246,7 +309,7 @@ export function SendEpisode({
                   <span className="flex items-center gap-2">
                     {st?.state === 'saved' && <Pill>✓ Saved</Pill>}
                     {st?.state === 'done' && <Pill>✓ Put up</Pill>}
-                    {st?.state === 'sent' && <Pill>{st.as === 'published' ? '✓ Published' : '✓ Sent as a draft'}</Pill>}
+                    {st?.state === 'sent' && <Pill>{st.as === 'published' ? '✓ Published' : st.as === 'waiting' ? '✓ Sent to be approved' : '✓ Sent as a draft'}</Pill>}
                     {st?.state === 'sending' && (
                       <span className="text-[13px] font-bold rounded-full px-2 py-0.5 bg-primary/15 whitespace-nowrap" data-sending={p.id}>
                         Sending · {Math.round((st.fraction ?? 0) * 100)}%
@@ -258,7 +321,7 @@ export function SendEpisode({
                         <ExternalLink className="w-4 h-4" />
                       </Button>
                     )}
-                    {(st?.state === 'ready' || (st?.state === 'problem' && st.path && p.kind !== 'computer')) && (
+                    {(st?.state === 'ready' || (st?.state === 'problem' && st.path && isHost(p.kind))) && (
                       <Button variant="secondary" onClick={() => setReadyFor(p)} data-get-ready={p.id}>
                         Get it ready
                       </Button>
@@ -314,7 +377,7 @@ function GetItReady({ place, status, title, description, onClose, onDone }: { pl
   const [copied, setCopied] = useState<string | null>(null);
   useEffect(() => setCopied(null), [place]);
   if (!place) return null;
-  const host = place.kind === 'computer' ? null : READY_HOSTS[place.kind];
+  const host = isHost(place.kind) ? READY_HOSTS[place.kind] : null;
   const url = place.url || host?.url || '';
   const text = withChapters(description, status?.made?.chapters ?? []);
   const copy = async (what: string, value: string) => {
