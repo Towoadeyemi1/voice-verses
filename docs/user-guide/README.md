@@ -28,12 +28,13 @@ How to use every part of Voice Verses, step by step. The numbers in each picture
 - [21. On the day](#online-today)
 - [22. Groups and moving between teams](#online-groups)
 - [23. Checklists on phones](#online-checklists)
-- [24. Settings, page by page](#settings)
-- [25. spirit: let it run the service](#spirit)
-- [26. Plan your services](#planning)
-- [27. Media, the Screens page and Presenter](#pages)
-- [28. Training](#training)
-- [29. What the room sees](#room)
+- [24. The members’ app: your church’s page](#online-members)
+- [25. Settings, page by page](#settings)
+- [26. spirit: let it run the service](#spirit)
+- [27. Plan your services](#planning)
+- [28. Media, the Screens page and Presenter](#pages)
+- [29. Training](#training)
+- [30. What the room sees](#room)
 - [Keyboard](#keyboard)
 - [When something goes wrong](#trouble)
 - [Every feature, and where to find it](#features)
@@ -1185,9 +1186,70 @@ A team’s leaders make a checklist once, for some or all of the team’s positi
 - Only the person serving, someone who answers for them, or the leaders can tick a step, and only on the day.
 - Who is ready shows only when there is internet; the booth’s own checklists work without it.
 
+<a id="online-members"></a>
+
+## 24. The members’ app: your church’s page
+
+Every member, not only those who serve, can have Sunday’s sermon and a devotional for each morning of the week on their phone. It is your church’s own page: members open the link or scan the QR code and add it to their home screen, with no app store and no account. After the service, the booth checks the sermon and each day of the devotional written from it, then publishes the week. The sermon is there at once; each day comes on its morning, never before.
+
+### The week it becomes (After the service, at a booth connected to Voice Verses Online)
+
+![The week it becomes (After the service, at a booth connected to Voice Verses Online)](img/online-25-week.jpg)
+
+1. How much is checked: the sermon and each day.
+2. **Publish the week**: ready once the sermon itself is checked. Only checked days go; the rest stay here. Publishing again replaces it.
+3. **Now · The sermon**: its sound between the handles, its chapters by the sermon’s points, its notes and transcript.
+4. A day of the devotional Write with AI drafted from this sermon. Choose it to read and check it.
+5. **from 3:03**: plays where its scripture went up in the sermon. Members hear 45 seconds from there.
+6. **Looks good** checks the day.
+7. **Edit** the title, the thought or one thing today. Editing a day unchecks it, so it is read again.
+8. What members will see on their phone that morning.
+
+### Your church’s page (Voice Verses Online → Members, for admins)
+
+![Your church’s page (Voice Verses Online → Members, for admins)](img/online-26-page.jpg)
+
+1. **Members**: the church’s page, for admins.
+2. **Open to members**. It starts closed: the link shows nothing until you open it.
+3. The QR code, for the screen at the end of the service or the bulletin.
+4. **Copy the link** to send it in a message.
+5. **Make a new link** if the old one went where it shouldn’t. The old one stops working at once.
+6. The time each day’s devotional shows, in your church’s time.
+7. **Remove** takes a sermon, its days and its sound off the page.
+
+### This week, on a member’s phone
+
+![This week, on a member’s phone](img/online-27-phone.jpg)
+
+1. **Add to my home screen**: it opens like an app after that, straight to your church’s page.
+2. Today’s day, the day of the week it is, and the Sunday it came from.
+3. The days of the week: green for those done.
+4. **Hear Pastor say it**: 45 seconds of the sermon where its scripture was read.
+5. **Done for today**, kept on the phone.
+6. The days so far, to go back to one.
+7. **Sermons**: every sermon published.
+
+### A sermon, by its points
+
+![A sermon, by its points](img/online-28-sermon.jpg)
+
+1. Play, and move along the sermon.
+2. Its chapters, by the sermon’s points, with the verses in each. Tap one to go there.
+3. **Notes**: the points and scriptures.
+4. **Transcript**: every sentence and its time. Tap one to hear it.
+5. **Share a quote** with where it came from.
+6. The week of devotional from this sermon.
+
+**Good to know**
+
+- Nobody signs in to read and listen. A closed page, an old link or a wrong code shows nothing.
+- A day never reaches a phone before its morning, so nobody reads ahead.
+- The sermon’s sound is the sermon by itself, without the podcast’s welcome and closing.
+- Supabase’s free plan takes files up to 50 MB, about an hour and 40 minutes of sermon. Voice Verses says so if a sermon is longer.
+
 <a id="settings"></a>
 
-## 24. Settings, page by page
+## 25. Settings, page by page
 
 Open Settings with the gear. Everything saves as you change it; there is no Save button to forget. Screens and ProPresenter have their own sections above.
 
@@ -1264,7 +1326,7 @@ Open Settings with the gear. Everything saves as you change it; there is no Save
 
 <a id="spirit"></a>
 
-## 25. spirit: let it run the service
+## 26. spirit: let it run the service
 
 spirit learns how your church runs its service, gets the next thing ready, and earns your trust one move at a time. It never puts a verse up that wasn’t said.
 
@@ -1312,7 +1374,7 @@ spirit learns how your church runs its service, gets the next thing ready, and e
 
 <a id="planning"></a>
 
-## 26. Plan your services
+## 27. Plan your services
 
 Open **Services** from the page bar (or the service name on the live screen).
 
@@ -1376,7 +1438,7 @@ Open **Services** from the page bar (or the service name on the live screen).
 
 <a id="pages"></a>
 
-## 27. Media, the Screens page and Presenter
+## 28. Media, the Screens page and Presenter
 
 ### Media
 
@@ -1406,7 +1468,7 @@ Every slide of the service by section. Click one to show it; **Start presenting*
 
 <a id="training"></a>
 
-## 28. Training
+## 29. Training
 
 Short lessons on the real screens, in practice: nothing reaches the projector, the stream, the stage or ProPresenter. Each lesson and the demo first asks whether to play the guide’s voice. During a service the guide is never heard.
 
@@ -1444,7 +1506,7 @@ Short lessons on the real screens, in practice: nothing reaches the projector, t
 
 <a id="room"></a>
 
-## 29. What the room sees
+## 30. What the room sees
 
 ### The projector
 
@@ -1552,29 +1614,30 @@ The verse on a green key colour for the stream switcher. Over NDI it goes see-th
 | On the day: I’m here, who isn’t here yet, a stand-in in one press, the booth without internet | [21. On the day](#online-today) |
 | Groups and moving: All workers, Heads of department, groups you make, moving someone to another team | [22. Groups and moving between teams](#online-groups) |
 | Checklists on phones: made once by the leaders, ticked on the day, can’t do this one, who is ready | [23. Checklists on phones](#online-checklists) |
-| Features and presets | [24. Settings, page by page](#settings) |
-| Microphone, desk channel and sound check | [24. Settings, page by page](#settings) |
-| Speech engines: on this computer, browser, OpenAI | [24. Settings, page by page](#settings) |
-| Test with a recording | [24. Settings, page by page](#settings) |
-| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [24. Settings, page by page](#settings) |
-| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [24. Settings, page by page](#settings) |
-| CCLI licence number | [24. Settings, page by page](#settings) |
-| Church logo | [24. Settings, page by page](#settings) |
-| Library folder and backup across computers | [24. Settings, page by page](#settings) |
-| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [24. Settings, page by page](#settings) |
-| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [25. spirit: let it run the service](#spirit) |
-| Moments on cue and sermon points | [25. spirit: let it run the service](#spirit) |
-| Services: calendar, new, import, save to a file, copy for next Sunday | [26. Plan your services](#planning) |
-| Service templates, ready-made orders, types of service | [26. Plan your services](#planning) |
-| The service editor: parts, slides, timers, reorder | [26. Plan your services](#planning) |
-| Make slides with AI | [26. Plan your services](#planning) |
-| Add from a file: PDF, PowerPoint, Word or text sermon notes | [26. Plan your services](#planning) |
-| Notes on the stage monitor (a slide’s or its part’s) | [26. Plan your services](#planning) |
-| Media: pictures, videos, SongSelect import, lyrics | [27. Media, the Screens page and Presenter](#pages) |
-| Presenter | [27. Media, the Screens page and Presenter](#pages) |
-| Training: Show me, Let me try, practice | [28. Training](#training) |
+| The members’ app: your church’s page, this week’s devotional each morning, sermons by their points | [24. The members’ app: your church’s page](#online-members) |
+| Features and presets | [25. Settings, page by page](#settings) |
+| Microphone, desk channel and sound check | [25. Settings, page by page](#settings) |
+| Speech engines: on this computer, browser, OpenAI | [25. Settings, page by page](#settings) |
+| Test with a recording | [25. Settings, page by page](#settings) |
+| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [25. Settings, page by page](#settings) |
+| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [25. Settings, page by page](#settings) |
+| CCLI licence number | [25. Settings, page by page](#settings) |
+| Church logo | [25. Settings, page by page](#settings) |
+| Library folder and backup across computers | [25. Settings, page by page](#settings) |
+| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [25. Settings, page by page](#settings) |
+| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [26. spirit: let it run the service](#spirit) |
+| Moments on cue and sermon points | [26. spirit: let it run the service](#spirit) |
+| Services: calendar, new, import, save to a file, copy for next Sunday | [27. Plan your services](#planning) |
+| Service templates, ready-made orders, types of service | [27. Plan your services](#planning) |
+| The service editor: parts, slides, timers, reorder | [27. Plan your services](#planning) |
+| Make slides with AI | [27. Plan your services](#planning) |
+| Add from a file: PDF, PowerPoint, Word or text sermon notes | [27. Plan your services](#planning) |
+| Notes on the stage monitor (a slide’s or its part’s) | [27. Plan your services](#planning) |
+| Media: pictures, videos, SongSelect import, lyrics | [28. Media, the Screens page and Presenter](#pages) |
+| Presenter | [28. Media, the Screens page and Presenter](#pages) |
+| Training: Show me, Let me try, practice | [29. Training](#training) |
 | After the service: the sermon kept, trimmed, the podcast episode, notes and transcript | [14. After the service](#after) |
-| What the projector, stage and stream show | [29. What the room sees](#room) |
+| What the projector, stage and stream show | [30. What the room sees](#room) |
 | Keyboard | [Keyboard](#keyboard) |
 | When something goes wrong | [When something goes wrong](#trouble) |
 

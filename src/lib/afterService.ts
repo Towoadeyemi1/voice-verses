@@ -24,6 +24,9 @@ export interface Review {
   plain?: boolean;
   /** Places this sermon was sent or made ready for, by place id */
   sent?: Record<string, { at: string; path?: string; state?: 'draft' | 'published'; url?: string }>;
+  /** The members' app (1.19.48): the sermon checked for the church's page, and when it was published */
+  episodeChecked?: boolean;
+  published?: { at: string; sermonId: string; days: number };
 }
 
 export interface StoredSession extends RecordingSession {

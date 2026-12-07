@@ -275,6 +275,13 @@ handle('podcast:make', async (request, event) => {
   madeEpisodes.add(made.file);
   return made;
 });
+// The members' app (1.19.48, D60): the made episode's bytes, to put it on the church's page
+handle('podcast:read', (file) => {
+  if (!madeEpisodes.has(file)) throw new Error('Make the episode again, then publish it');
+  const bytes = readFileSync(file);
+  if (bytes.length > 300 * 1024 * 1024) throw new Error('The sermon is too long to publish (over 300 MB)');
+  return bytes;
+});
 const sermonsFolder = () => join(app.getPath('music'), 'Sermons');
 const safeName = (name) => String(name ?? 'Sermon').replace(/[\\/:*?"<>|]/g, '-').trim().slice(0, 150) || 'Sermon';
 handle('podcast:default-folder', () => sermonsFolder());

@@ -9,6 +9,7 @@ import { Empty, Loading, Problem } from '@/components/states';
 import { Waveform } from '@/components/after-service/Waveform';
 import { WriteWithAi } from '@/components/after-service/WriteWithAi';
 import { SendEpisode } from '@/components/after-service/SendEpisode';
+import { PublishWeek } from '@/components/after-service/PublishWeek';
 import { devotionalText, questionsText, type SermonSource } from '@/ai/sermonWriter';
 import { desktop, type RecordingMeta } from '@/lib/desktop';
 import { loadFeatures } from '@/lib/features';
@@ -417,6 +418,19 @@ function RecordingReview({ meta, onChanged }: { meta: RecordingMeta; onChanged: 
           else if (what === 'questions') void saveText('The questions', fileName(named, 'small groups', 'txt'), questionsText(review.title, w.questions.map((q) => q.trim()).filter(Boolean)));
           else void saveText('The quotes', fileName(named, 'quotes', 'txt'), `${review.title}: key quotes\n\n${w.quotes.map((q) => `“${q}”`).join('\n\n')}\n`);
         }}
+      />
+
+      <PublishWeek
+        recordingId={meta.id}
+        trim={trim}
+        review={review}
+        onReview={(change) => setReview((r) => (r ? { ...r, ...change } : r))}
+        chapters={chapterList}
+        notes={notes}
+        lines={lines}
+        marks={session?.marks ?? []}
+        preachedAt={meta.startedAt}
+        playFrom={playFrom}
       />
 
       <Section

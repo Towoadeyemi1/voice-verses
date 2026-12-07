@@ -1,8 +1,8 @@
 /* eslint-disable */
 // A local copy of Voice Verses Online for the end-to-end tests (D53): Supabase's own Postgres, Auth
-// (GoTrue) and REST (PostgREST) images in Docker, the migrations in supabase/migrations, an email
+// (GoTrue), REST (PostgREST) and Storage images in Docker, the migrations in supabase/migrations, an email
 // catcher, and one address in front of them like a Supabase project's (/auth/v1, /rest/v1,
-// /functions/v1). Nothing here is a real key: the keys are signed with a made-up secret for this run.
+// /storage/v1, /functions/v1). Nothing here is a real key: the keys are signed with a made-up secret for this run.
 //
 //   const stack = await require('./online-stack.cjs').start();
 //   stack.url, stack.anonKey, stack.mails(), await stack.codeFor('a@b.c'), await stack.stop()
@@ -18,6 +18,7 @@ const IMAGES = {
   db: process.env.VV_SUPABASE_PG_IMAGE || 'public.ecr.aws/supabase/postgres:17.4.1.054',
   auth: 'public.ecr.aws/supabase/gotrue:v2.177.0',
   rest: 'public.ecr.aws/supabase/postgrest:v12.2.12',
+  storage: 'public.ecr.aws/supabase/storage-api:v1.25.7',
 };
 const PASSWORD = 'local-test-only';
 const SECRET = 'local-test-only-jwt-secret-at-least-32-characters';
@@ -106,7 +107,7 @@ function parseMail({ to, raw }) {
 const decodeSubject = (s) => s.replace(/=\?utf-8\?(q|b)\?([^?]*)\?=/gi, (_, enc, t) => (enc.toLowerCase() === 'b' ? Buffer.from(t, 'base64').toString('utf8') : Buffer.from(t.replace(/_/g, ' ').replace(/=([0-9A-F]{2})/gi, (__, h) => String.fromCharCode(parseInt(h, 16))), 'latin1').toString('utf8')));
 
 // ---- The address in front, like a Supabase project's
-function gateway({ authPort, restPort, functions, staticDir, mails }) {
+function gateway({ authPort, restPort, storagePort, functions, staticDir, mails }) {
   const cors = {
     'access-control-allow-origin': '*',
     'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info, prefer, range, accept-profile, content-profile, x-supabase-api-version, x-region',
@@ -142,6 +143,7 @@ function gateway({ authPort, restPort, functions, staticDir, mails }) {
     let target = null;
     if (url.pathname.startsWith('/auth/v1/')) target = { port: authPort, path: url.pathname.slice('/auth/v1'.length) };
     else if (url.pathname.startsWith('/rest/v1/')) target = { port: restPort, path: url.pathname.slice('/rest/v1'.length) };
+    else if (url.pathname.startsWith('/storage/v1/')) target = { port: storagePort, path: url.pathname.slice('/storage/v1'.length) };
     if (!target && staticDir) {
       const file = path.join(staticDir, decodeURIComponent(url.pathname.replace(/^\/app\/?/, '/')) || '/');
       const real = fs.existsSync(file) && fs.statSync(file).isFile() ? file : path.join(staticDir, 'index.html');
@@ -167,10 +169,10 @@ function gateway({ authPort, restPort, functions, staticDir, mails }) {
 
 async function start({ staticDir, siteUrl, emailOff = false } = {}) {
   const id = `vvonline${process.pid}${Math.floor(Math.random() * 1e6)}`;
-  const names = { net: id, db: `${id}-db`, auth: `${id}-auth`, rest: `${id}-rest` };
+  const names = { net: id, db: `${id}-db`, auth: `${id}-auth`, rest: `${id}-rest`, storage: `${id}-storage` };
   const servers = [];
   const stop = async () => {
-    for (const n of [names.rest, names.auth, names.db]) try { docker('rm', '-f', n); } catch {}
+    for (const n of [names.storage, names.rest, names.auth, names.db]) try { docker('rm', '-f', n); } catch {}
     try { docker('network', 'rm', names.net); } catch {}
     await Promise.all(servers.map((s) => new Promise((r) => s.close(() => r()))));
   };
@@ -186,7 +188,7 @@ async function start({ staticDir, siteUrl, emailOff = false } = {}) {
     await sleep(1500);
     // The roles Auth and REST sign in as (Supabase's own set-up gives them passwords; here, the superuser does)
     execFileSync('docker', ['exec', '-i', '-e', `PGPASSWORD=${PASSWORD}`, names.db, 'psql', '-U', 'supabase_admin', '-h', 'localhost', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-q'], {
-      input: `alter role supabase_auth_admin with login password '${PASSWORD}'; alter role authenticator with login password '${PASSWORD}';`,
+      input: `alter role supabase_auth_admin with login password '${PASSWORD}'; alter role authenticator with login password '${PASSWORD}'; alter role supabase_storage_admin with login password '${PASSWORD}';`,
       encoding: 'utf8',
     });
 
@@ -239,10 +241,31 @@ async function start({ staticDir, siteUrl, emailOff = false } = {}) {
       await sleep(1000);
     }
 
+    // Storage, before the migrations: its own come first (as on a real project), so the sermons bucket
+    // is made with every column it has there
+    const anonKey = sign({ role: 'anon' });
+    const serviceKey = sign({ role: 'service_role' });
+    docker(
+      'run', '-d', '--name', names.storage, '--network', names.net, '-p', '127.0.0.1::5000',
+      ...[
+        `ANON_KEY=${anonKey}`, `SERVICE_KEY=${serviceKey}`, `PGRST_JWT_SECRET=${SECRET}`, `AUTH_JWT_SECRET=${SECRET}`,
+        `DATABASE_URL=postgres://supabase_storage_admin:${PASSWORD}@db:5432/postgres`, 'POSTGREST_URL=http://rest:3000',
+        'FILE_SIZE_LIMIT=314572800', 'STORAGE_BACKEND=file', 'FILE_STORAGE_BACKEND_PATH=/var/lib/storage',
+        'TENANT_ID=stub', 'REGION=local', 'GLOBAL_S3_BUCKET=stub', 'ENABLE_IMAGE_TRANSFORMATION=false', 'DB_INSTALL_ROLES=false',
+      ].flatMap((e) => ['-e', e]),
+      IMAGES.storage,
+    );
+    const storagePort = hostPort(names.storage, 5000);
+    for (let i = 0; ; i++) {
+      try { const r = await fetch(`http://127.0.0.1:${storagePort}/status`); if (r.ok) break; } catch {}
+      if (i > 90) throw new Error(`Storage did not start: ${docker('logs', '--tail', '30', names.storage)}`);
+      await sleep(1000);
+    }
+
     for (const f of fs.readdirSync(path.join(ROOT, 'supabase', 'migrations')).sort()) psql(fs.readFileSync(path.join(ROOT, 'supabase', 'migrations', f), 'utf8'));
 
     docker(
-      'run', '-d', '--name', names.rest, '--network', names.net, '-p', '127.0.0.1::3000',
+      'run', '-d', '--name', names.rest, '--network', names.net, '--network-alias', 'rest', '-p', '127.0.0.1::3000',
       ...[
         `PGRST_DB_URI=postgres://authenticator:${PASSWORD}@db:5432/postgres`, 'PGRST_DB_SCHEMAS=public', 'PGRST_DB_ANON_ROLE=anon',
         `PGRST_JWT_SECRET=${SECRET}`, 'PGRST_DB_USE_LEGACY_GUCS=false', 'PGRST_APP_SETTINGS_JWT_EXP=3600',
@@ -250,8 +273,6 @@ async function start({ staticDir, siteUrl, emailOff = false } = {}) {
       IMAGES.rest,
     );
     const restPort = hostPort(names.rest, 3000);
-    const anonKey = sign({ role: 'anon' });
-    const serviceKey = sign({ role: 'service_role' });
     for (let i = 0; ; i++) {
       try { const r = await fetch(`http://127.0.0.1:${restPort}/churches?select=id`, { headers: { authorization: `Bearer ${anonKey}` } }); if (r.status < 500) break; } catch {}
       if (i > 60) throw new Error(`REST did not start: ${docker('logs', '--tail', '30', names.rest)}`);
@@ -267,7 +288,7 @@ async function start({ staticDir, siteUrl, emailOff = false } = {}) {
     const env = { url, serviceKey, anonKey, siteUrl: site, emailApi: `${url}/email-standin`, emailKey: emailOff ? '' : 'local-test-only', emailFrom: 'Voice Verses Online <serving@voiceverses.example>' };
     for (const [name, h] of Object.entries(handlers.HANDLERS)) functions[name] = (req) => h(req, env);
 
-    const gw = gateway({ authPort, restPort, functions, staticDir, mails });
+    const gw = gateway({ authPort, restPort, storagePort, functions, staticDir, mails });
     await new Promise((r) => gw.listen(gwPort, '127.0.0.1', r));
     servers.push(gw);
 

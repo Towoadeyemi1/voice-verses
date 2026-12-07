@@ -31,6 +31,8 @@ import Sermons from "./pages/Sermons";
 import SermonEditor from "./pages/SermonEditor";
 import Pulpit from "./pages/Pulpit";
 import Online from "./pages/Online";
+import Members from "./pages/Members";
+import { LAST_PAGE_KEY } from "./lib/online/memberWords";
 import { startBoothSync } from "./lib/online/boothSync";
 import { ConnectBooth } from "./components/pulpit/ConnectBooth";
 import { loadRole } from "./lib/role";
@@ -48,12 +50,26 @@ import { indexedDBService } from "./lib/indexedDBService";
 
 const queryClient = new QueryClient();
 
+// Added to the home screen: open straight on the church's page this phone last opened
+if (!desktop && typeof window !== 'undefined' && (location.hash === '' || location.hash === '#/') && window.matchMedia?.('(display-mode: standalone)').matches) {
+  try {
+    const last = localStorage.getItem(LAST_PAGE_KEY);
+    if (last && /^[a-z0-9]{6,32}$/.test(last)) location.replace(`#/c/${last}`);
+  } catch {
+    // a private window
+  }
+}
+// The church's page for members (D60), opened in a browser or from the home screen
+const membersPage = !desktop && typeof location !== 'undefined' && location.hash.startsWith('#/c/');
+
 const App = () => {
   useEffect(() => {
     // Display windows (projection etc.) and network viewers only show slides; the operator window does the rest
     if (isDisplayWindow() || isNetworkViewer) return;
     // Voice Verses Online opened in a browser or on a phone (D53): only its own pages, none of the booth
     if (!desktop && location.hash.startsWith('#/online')) return;
+    // The church's page for members (D60): only its own page
+    if (!desktop && location.hash.startsWith('#/c/')) return;
     // The modules register and start listening on the event bus (D33)
     startModules();
     // People and roles (1.19.38): who changed what is kept with the services, settings changes noted as they are made
@@ -130,13 +146,14 @@ const App = () => {
             <Route path="/pulpit" element={<Pulpit />} />
             <Route path="/pulpit/:id" element={<Pulpit />} />
             <Route path="/online/*" element={<Online />} />
+            <Route path="/c/:code/*" element={<Members />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
-          {!isNetworkViewer && <HelpAssistant />}
-          {!isNetworkViewer && !isDisplayWindow() && <GuideHost />}
-          {!isNetworkViewer && !isDisplayWindow() && <PracticeBand />}
+          {!isNetworkViewer && !membersPage && <HelpAssistant />}
+          {!isNetworkViewer && !membersPage && !isDisplayWindow() && <GuideHost />}
+          {!isNetworkViewer && !membersPage && !isDisplayWindow() && <PracticeBand />}
           {!isNetworkViewer && !isDisplayWindow() && desktop?.booth && <ConnectBooth />}
-          {!isNetworkViewer && !isDisplayWindow() && loadRole() !== 'pulpit' && <BoothPeople />}
+          {!isNetworkViewer && !membersPage && !isDisplayWindow() && loadRole() !== 'pulpit' && <BoothPeople />}
         </HashRouter>
       </TooltipProvider>
     </QueryClientProvider>

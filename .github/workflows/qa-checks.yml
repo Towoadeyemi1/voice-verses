@@ -221,6 +221,11 @@ jobs:
           npx esbuild tools/checks/online-checklists-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-checklists-check.cjs --log-level=error
           node /tmp/online-checklists-check.cjs
 
+      - name: "CHECK 34: The members' app: each day on its morning, where Pastor says it, only checked days published, the link only reads"
+        run: |
+          npx esbuild tools/checks/online-members-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-members-check.cjs --log-level=error
+          node /tmp/online-members-check.cjs
+
       - name: QA Summary
         if: success()
         run: |

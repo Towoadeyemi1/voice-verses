@@ -119,6 +119,7 @@ contextBridge.exposeInMainWorld('voiceVerses', {
     renameSound: (id, name) => invoke('podcast:rename-sound', id, name),
     removeSound: (id) => invoke('podcast:remove-sound', id),
     make: (request) => invoke('podcast:make', request),
+    read: (file) => invoke('podcast:read', file),
     onProgress: (callback) => {
       const listener = (_event, progress) => callback(progress);
       ipcRenderer.on('podcast:progress', listener);
