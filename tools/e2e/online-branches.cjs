@@ -17,6 +17,8 @@ const onlineStack = require('./online-stack.cjs');
 const { seedWeek } = require('./members-seed.cjs');
 
 const readable = async (page, label) => {
+  // A toast fading in or out is caught mid-fade: wait for it to go first
+  for (let i = 0; i < 40 && (await page.locator('[data-sonner-toast]').count()); i++) await page.waitForTimeout(250);
   const res = await auditContrast(page);
   const fails = res.filter((r) => !r.pass);
   check(
