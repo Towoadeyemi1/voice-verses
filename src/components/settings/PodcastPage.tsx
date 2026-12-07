@@ -5,7 +5,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { desktop, type PodcastSound, type SendHost } from '@/lib/desktop';
 import { DOWNLOAD_PAGE_URL } from '@/lib/releases';
 import { clock } from '@/lib/afterService';
-import { HOST_KINDS, isSendHost, loadPodcast, newPlaceId, PODCAST_CHANGED_EVENT, placeName, READY_HOSTS, savePodcast, aroundIt, sendInWords, type PlaceKind, type PodcastPlace, type PodcastSettings } from '@/lib/podcastPlaces';
+import { HOST_KINDS, isSendHost, loadPodcast, newPlaceId, ourPlace, PODCAST_CHANGED_EVENT, placeName, READY_HOSTS, savePodcast, aroundIt, sendInWords, type HostKind, type PodcastPlace, type PodcastSettings } from '@/lib/podcastPlaces';
+import { OurPodcastSection } from './OurPodcast';
 import { HostConnect } from './HostConnect';
 import { recordHere, toMonoWav } from '@/lib/podcastSound';
 import { Hint, List, Note, Row, Section, Toggle } from './kit';
@@ -75,7 +76,7 @@ export function PodcastPage() {
     savePodcast(next);
   };
   const setPlace = (id: string, patch: Partial<PodcastPlace>) => change({ ...settings, places: settings.places.map((p) => (p.id === id ? { ...p, ...patch } : p)) });
-  const addPlace = (kind: PlaceKind) => {
+  const addPlace = (kind: HostKind | 'computer') => {
     const place: PodcastPlace = { id: newPlaceId(), kind, name: kind === 'computer' ? 'Another folder' : kind === 'other' ? '' : READY_HOSTS[kind].name, url: kind === 'computer' ? '' : READY_HOSTS[kind].url, folder: '', start: '', end: '', on: true };
     change({ ...settings, places: [...settings.places, place] });
   };
@@ -162,6 +163,8 @@ export function PodcastPage() {
         </List>
       </Section>
 
+      {settings.places.some((p) => p.kind === 'ours') && <OurPodcastSection author={settings.author} />}
+
       <Section title="Before and after every sermon" aside="A short welcome at the start, and where to find you at the end.">
         <Hint>The podcast stays the sermon: Voice Verses trims each recording to the preaching alone. These are the only things added around it, in the places you choose below.</Hint>
         <List label="Welcome and closing recordings">
@@ -222,7 +225,9 @@ export function PodcastPage() {
                 <span className="d" style={{ marginTop: 6 }}>
                   {p.kind === 'computer'
                     ? `Saved in ${p.folder || folder || 'Music › Sermons'}`
-                    : isSendHost(p.kind) && podcast.connectHost
+                    : p.kind === 'ours'
+                      ? `Kept for you by Voice Verses Online, ${p.publish !== false ? 'published at once' : 'waiting for an admin to approve it'}. A copy is saved on this computer too.`
+                      : isSendHost(p.kind) && podcast.connectHost
                       ? sendInWords(p, connected)
                       : p.kind === 'spotify'
                         ? 'Spotify doesn’t take episodes from other apps: it is saved, and made ready for you to put up in 3 steps.'
@@ -240,6 +245,11 @@ export function PodcastPage() {
                 <label className="flex items-center gap-2 text-[13px] font-semibold">At the end {soundChoice(p, 'end')}</label>
               </span>
               <span className="grid gap-2" style={{ justifyItems: 'end', marginLeft: 'auto' }}>
+                {p.kind === 'ours' && (
+                  <label className="flex items-center gap-2 text-[13px] font-semibold">
+                    Published at once <Toggle checked={p.publish !== false} onChange={(publish) => setPlace(p.id, { publish })} label="Publish each sermon at once, without waiting for an admin to approve it" />
+                  </label>
+                )}
                 <label className="flex items-center gap-2 text-[13px] font-semibold">
                   Ticked each time <Toggle checked={p.on} onChange={(on) => setPlace(p.id, { on })} label={`Send to ${placeName(p)} each time`} />
                 </label>
@@ -275,6 +285,11 @@ export function PodcastPage() {
         <div className="grid gap-2" data-add-places>
           <b className="text-[13px]">Add where your podcast is</b>
           <div className="flex flex-wrap gap-2">
+            {!settings.places.some((p) => p.kind === 'ours') && (
+              <button type="button" className="st-btn soft" onClick={() => change({ ...settings, places: [...settings.places, ourPlace()] })} data-add-place="ours">
+                Our podcast
+              </button>
+            )}
             {HOST_KINDS.map((kind) => (
               <button key={kind} type="button" className="st-btn soft" onClick={() => addPlace(kind)} data-add-place={kind}>
                 {kind === 'other' ? 'Another host' : READY_HOSTS[kind].name}
@@ -286,7 +301,7 @@ export function PodcastPage() {
           </div>
         </div>
         <Note>
-          Apple Podcasts, Spotify, YouTube Music and Amazon Music list your podcast from your host’s feed, so sending it to your host is enough. Buzzsprout, Transistor, Podbean, Captivate and Podigee are sent straight to, as a draft or published, once connected here. With Voice Verses Online, your church’s own podcast, and where each branch’s sermons go.
+          Apple Podcasts, Spotify, YouTube Music and Amazon Music list your podcast from your host’s feed, so sending it to your host is enough. Buzzsprout, Transistor, Podbean, Captivate and Podigee are sent straight to, as a draft or published, once connected here. No podcast yet? Our podcast is kept for you by Voice Verses Online, listed on all four by its link.
         </Note>
       </Section>
     </div>

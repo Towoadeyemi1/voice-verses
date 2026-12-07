@@ -226,6 +226,11 @@ jobs:
           npx esbuild tools/checks/online-members-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-members-check.cjs --log-level=error
           node /tmp/online-members-check.cjs
 
+      - name: "CHECK 35: Our podcast: the feed podcast apps read, the words in Settings, the cover made square, the feed only reads"
+        run: |
+          npx esbuild tools/checks/online-podcast-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-podcast-check.cjs --log-level=error
+          node /tmp/online-podcast-check.cjs
+
       - name: QA Summary
         if: success()
         run: |

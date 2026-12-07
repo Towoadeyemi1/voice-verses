@@ -1550,6 +1550,56 @@ ONLINE_MEMBERS = {
 }
 _insert_after("online-checklists", ONLINE_MEMBERS)
 
+ONLINE_PODCAST = {
+    "id": "online-podcast",
+    "title": "Our podcast: a podcast kept for you",
+    "intro": "A church with no podcast yet can have one kept for it by Voice Verses Online. Make it once in Settings → Podcast, give it a cover and the church office’s email, and add it to Apple Podcasts, Spotify, YouTube Music and Amazon Music, each once, step by step. After every service, Send the episode puts the sermon in it, with its welcome and closing, and every app that lists it gets it by itself. Your church app and website play it from the same link.",
+    "figures": [
+        {
+            "img": "online-29-podcast",
+            "caption": "Our podcast (Settings → Podcast, at a booth connected to Voice Verses Online)",
+            "steps": [
+                "The cover, as podcast apps show it.",
+                "**Change the cover and words**: the cover (any picture: its middle square is used), the name, who it is from, what it is, the email and the language.",
+                "**✓ Listed**: added there already.",
+                "**Add it**: shows each step to add it to that app, once.",
+                "**Copy the link** for your church app and website.",
+                "The podcast’s link: every app reads the podcast from it.",
+                "**✓ Published**: in the podcast for everyone.",
+                "**Approve**: an episode sent to wait for approval goes into the podcast.",
+                "**Take it off** takes an episode and its sound out of the podcast. The copy on the booth stays.",
+            ],
+        },
+        {
+            "img": "online-30-listen",
+            "caption": "Adding it to YouTube Music, once",
+            "steps": [
+                "Each step, with the email the app sends its code to.",
+                "**Copy the podcast’s link** to paste there.",
+                "**Open** the app’s page in your browser.",
+                "**It’s listed** marks it done, with the day.",
+            ],
+        },
+        {
+            "img": "online-31-send",
+            "caption": "Sending the sermon to Our podcast (After the service)",
+            "steps": [
+                "Ticked each time, unless you untick it for one sermon.",
+                "**Our podcast**: what goes around the sermon, and how it goes in.",
+                "**✓ Published**: in the podcast, and on the apps that list it.",
+                "**Change where sermons go**: Settings → Podcast, where *Published at once* can be turned off so an admin approves each one first.",
+            ],
+        },
+    ],
+    "points": [
+        "Apple Podcasts, Spotify, YouTube Music and Amazon Music each check the podcast is yours by sending a code to its email. The email is in the podcast’s link for anyone to read, so use the church office’s address.",
+        "Apple needs one episode in the podcast before it can be added: send a Sunday’s sermon first.",
+        "Sending a sermon again replaces it; podcast apps keep it as the same episode.",
+        "Supabase’s free plan takes files up to 50 MB, about an hour and 40 minutes. Voice Verses says so if an episode is longer.",
+    ],
+}
+_insert_after("online-members", ONLINE_PODCAST)
+
 _settings = _sec("settings")["figures"]
 _settings.insert([f["img"] for f in _settings].index("settings-3-listening") + 1, {
     "img": "settings-3b-engine",
@@ -1711,6 +1761,7 @@ FEATURES = [
     ("Groups and moving: All workers, Heads of department, groups you make, moving someone to another team", "online-groups"),
     ("Checklists on phones: made once by the leaders, ticked on the day, can’t do this one, who is ready", "online-checklists"),
     ("The members’ app: your church’s page, this week’s devotional each morning, sermons by their points", "online-members"),
+    ("Our podcast: kept for you, its cover and words, listed on Apple Podcasts, Spotify, YouTube Music and Amazon Music", "online-podcast"),
     ("Features and presets", "settings"),
     ("Microphone, desk channel and sound check", "settings"),
     ("Speech engines: on this computer, browser, OpenAI", "settings"),

@@ -399,6 +399,7 @@ function RecordingReview({ meta, onChanged }: { meta: RecordingMeta; onChanged: 
         chapters={chapterList}
         baseName={episodeFileName(named, review.title)}
         date={fileName(named, '', '').slice(0, 10)}
+        preachedAt={meta.startedAt}
         onReview={(change) => setReview((r) => (r ? { ...r, ...change } : r))}
       />
 
