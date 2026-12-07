@@ -136,6 +136,8 @@ export function OurPodcastSection({ author }: { author: string }) {
   }
 
   const link = feedLink(podcast.code);
+  // A branch's booth sends; the main church (or a booth at no branch) approves (D62)
+  const approves = !booth.branchId || !!booth.branchIsMain;
   const published = (episodes ?? []).filter((e) => e.state === 'published').length;
   const cover = publicUrl(podcast.coverPath);
   const copy = async (what: string, value: string) => {
@@ -306,10 +308,14 @@ export function OurPodcastSection({ author }: { author: string }) {
                     <span className="st-pill accent" style={pill}>
                       ✓ Published
                     </span>
-                  ) : (
+                  ) : approves ? (
                     <button type="button" className="st-btn soft" onClick={() => void approve(e)} disabled={busy === e.id} data-approve={e.title}>
                       Approve
                     </button>
+                  ) : (
+                    <span className="st-pill warn" style={pill} data-waiting={e.title}>
+                      Waits for the main church
+                    </span>
                   )}
                   {removing === e.id ? (
                     <>

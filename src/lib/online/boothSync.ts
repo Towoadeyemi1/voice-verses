@@ -8,6 +8,9 @@ import { online } from './client';
 import { session, type MyChurch } from './api';
 import { keepToday } from './today';
 import { saveQueue, saveToday } from './todayWords';
+import { boothBranch, listBranches } from './branches';
+import { followBranch, samePlaces } from './branchWords';
+import { loadPodcast, savePodcast } from '@/lib/podcastPlaces';
 
 /**
  * The booth connected to Voice Verses Online (docs/design/online-start.html, screen 2; D53):
@@ -25,6 +28,10 @@ export interface BoothState {
   lastInTouch?: string;
   /** Why the last try didn't reach it, in words */
   problem?: string;
+  /** The branch this booth is at (D62), as last heard */
+  branchId?: string;
+  branchName?: string;
+  branchIsMain?: boolean;
 }
 
 export const BOOTH_KEY = 'voice-verses-online-booth';
@@ -148,11 +155,33 @@ async function sync() {
     await c.from('booths').update({ last_seen_at: new Date().toISOString() }).eq('id', booth.boothId);
     // Who serves today, kept for a service without internet: the sign-in, the run sheet, Serving today (D57)
     await keepToday(booth.churchId).catch(() => undefined);
+    // Where this branch's sermons go, as the church's admin set it (D62)
+    await followMyBranch().catch(() => undefined);
     updateBooth({ lastInTouch: new Date().toISOString(), problem: undefined });
   } catch (e) {
     const msg = e && typeof e === 'object' && 'message' in e ? String((e as { message: unknown }).message) : '';
     updateBooth({ problem: /fetch|network|failed/i.test(msg) || !navigator.onLine ? 'No internet' : 'Voice Verses Online didn’t answer' });
   }
+}
+
+/**
+ * This booth follows its branch: which branch it is at, and where that branch's sermons go, into
+ * Settings → Podcast. Not at a branch: the places the church had set stay, as this computer's own.
+ */
+export async function followMyBranch() {
+  const booth = boothState();
+  if (!booth) return;
+  const branchId = await boothBranch(booth.boothId);
+  const branch = branchId ? (await listBranches(booth.churchId)).find((b) => b.id === branchId) : undefined;
+  const local = loadPodcast();
+  if (!branch) {
+    if (booth.branchId) updateBooth({ branchId: undefined, branchName: undefined, branchIsMain: undefined });
+    if (local.places.some((p) => p.church)) savePodcast({ ...local, places: local.places.map(({ church: _church, ...p }) => p) });
+    return;
+  }
+  if (booth.branchId !== branch.id || booth.branchName !== branch.name || booth.branchIsMain !== branch.isMain) updateBooth({ branchId: branch.id, branchName: branch.name, branchIsMain: branch.isMain });
+  const next = followBranch(local, branch);
+  if (!samePlaces(local, next)) savePodcast(next);
 }
 
 let started = false;

@@ -6,6 +6,7 @@ import { Loading } from '@/components/states';
 import { EmailCode, YourChurch } from '@/components/online/SignIn';
 import { onlineConfig, siteLink } from '@/lib/online/client';
 import { chooseChurch, chosenChurch, myChurches, session, signOut, type MyChurch } from '@/lib/online/api';
+import { BoothBranchSection } from './Branches';
 import { BOOTH_CHANGED, boothState, connectBooth, disconnectBooth, syncNow, updateBooth, type BoothState } from '@/lib/online/boothSync';
 import { desktop } from '@/lib/desktop';
 import { List, Note, Row, Toggle } from './kit';
@@ -197,6 +198,7 @@ function BoothConnected({ booth, church, onSignedOut }: { booth: BoothState; chu
           )}
         </Row>
       </List>
+      <BoothBranchSection />
     </div>
   );
 }

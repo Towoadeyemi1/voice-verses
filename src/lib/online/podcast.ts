@@ -38,6 +38,8 @@ export interface Episode {
   seconds: number;
   state: 'published' | 'waiting';
   audioPath: string;
+  /** The branch it was preached at, when the church has branches */
+  branch: string | null;
 }
 
 type Row = { id: string; code: string; title: string; author: string; description: string; language: string; owner_email: string | null; cover_path: string | null; listed: unknown };
@@ -118,9 +120,9 @@ export const publicUrl = (path: string | null) => (path ? need().storage.from(BU
 /** The episodes, newest first */
 export async function ourEpisodes(podcastId: string): Promise<Episode[]> {
   const rows = ok(
-    await need().from('episodes').select('id, source_id, title, preached_at, seconds, state, audio_path').eq('podcast_id', podcastId).order('preached_at', { ascending: false }).limit(200),
-  ) as { id: string; source_id: string; title: string; preached_at: string; seconds: number; state: 'published' | 'waiting'; audio_path: string }[];
-  return rows.map((r) => ({ id: r.id, sourceId: r.source_id, title: r.title, preachedAt: r.preached_at, seconds: r.seconds, state: r.state, audioPath: r.audio_path }));
+    await need().from('episodes').select('id, source_id, title, preached_at, seconds, state, audio_path, branches(name)').eq('podcast_id', podcastId).order('preached_at', { ascending: false }).limit(200),
+  ) as unknown as { id: string; source_id: string; title: string; preached_at: string; seconds: number; state: 'published' | 'waiting'; audio_path: string; branches: { name: string } | { name: string }[] | null }[];
+  return rows.map((r) => ({ id: r.id, sourceId: r.source_id, title: r.title, preachedAt: r.preached_at, seconds: r.seconds, state: r.state, audioPath: r.audio_path, branch: (Array.isArray(r.branches) ? r.branches[0]?.name : r.branches?.name) ?? null }));
 }
 
 export const approveEpisode = async (id: string) => void ok(await need().from('episodes').update({ state: 'published' }).eq('id', id));
@@ -146,6 +148,8 @@ export interface EpisodeToSend {
   seconds: number;
   mp3: Uint8Array;
   publish: boolean;
+  /** The branch it was preached at (D62) */
+  branchId?: string | null;
 }
 
 /** Sends the finished episode: its sound to Storage, then the episode (published, or waiting) */
@@ -182,6 +186,6 @@ export async function sendToOurPodcast(e: EpisodeToSend, onStep?: (step: 'sound'
         .update({ ...fields, state })
         .eq('id', existing.id),
     );
-  else ok(await c.from('episodes').insert({ podcast_id: e.podcastId, church_id: e.churchId, source_id: e.sourceId, ...fields, state }));
+  else ok(await c.from('episodes').insert({ podcast_id: e.podcastId, church_id: e.churchId, source_id: e.sourceId, ...fields, state, branch_id: e.branchId ?? null }));
   return state;
 }

@@ -30,12 +30,13 @@ How to use every part of Voice Verses, step by step. The numbers in each picture
 - [23. Checklists on phones](#online-checklists)
 - [24. The members’ app: your church’s page](#online-members)
 - [25. Our podcast: a podcast kept for you](#online-podcast)
-- [26. Settings, page by page](#settings)
-- [27. spirit: let it run the service](#spirit)
-- [28. Plan your services](#planning)
-- [29. Media, the Screens page and Presenter](#pages)
-- [30. Training](#training)
-- [31. What the room sees](#room)
+- [26. Branches: a church that meets in more than one place](#online-branches)
+- [27. Settings, page by page](#settings)
+- [28. spirit: let it run the service](#spirit)
+- [29. Plan your services](#planning)
+- [30. Media, the Screens page and Presenter](#pages)
+- [31. Training](#training)
+- [32. What the room sees](#room)
 - [Keyboard](#keyboard)
 - [When something goes wrong](#trouble)
 - [Every feature, and where to find it](#features)
@@ -1293,9 +1294,42 @@ A church with no podcast yet can have one kept for it by Voice Verses Online. Ma
 - Sending a sermon again replaces it; podcast apps keep it as the same episode.
 - Supabase’s free plan takes files up to 50 MB, about an hour and 40 minutes. Voice Verses says so if an episode is longer.
 
+<a id="online-branches"></a>
+
+## 26. Branches: a church that meets in more than one place
+
+A church with a main church and branches (another campus, a youth church, a village outreach) says once which branches it has, and where each branch’s sermons go. Each branch’s booth says which branch it is at, and after every service it sends its sermon to its own places with one press. The church’s admin sets them all from any booth; the hosts’ keys stay on each branch’s own computer.
+
+### The church’s branches (Settings → Voice Verses Online, at a connected booth)
+
+![The church’s branches (Settings → Voice Verses Online, at a connected booth)](img/online-32-branches.jpg)
+
+1. **This booth is at**: which branch this computer belongs to. Its sermons go where the admin set for that branch.
+2. **Main church** and **This booth** show which is which. The main church approves the branches’ sermons for Our podcast.
+3. **Remove** asks once. The main church stays.
+4. The new branch’s name.
+5. **Add a branch**. The first one also makes the Main church, with this booth at it. Your licence may allow a set number of branches; Voice Verses says how many are left.
+
+### Where each branch’s sermons go (Settings → Podcast)
+
+![Where each branch’s sermons go (Settings → Podcast)](img/online-33-each-branch.jpg)
+
+1. **One podcast for the whole church** sends every branch to Our podcast, waiting for the main church to approve. **Each branch its own** keeps Our podcast for the main church only. **Some of each** lets each branch choose.
+2. **This computer**: the branch this booth is at.
+3. A branch in Our podcast, waiting for the main church to approve each sermon.
+4. A branch with its own podcast on a host: sent straight there, published or as a draft, or made ready for one sent by hand.
+5. A branch that keeps its sermons on its own computer, with no internet needed.
+6. **Change where it goes**: tick the places and choose how each one goes, then **Save**. That branch’s booth follows by itself.
+
+**Good to know**
+
+- A place the admin set for a branch says *Set for … by the church’s admin* in that booth’s list, and only the admin changes it. A booth can still add places of its own.
+- Each booth chooses its own welcome and closing, and connects its own hosts with its own key.
+- In Our podcast, each episode says which branch it came from.
+
 <a id="settings"></a>
 
-## 26. Settings, page by page
+## 27. Settings, page by page
 
 Open Settings with the gear. Everything saves as you change it; there is no Save button to forget. Screens and ProPresenter have their own sections above.
 
@@ -1372,7 +1406,7 @@ Open Settings with the gear. Everything saves as you change it; there is no Save
 
 <a id="spirit"></a>
 
-## 27. spirit: let it run the service
+## 28. spirit: let it run the service
 
 spirit learns how your church runs its service, gets the next thing ready, and earns your trust one move at a time. It never puts a verse up that wasn’t said.
 
@@ -1420,7 +1454,7 @@ spirit learns how your church runs its service, gets the next thing ready, and e
 
 <a id="planning"></a>
 
-## 28. Plan your services
+## 29. Plan your services
 
 Open **Services** from the page bar (or the service name on the live screen).
 
@@ -1484,7 +1518,7 @@ Open **Services** from the page bar (or the service name on the live screen).
 
 <a id="pages"></a>
 
-## 29. Media, the Screens page and Presenter
+## 30. Media, the Screens page and Presenter
 
 ### Media
 
@@ -1514,7 +1548,7 @@ Every slide of the service by section. Click one to show it; **Start presenting*
 
 <a id="training"></a>
 
-## 30. Training
+## 31. Training
 
 Short lessons on the real screens, in practice: nothing reaches the projector, the stream, the stage or ProPresenter. Each lesson and the demo first asks whether to play the guide’s voice. During a service the guide is never heard.
 
@@ -1552,7 +1586,7 @@ Short lessons on the real screens, in practice: nothing reaches the projector, t
 
 <a id="room"></a>
 
-## 31. What the room sees
+## 32. What the room sees
 
 ### The projector
 
@@ -1662,29 +1696,30 @@ The verse on a green key colour for the stream switcher. Over NDI it goes see-th
 | Checklists on phones: made once by the leaders, ticked on the day, can’t do this one, who is ready | [23. Checklists on phones](#online-checklists) |
 | The members’ app: your church’s page, this week’s devotional each morning, sermons by their points | [24. The members’ app: your church’s page](#online-members) |
 | Our podcast: kept for you, its cover and words, listed on Apple Podcasts, Spotify, YouTube Music and Amazon Music | [25. Our podcast: a podcast kept for you](#online-podcast) |
-| Features and presets | [26. Settings, page by page](#settings) |
-| Microphone, desk channel and sound check | [26. Settings, page by page](#settings) |
-| Speech engines: on this computer, browser, OpenAI | [26. Settings, page by page](#settings) |
-| Test with a recording | [26. Settings, page by page](#settings) |
-| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [26. Settings, page by page](#settings) |
-| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [26. Settings, page by page](#settings) |
-| CCLI licence number | [26. Settings, page by page](#settings) |
-| Church logo | [26. Settings, page by page](#settings) |
-| Library folder and backup across computers | [26. Settings, page by page](#settings) |
-| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [26. Settings, page by page](#settings) |
-| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [27. spirit: let it run the service](#spirit) |
-| Moments on cue and sermon points | [27. spirit: let it run the service](#spirit) |
-| Services: calendar, new, import, save to a file, copy for next Sunday | [28. Plan your services](#planning) |
-| Service templates, ready-made orders, types of service | [28. Plan your services](#planning) |
-| The service editor: parts, slides, timers, reorder | [28. Plan your services](#planning) |
-| Make slides with AI | [28. Plan your services](#planning) |
-| Add from a file: PDF, PowerPoint, Word or text sermon notes | [28. Plan your services](#planning) |
-| Notes on the stage monitor (a slide’s or its part’s) | [28. Plan your services](#planning) |
-| Media: pictures, videos, SongSelect import, lyrics | [29. Media, the Screens page and Presenter](#pages) |
-| Presenter | [29. Media, the Screens page and Presenter](#pages) |
-| Training: Show me, Let me try, practice | [30. Training](#training) |
+| Branches: where each branch’s sermons go, one podcast or each its own | [26. Branches: a church that meets in more than one place](#online-branches) |
+| Features and presets | [27. Settings, page by page](#settings) |
+| Microphone, desk channel and sound check | [27. Settings, page by page](#settings) |
+| Speech engines: on this computer, browser, OpenAI | [27. Settings, page by page](#settings) |
+| Test with a recording | [27. Settings, page by page](#settings) |
+| AI verse assistant (Claude, OpenAI, Ollama, LM Studio, compatible) | [27. Settings, page by page](#settings) |
+| Bible translations: KJV, ASV, WEB, your own; ESV, NLT, API.Bible | [27. Settings, page by page](#settings) |
+| CCLI licence number | [27. Settings, page by page](#settings) |
+| Church logo | [27. Settings, page by page](#settings) |
+| Library folder and backup across computers | [27. Settings, page by page](#settings) |
+| Desktop app downloads and updates (Check now, Restart to update, Open the installer) | [27. Settings, page by page](#settings) |
+| spirit: how much it does, what it does, cues, Not this, Pause, How it went | [28. spirit: let it run the service](#spirit) |
+| Moments on cue and sermon points | [28. spirit: let it run the service](#spirit) |
+| Services: calendar, new, import, save to a file, copy for next Sunday | [29. Plan your services](#planning) |
+| Service templates, ready-made orders, types of service | [29. Plan your services](#planning) |
+| The service editor: parts, slides, timers, reorder | [29. Plan your services](#planning) |
+| Make slides with AI | [29. Plan your services](#planning) |
+| Add from a file: PDF, PowerPoint, Word or text sermon notes | [29. Plan your services](#planning) |
+| Notes on the stage monitor (a slide’s or its part’s) | [29. Plan your services](#planning) |
+| Media: pictures, videos, SongSelect import, lyrics | [30. Media, the Screens page and Presenter](#pages) |
+| Presenter | [30. Media, the Screens page and Presenter](#pages) |
+| Training: Show me, Let me try, practice | [31. Training](#training) |
 | After the service: the sermon kept, trimmed, the podcast episode, notes and transcript | [14. After the service](#after) |
-| What the projector, stage and stream show | [31. What the room sees](#room) |
+| What the projector, stage and stream show | [32. What the room sees](#room) |
 | Keyboard | [Keyboard](#keyboard) |
 | When something goes wrong | [When something goes wrong](#trouble) |
 

@@ -20,7 +20,8 @@ Voice Verses Online (D46, D53) runs on one Supabase project shared by every chur
 8. **Calendar links:** deploy `functions/calendar` **without the sign-in check** (`supabase functions deploy calendar --no-verify-jwt`): calendar apps can't sign in, so each person's link carries a long private token instead.
 9. **The members' app (sermons' sound):** the migration `20261213000000_online_members.sql` makes the public Storage bucket `sermons` (MP3 only, written only by each church's admins into its own folder). Check under **Storage** that it is there and public. The free plan's upload limit is 50 MB a file (about 1 hour 40 minutes of sermon at 64 kbps); on a paid plan raise it under **Storage → Settings** for longer sermons.
 10. **Our podcast:** deploy `functions/feed` **without the sign-in check** (`supabase functions deploy feed --no-verify-jwt`), with the secret `VV_SITE_URL` as in step 6: podcast apps can't sign in, and the feed shows only published episodes. The migration `20261214000000_online_podcast.sql` lets the `sermons` bucket take the podcast's cover (JPEG or PNG) too.
-11. Give Voice Verses the project's URL and **anon** key through the secure form in a Claude session (never chat). The anon key is public by design; the **service-role key is never given to the app or put in this repository**.
+11. **Branches:** how many branches a church may have is `churches.branch_limit` (Table Editor → `churches`); leave it empty for no limit. The church can read it but never change it.
+12. Give Voice Verses the project's URL and **anon** key through the secure form in a Claude session (never chat). The anon key is public by design; the **service-role key is never given to the app or put in this repository**.
 
 ## Adding to it
 

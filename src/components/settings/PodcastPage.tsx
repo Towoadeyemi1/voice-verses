@@ -7,6 +7,8 @@ import { DOWNLOAD_PAGE_URL } from '@/lib/releases';
 import { clock } from '@/lib/afterService';
 import { HOST_KINDS, isSendHost, loadPodcast, newPlaceId, ourPlace, PODCAST_CHANGED_EVENT, placeName, READY_HOSTS, savePodcast, aroundIt, sendInWords, type HostKind, type PodcastPlace, type PodcastSettings } from '@/lib/podcastPlaces';
 import { OurPodcastSection } from './OurPodcast';
+import { BranchesSection } from './Branches';
+import { boothState } from '@/lib/online/boothSync';
 import { HostConnect } from './HostConnect';
 import { recordHere, toMonoWav } from '@/lib/podcastSound';
 import { Hint, List, Note, Row, Section, Toggle } from './kit';
@@ -164,6 +166,7 @@ export function PodcastPage() {
       </Section>
 
       {settings.places.some((p) => p.kind === 'ours') && <OurPodcastSection author={settings.author} />}
+      <BranchesSection />
 
       <Section title="Before and after every sermon" aside="A short welcome at the start, and where to find you at the end.">
         <Hint>The podcast stays the sermon: Voice Verses trims each recording to the preaching alone. These are the only things added around it, in the places you choose below.</Hint>
@@ -236,6 +239,7 @@ export function PodcastPage() {
                           : 'Saved, and made ready for you to put up in 3 steps.'}
                 </span>
                 <span className="d">{aroundIt(p.start, p.end, sounds ?? [])}</span>
+                {p.church && <span className="d" data-place-church>Set for {boothState()?.branchName ?? 'this branch'} by the church’s admin.</span>}
                 {p.kind === 'other' && (
                   <input className="st-input w-[320px] max-w-full" style={{ marginTop: 6 }} value={p.url ?? ''} onChange={(e) => setPlace(p.id, { url: e.target.value })} placeholder="Its upload page: https://…" aria-label="The host’s upload page" />
                 )}
@@ -245,7 +249,7 @@ export function PodcastPage() {
                 <label className="flex items-center gap-2 text-[13px] font-semibold">At the end {soundChoice(p, 'end')}</label>
               </span>
               <span className="grid gap-2" style={{ justifyItems: 'end', marginLeft: 'auto' }}>
-                {p.kind === 'ours' && (
+                {p.kind === 'ours' && !p.church && (
                   <label className="flex items-center gap-2 text-[13px] font-semibold">
                     Published at once <Toggle checked={p.publish !== false} onChange={(publish) => setPlace(p.id, { publish })} label="Publish each sermon at once, without waiting for an admin to approve it" />
                   </label>
@@ -259,7 +263,7 @@ export function PodcastPage() {
                       <FolderOpen /> Change folder
                     </button>
                   )}
-                  {settings.places.length > 1 && (
+                  {settings.places.length > 1 && !p.church && (
                     <button type="button" className="st-btn ghost" onClick={() => change({ ...settings, places: settings.places.filter((x) => x.id !== p.id) })}>
                       Remove
                     </button>
