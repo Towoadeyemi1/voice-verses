@@ -35,6 +35,8 @@ export interface PodcastPlace {
   podcastId?: string;
   podcastTitle?: string;
   publish?: boolean;
+  /** Set for this computer's branch by the church's admin (D62): followed, not changed here */
+  church?: boolean;
 }
 
 export interface PodcastSettings {
@@ -116,7 +118,7 @@ export function loadPodcast(): PodcastSettings {
     if (!raw || !Array.isArray(raw.places)) return DEFAULT_PODCAST;
     const places = raw.places
       .filter((p: Partial<PodcastPlace>) => p && typeof p.id === 'string' && ['computer', 'ours', ...HOST_KINDS].includes(String(p.kind)))
-      .map((p: PodcastPlace) => ({ ...p, name: String(p.name || ''), start: String(p.start || ''), end: String(p.end || ''), on: p.on !== false, podcastId: p.podcastId ? String(p.podcastId) : undefined, podcastTitle: p.podcastTitle ? String(p.podcastTitle) : undefined, publish: p.publish === true }));
+      .map((p: PodcastPlace) => ({ ...p, name: String(p.name || ''), start: String(p.start || ''), end: String(p.end || ''), on: p.on !== false, podcastId: p.podcastId ? String(p.podcastId) : undefined, podcastTitle: p.podcastTitle ? String(p.podcastTitle) : undefined, publish: p.publish === true, ...(p.church === true ? { church: true } : {}) }));
     return { author: String(raw.author || ''), places };
   } catch {
     return DEFAULT_PODCAST;

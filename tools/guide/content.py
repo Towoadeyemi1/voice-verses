@@ -1600,6 +1600,43 @@ ONLINE_PODCAST = {
 }
 _insert_after("online-members", ONLINE_PODCAST)
 
+ONLINE_BRANCHES = {
+    "id": "online-branches",
+    "title": "Branches: a church that meets in more than one place",
+    "intro": "A church with a main church and branches (another campus, a youth church, a village outreach) says once which branches it has, and where each branch’s sermons go. Each branch’s booth says which branch it is at, and after every service it sends its sermon to its own places with one press. The church’s admin sets them all from any booth; the hosts’ keys stay on each branch’s own computer.",
+    "figures": [
+        {
+            "img": "online-32-branches",
+            "caption": "The church’s branches (Settings → Voice Verses Online, at a connected booth)",
+            "steps": [
+                "**This booth is at**: which branch this computer belongs to. Its sermons go where the admin set for that branch.",
+                "**Main church** and **This booth** show which is which. The main church approves the branches’ sermons for Our podcast.",
+                "**Remove** asks once. The main church stays.",
+                "The new branch’s name.",
+                "**Add a branch**. The first one also makes the Main church, with this booth at it. Your licence may allow a set number of branches; Voice Verses says how many are left.",
+            ],
+        },
+        {
+            "img": "online-33-each-branch",
+            "caption": "Where each branch’s sermons go (Settings → Podcast)",
+            "steps": [
+                "**One podcast for the whole church** sends every branch to Our podcast, waiting for the main church to approve. **Each branch its own** keeps Our podcast for the main church only. **Some of each** lets each branch choose.",
+                "**This computer**: the branch this booth is at.",
+                "A branch in Our podcast, waiting for the main church to approve each sermon.",
+                "A branch with its own podcast on a host: sent straight there, published or as a draft, or made ready for one sent by hand.",
+                "A branch that keeps its sermons on its own computer, with no internet needed.",
+                "**Change where it goes**: tick the places and choose how each one goes, then **Save**. That branch’s booth follows by itself.",
+            ],
+        },
+    ],
+    "points": [
+        "A place the admin set for a branch says *Set for … by the church’s admin* in that booth’s list, and only the admin changes it. A booth can still add places of its own.",
+        "Each booth chooses its own welcome and closing, and connects its own hosts with its own key.",
+        "In Our podcast, each episode says which branch it came from.",
+    ],
+}
+_insert_after("online-podcast", ONLINE_BRANCHES)
+
 _settings = _sec("settings")["figures"]
 _settings.insert([f["img"] for f in _settings].index("settings-3-listening") + 1, {
     "img": "settings-3b-engine",
@@ -1762,6 +1799,7 @@ FEATURES = [
     ("Checklists on phones: made once by the leaders, ticked on the day, can’t do this one, who is ready", "online-checklists"),
     ("The members’ app: your church’s page, this week’s devotional each morning, sermons by their points", "online-members"),
     ("Our podcast: kept for you, its cover and words, listed on Apple Podcasts, Spotify, YouTube Music and Amazon Music", "online-podcast"),
+    ("Branches: where each branch’s sermons go, one podcast or each its own", "online-branches"),
     ("Features and presets", "settings"),
     ("Microphone, desk channel and sound check", "settings"),
     ("Speech engines: on this computer, browser, OpenAI", "settings"),

@@ -155,6 +155,7 @@ export function SendEpisode({
                 seconds: made.seconds,
                 mp3,
                 publish: p.publish !== false,
+                branchId: booth.branchId ?? null,
               },
               (step) => setStatus((s) => (s[p.id]?.state === 'sending' ? { ...s, [p.id]: { ...s[p.id], fraction: step === 'sound' ? 0.1 : 0.9 } } : s)),
             );

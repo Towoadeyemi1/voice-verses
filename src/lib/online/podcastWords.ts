@@ -96,10 +96,10 @@ export function lengthWords(seconds: number): string {
   return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`;
 }
 
-/** "Sun 6 Dec · 41 min", in the computer's own time */
-export function episodeLine(e: { preachedAt: string; seconds: number }): string {
+/** "Sun 6 Dec · North campus · 41 min", in the computer's own time (the branch when there is one) */
+export function episodeLine(e: { preachedAt: string; seconds: number; branch?: string | null }): string {
   const d = new Date(e.preachedAt);
-  return `${DAYS[d.getDay()]} ${d.getDate()} ${SHORT_MONTHS[d.getMonth()]} · ${lengthWords(e.seconds)}`;
+  return `${DAYS[d.getDay()]} ${d.getDate()} ${SHORT_MONTHS[d.getMonth()]}${e.branch ? ` · ${e.branch}` : ''} · ${lengthWords(e.seconds)}`;
 }
 
 /** "Kept for you by Voice Verses Online · 48 sermons" */

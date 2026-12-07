@@ -231,6 +231,11 @@ jobs:
           npx esbuild tools/checks/online-podcast-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-podcast-check.cjs --log-level=error
           node /tmp/online-podcast-check.cjs
 
+      - name: "CHECK 36: Branches: where each branch's sermons go, the three ways, each booth following its part, the licence's limit"
+        run: |
+          npx esbuild tools/checks/online-branches-check.ts --bundle --platform=node --alias:@=./src --outfile=/tmp/online-branches-check.cjs --log-level=error
+          node /tmp/online-branches-check.cjs
+
       - name: QA Summary
         if: success()
         run: |
