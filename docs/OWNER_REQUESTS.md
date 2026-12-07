@@ -655,7 +655,7 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 (3 Dec 2026.)
 - ✅ **Where sermons go approved** (`docs/design/where-sermons-go.html`, screens 1 to 6, the welcome and closing included). Then "Proceed": building started (1.19.37).
 - ⏳ **Branches come with the licence:** the plan says how many branches a church has; the admin sees "3 of 3 branches" and adds one by changing the plan; a branch beyond the licence can't send or sync until added. With Voice Verses Online.
-- ⏳ **Members' church app through Voice Verses Online:** installed from the browser as a web app now, from the App Store and Google Play later; the podcast, the week's devotionals, sermon notes and whatever is added later, all in it.
+- ✅/⏳ **Members' church app through Voice Verses Online:** installed from the browser as a web app now, from the App Store and Google Play later; the podcast, the week's devotionals, sermon notes and whatever is added later, all in it. ✅ 1.19.48 (D60): the church's own page added to the home screen with no account, this week's devotional and sermons by their points. ⏳ The App Store and Google Play (with the iPad app), and the church's own podcast in it (with our podcast).
 - 💬 **Members and teams, answered:** the same app and the same online home. A member opens it with no account and reads and listens. Someone the admin invited with a role (choir, announcements, media, ushers, preacher) signs in in the same app and gets one more tab, "My team" (add songs, slides, videos before the deadline); it arrives in the booth to accept. The admin's area (branches, people and roles, the podcast, the plan) is a third door, on a computer.
 
 ## "Can we have Role based assignable control to admin that are added by the super admin (Who can be up to 2) or who runs the presentation so that people won't touch and mess up what they have no business with? Why am I seeing only Spotify as option?"
@@ -667,16 +667,16 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 ## "They should be able to add admin/s for different teams in the app and use it for team serving scheduling, communication and every need for service teams in churches and events."
 
 (4 Dec 2026, after the roles mock-up.)
-- ⏳ **Team admins:** the super admins add one or more admins (leaders) for each team (media, choir, ushers, sound, children, hospitality…); a team's leaders run only their team.
-- ⏳ **Serving schedules:** who serves which service or event in which position; asked by app, email or WhatsApp, accepted or declined; away dates; swaps; filled fairly; reminders; for Sundays and every other event (midweek, conferences, weddings, funerals).
-- ⏳ **Team communication:** messages to a team, a position or the people serving on a date; what was read; rehearsal notes, the set list and the run sheet with it.
-- ⏳ **Every need for service teams:** checking in on the day, who is missing and a stand-in, and the booth knowing who is serving today (Who is at the booth? shows them first).
+- ✅ **Team admins** (1.19.42, D54): the super admins add one or more admins (leaders) for each team (media, choir, ushers, sound, children, hospitality…); a team's leaders run only their team.
+- ✅ **Serving schedules** (1.19.42–1.19.44; WhatsApp waits for WhatsApp Business): who serves which service or event in which position; asked by app, email or WhatsApp, accepted or declined; away dates; swaps; filled fairly; reminders; for Sundays and every other event (midweek, conferences, weddings, funerals).
+- ✅ **Team communication** (1.19.43): messages to a team, a position or the people serving on a date; what was read; rehearsal notes, the set list and the run sheet with it.
+- ✅ **Every need for service teams** (1.19.45): checking in on the day, who is missing and a stand-in, and the booth knowing who is serving today (Who is at the booth? shows them first).
 - Mock-up made: `docs/design/serving-teams.html`, with the roles mock-up (`docs/design/roles.html`). Needs Voice Verses Online (D46) for phones; the booth keeps a copy for working offline. Waiting for the owner's yes.
 
 ## "They should be able to block out days etc... think hard how this should work"
 
 (4 Dec 2026.)
-- ⏳ **Away days, thought through:** added to `docs/design/serving-teams.html` as screens 6 (a volunteer's away days) and 7 (a leader planning a month).
+- ✅ **Away days, thought through** (1.19.42 and 1.19.44): added to `docs/design/serving-teams.html` as screens 6 (a volunteer's away days) and 7 (a leader planning a month).
   - Four kinds: days (a range), part of a day ("not evenings"), repeats (the first Sunday of every month, every other Sunday, every Wednesday evening, until a date), and for a while (exams, a new baby, rest from serving, with a date to check back).
   - For all of a person's teams, or one. The reason is private unless they share it; leaders see "Away".
   - Their own limits: the most they'll serve a month; with their household at the same service, or never at the same time (childcare).
@@ -692,11 +692,11 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
 - ✅ **Approved:** the roles mock-up (`docs/design/roles.html`), serving teams and away days (`docs/design/serving-teams.html` screens 1 to 7).
 - ✅ **Order, Claude's choice:** roles at the booth first (works offline, protects Sunday now), then the booth's own checklists, then sending straight to podcast hosts (C2), then Voice Verses Online with serving teams, away days, groups and checklists on phones.
 - ✅ **Booth codes, Claude's choice:** 4 digits (quick in a dark booth; the codes stop mistakes, not thieves; 5 wrong tries wait a minute). Shipped with roles in 1.19.38.
-- ⏳ **Groups across teams:** "All workers" made by itself (everyone on any team), and groups the admins make from people of any team or whole teams (heads of department, ministers, new workers), to message and to share checklists; a group has no schedule of its own.
-- ⏳ **More than one team, and moving between teams:** a person can be on several teams at once (a different position in each); moving keeps what they served; their dates already planned in the old team are handed back or kept until done, and both leaders are told.
-- ⏳ **Checklists before the service:** admins and leaders make a checklist for a team, a position (Camera, Sound) or a group, for a type of service, due a set time before it starts; volunteers tick it on their phone or at the booth; a problem is sent to the leader at once; the booth shows who is ready; what the app can check itself (the projector showing, the microphone heard) ticks itself. A checklist never stops the service.
+- ✅ **Groups across teams** (1.19.46, D58): "All workers" made by itself (everyone on any team), and groups the admins make from people of any team or whole teams (heads of department, ministers, new workers), to message and to share checklists; a group has no schedule of its own.
+- ✅ **More than one team, and moving between teams** (1.19.46, D58): a person can be on several teams at once (a different position in each); moving keeps what they served; their dates already planned in the old team are handed back or kept until done, and both leaders are told.
+- ✅ **Checklists before the service:** admins and leaders make a checklist for a team, a position (Camera, Sound) or a group, for a type of service, due a set time before it starts; volunteers tick it on their phone or at the booth; a problem is sent to the leader at once; the booth shows who is ready; what the app can check itself (the projector showing, the microphone heard) ticks itself. A checklist never stops the service.
   - ✅ **At the booth, shipped in 1.19.39** (D51, Services → Checklists): lists for positions (Presentation, Sound, Stream, Camera 1, …), for every service or chosen types, due a set time before the start; ready-made ones to start from; ticked at the booth with notes; "Can't do this one" with why shows on the live screen at once, in the booth check, in Who changed what, and as an event a paired app or webhook can pass to the leader; what the app can see ticks itself; making lists is part of Services in People and roles, ticking is open to all; nothing blocks Live.
-  - ⏳ **Still to come with Voice Verses Online:** lists for a team or a group, ticked on phones, and the leader told on their phone.
+  - ✅ **With Voice Verses Online, shipped in 1.19.47** (D59): lists for a team or a group, ticked on phones, and the leaders emailed when a step can't be done.
 - Mock-up: `docs/design/serving-teams.html` screens 8 (groups and moving between teams) and 9 (ready before the service).
 
 ## "WHAT NEXT?" … "proceed!!"
@@ -726,3 +726,13 @@ No. The full gap list and the six-phase plan are in [`ROADMAP.md`](ROADMAP.md): 
   - ✅ 4a: groups (All workers and Heads of department keeping up by themselves, groups made by name or whole teams, written to once) and moving between teams (dates handed back or kept until done, what was served kept, both leaders told) (8). Shipped in 1.19.46 (D58). Sharing a checklist with a group comes with 4b.
   - ✅ 4b: checklists on phones (made once by a team's leaders or for a group, ticked on the day on the phone or by a leader, can't do this one telling the leaders, who is ready) (9). Shipped in 1.19.47 (D59). The booth's own checklists stay at the booth.
   - ✅ 4c: the members' app (the podcast and the week's devotionals): mock-ups `docs/design/members-app.html` and `docs/design/sunday-week.html`, "Approved" 7 Dec 2026. Shipped in 1.19.48 (D60): the church's own page with no account (added to the home screen), this week's devotional each morning with Hear Pastor say it, sermons by their points; published from After the service once each day is checked. Live notes, WhatsApp and other languages (the mock-up's "Later") wait.
+
+## "Proceed by the other things"
+
+(7 Dec 2026, after the members' app, 1.19.48, merged.) Taken as: carry on with what comes next in the order approved on 5 Dec, after the members' week of devotionals: our podcast and branches, then teams from home.
+- ⏳ **Our podcast and branches** (approved 3 Dec in `docs/design/where-sermons-go.html`, screens 2 and 4), built in three parts with Voice Verses Online:
+  - ⏳ C3a, our podcast: kept by Voice Verses Online for a church with no podcast, its feed for Apple Podcasts, Spotify, YouTube Music and Amazon Music (each added once, with its steps), its cover and words, sent from After the service like any other place.
+  - ⏳ C3b, branches: where each branch's sermons go (one podcast for the whole church, each its own, or some of each), a branch's sermon waiting for the main church to approve, and as many branches as the licence allows.
+  - ⏳ C3c, bringing a podcast's old episodes over from another host.
+- ⏳ **Teams from home** ("My team"): a team that sends things to the booth (the choir its songs, announcements their slides and videos) sends them from the phone before a deadline; the booth accepts each one, or says why not. Mock-up made: `docs/design/teams-from-home.html` (1 My team on the phone, 2 At the booth, 3 What and by when). Waiting for the owner's yes.
+
