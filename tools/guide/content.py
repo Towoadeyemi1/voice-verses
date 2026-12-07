@@ -1483,6 +1483,73 @@ ONLINE_CHECKLISTS = {
 }
 _insert_after("online-groups", ONLINE_CHECKLISTS)
 
+ONLINE_MEMBERS = {
+    "id": "online-members",
+    "title": "The members’ app: your church’s page",
+    "intro": "Every member, not only those who serve, can have Sunday’s sermon and a devotional for each morning of the week on their phone. It is your church’s own page: members open the link or scan the QR code and add it to their home screen, with no app store and no account. After the service, the booth checks the sermon and each day of the devotional written from it, then publishes the week. The sermon is there at once; each day comes on its morning, never before.",
+    "figures": [
+        {
+            "img": "online-25-week",
+            "caption": "The week it becomes (After the service, at a booth connected to Voice Verses Online)",
+            "steps": [
+                "How much is checked: the sermon and each day.",
+                "**Publish the week**: ready once the sermon itself is checked. Only checked days go; the rest stay here. Publishing again replaces it.",
+                "**Now · The sermon**: its sound between the handles, its chapters by the sermon’s points, its notes and transcript.",
+                "A day of the devotional Write with AI drafted from this sermon. Choose it to read and check it.",
+                "**from 3:03**: plays where its scripture went up in the sermon. Members hear 45 seconds from there.",
+                "**Looks good** checks the day.",
+                "**Edit** the title, the thought or one thing today. Editing a day unchecks it, so it is read again.",
+                "What members will see on their phone that morning.",
+            ],
+        },
+        {
+            "img": "online-26-page",
+            "caption": "Your church’s page (Voice Verses Online → Members, for admins)",
+            "steps": [
+                "**Members**: the church’s page, for admins.",
+                "**Open to members**. It starts closed: the link shows nothing until you open it.",
+                "The QR code, for the screen at the end of the service or the bulletin.",
+                "**Copy the link** to send it in a message.",
+                "**Make a new link** if the old one went where it shouldn’t. The old one stops working at once.",
+                "The time each day’s devotional shows, in your church’s time.",
+                "**Remove** takes a sermon, its days and its sound off the page.",
+            ],
+        },
+        {
+            "img": "online-27-phone",
+            "caption": "This week, on a member’s phone",
+            "steps": [
+                "**Add to my home screen**: it opens like an app after that, straight to your church’s page.",
+                "Today’s day, the day of the week it is, and the Sunday it came from.",
+                "The days of the week: green for those done.",
+                "**Hear Pastor say it**: 45 seconds of the sermon where its scripture was read.",
+                "**Done for today**, kept on the phone.",
+                "The days so far, to go back to one.",
+                "**Sermons**: every sermon published.",
+            ],
+        },
+        {
+            "img": "online-28-sermon",
+            "caption": "A sermon, by its points",
+            "steps": [
+                "Play, and move along the sermon.",
+                "Its chapters, by the sermon’s points, with the verses in each. Tap one to go there.",
+                "**Notes**: the points and scriptures.",
+                "**Transcript**: every sentence and its time. Tap one to hear it.",
+                "**Share a quote** with where it came from.",
+                "The week of devotional from this sermon.",
+            ],
+        },
+    ],
+    "points": [
+        "Nobody signs in to read and listen. A closed page, an old link or a wrong code shows nothing.",
+        "A day never reaches a phone before its morning, so nobody reads ahead.",
+        "The sermon’s sound is the sermon by itself, without the podcast’s welcome and closing.",
+        "Supabase’s free plan takes files up to 50 MB, about an hour and 40 minutes of sermon. Voice Verses says so if a sermon is longer.",
+    ],
+}
+_insert_after("online-checklists", ONLINE_MEMBERS)
+
 _settings = _sec("settings")["figures"]
 _settings.insert([f["img"] for f in _settings].index("settings-3-listening") + 1, {
     "img": "settings-3b-engine",
@@ -1643,6 +1710,7 @@ FEATURES = [
     ("On the day: I’m here, who isn’t here yet, a stand-in in one press, the booth without internet", "online-today"),
     ("Groups and moving: All workers, Heads of department, groups you make, moving someone to another team", "online-groups"),
     ("Checklists on phones: made once by the leaders, ticked on the day, can’t do this one, who is ready", "online-checklists"),
+    ("The members’ app: your church’s page, this week’s devotional each morning, sermons by their points", "online-members"),
     ("Features and presets", "settings"),
     ("Microphone, desk channel and sound check", "settings"),
     ("Speech engines: on this computer, browser, OpenAI", "settings"),

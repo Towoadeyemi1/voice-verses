@@ -9,6 +9,7 @@ import { AwayPage, ServingPage } from '@/components/online/Serving';
 import { MessageBoard } from '@/components/online/Messages';
 import { TodayPage } from '@/components/online/Today';
 import { GroupsPage } from '@/components/online/Groups';
+import { MembersPanel } from '@/components/online/MembersPanel';
 import { hasServiceToday } from '@/lib/online/today';
 import { hearByEmail, setHearByEmail } from '@/lib/online/messages';
 import { CalendarCard, HouseholdCard } from '@/components/online/MeExtras';
@@ -103,6 +104,7 @@ function Frame({ church, churches, onChurch, tabs, today, children }: { church?:
           {tab('/online/messages', 'Messages')}
           {(church.role !== 'member' || church.leads) && tab('/online/groups', 'Groups')}
           {canInvite(church) && tab('/online/people', 'People')}
+          {church.role !== 'member' && tab('/online/members', 'Members')}
           {tab('/online/me', 'Me')}
         </nav>
       ) : (
@@ -199,6 +201,7 @@ function Signed() {
           <Route path="messages" element={<MessageBoard church={church} />} />
           <Route path="today" element={<TodayPage church={church} />} />
           <Route path="groups" element={church.role !== 'member' || church.leads ? <GroupsPage church={church} /> : <Home church={church} />} />
+          <Route path="members" element={church.role !== 'member' ? <MembersPanel church={church} /> : <Home church={church} />} />
           <Route path="*" element={<Home church={church} />} />
         </Routes>
       </main>

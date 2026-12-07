@@ -343,6 +343,8 @@ export interface DesktopBridge {
     /** Sends a made episode to the host, as a draft or published */
     send?(request: { file: string; kind: SendHost; placeId: string; podcastId: string; title: string; description: string; author?: string; chapters: { at: number; title: string }[]; publish: boolean }): Promise<SentEpisode>;
     onSendProgress?(callback: (progress: { placeId: string; fraction: number }) => void): () => void;
+    /** The made episode's bytes, to publish it to the church's page (1.19.48; older desktop versions don't have it) */
+    read?(file: string): Promise<Uint8Array>;
   };
   proPresenter: {
     status(connection: ProPresenterConnection): Promise<ProPresenterStatus>;
