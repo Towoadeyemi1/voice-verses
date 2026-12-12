@@ -607,6 +607,13 @@ body { background: var(--f-page); }
 .oe-old { background: linear-gradient(135deg, #12303b, #1c8fb0); }
 .oe-bar { display: block; height: 8px; border-radius: 4px; background: var(--f-fill-2); overflow: hidden; }
 .oe-bar i { display: block; height: 100%; background: var(--f-accent); }
+.oe-bar.two { display: flex; }
+.oe-bar.two i { flex: none; }
+.oe-bar.two i + i { background: color-mix(in srgb, var(--f-accent) 45%, transparent); }
+.oe-key { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.oe-key span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; background: var(--f-accent); vertical-align: -1px; }
+.oe-key span.new::before { background: color-mix(in srgb, var(--f-accent) 45%, transparent); }
+.oe-key span.free::before { background: var(--f-fill-2); }
 .oe-space { display: grid; gap: 6px; font-size: 13px; color: var(--f-ink-2); }
 .oe-warn { color: var(--f-warn, #f0b44c); font-weight: 650; }
 :root[data-theme="light"] .oe-warn { color: #7a4f00; }
@@ -637,7 +644,7 @@ body { background: var(--f-page); }
   <div data-in="b" class="cm-mac"><div class="sp-screen" style="min-height:0">
     <div class="sp-top"><span class="title">Voice Verses · Settings · Podcast · Bring my old episodes</span></div>
     <div class="sp-main" style="max-width:860px">
-      <div class="oe-found"><span class="ws-cover oe-old" aria-hidden="true">GC</span><span style="flex:1;min-width:220px"><h2 class="sp-h" style="font-size:22px">Grace Chapel Weekly</h2><p class="sp-sub">On Spotify for Creators · 148 episodes, March 2019 to November 2026 · 4.1 GB of sound</p></span><span class="f-pill next">✓ Found</span></div>
+      <div class="oe-found"><span class="ws-cover oe-old" aria-hidden="true">GC</span><span style="flex:1;min-width:220px"><h2 class="sp-h" style="font-size:22px">Grace Chapel Weekly</h2><p class="sp-sub">On Spotify for Creators · 148 episodes, March 2019 to November 2026 · 4.1 GB at the old host</p></span><span class="f-pill next">✓ Found</span></div>
       <div class="ws-grid ws-two">
         <div class="oe-stack">
           <b>Which episodes</b>
@@ -650,17 +657,39 @@ body { background: var(--f-page); }
         </div>
         <div class="oe-stack">
           <b>Their sound</b>
-          <button class="oe-choice" aria-pressed="true"><span class="oe-radio" aria-hidden="true"></span><span><span class="t">Copy it here</span><span class="d">Kept by Voice Verses Online with every new sermon. You can close your old host afterwards.</span></span><span class="f-pill accent">Best</span></button>
-          <button class="oe-choice" aria-pressed="false"><span class="oe-radio" aria-hidden="true"></span><span><span class="t">Leave it at the old host</span><span class="d">Takes no space here, but the old episodes stop playing when you close that account.</span></span></button>
           <div class="ws-ep oe-space">
-            <span>Your church’s space: <b style="color:var(--f-ink)">0.6 GB used of 100 GB</b>. These take 4.1 GB.</span>
-            <span class="oe-bar" aria-hidden="true"><i style="width:5%"></i></span>
-            <span>Not enough room? Voice Verses says so before it starts, and offers to copy the newest ones that fit and leave the rest where they are.</span>
+            <span style="color:var(--f-ink);font-size:14.5px;font-weight:650">Copied here, kept with every new sermon</span>
+            <span>Each one is made the same size as your new sermons (a clear voice, about 30 MB an hour), so these 148 take <b style="color:var(--f-ink)">about 2 GB</b>. Once the listeners have moved, you can close your old host: nothing here depends on it.</span>
+          </div>
+          <div class="ws-ep oe-space">
+            <span>Your church’s space: <b style="color:var(--f-ink)">2.6 GB of 5 GB</b> once these are here</span>
+            <span class="oe-bar two" aria-hidden="true"><i style="width:12%"></i><i style="width:40%"></i></span>
+            <span class="oe-key"><span>Used now · 0.6 GB</span><span class="new">These episodes · 2 GB</span><span class="free">Left · 2.4 GB</span></span>
           </div>
         </div>
       </div>
       <div class="sp-row"><button class="f-main" style="max-width:320px">Bring 148 episodes</button><button class="f-btn ghost">Back</button></div>
       <p class="f-hint" style="margin:0">Each keeps the same id it had, so podcast apps know them and show none twice. Each one is published as it arrives.</p>
+    </div>
+  </div></div>
+
+  <!-- 2b Not enough room -->
+  <div data-in="e" class="cm-mac"><div class="sp-screen" style="min-height:0">
+    <div class="sp-top"><span class="title">Voice Verses · Settings · Podcast · Bring my old episodes</span></div>
+    <div class="sp-main" style="max-width:760px">
+      <div class="oe-found"><span class="ws-cover oe-old" aria-hidden="true">GC</span><span style="flex:1;min-width:220px"><h2 class="sp-h" style="font-size:22px">Grace Chapel Weekly</h2><p class="sp-sub">On Spotify for Creators · 148 episodes, March 2019 to November 2026</p></span><span class="f-pill next">✓ Found</span></div>
+      <div class="ws-ep oe-space">
+        <span style="color:var(--f-ink);font-size:16px;font-weight:700">Room for the newest 100 of 148</span>
+        <span>Your church’s space is <b style="color:var(--f-ink)">5 GB</b> and <b style="color:var(--f-ink)">3.6 GB</b> is used, so there is room for about 1.4 GB: the newest 100 episodes, back to June 2022. All 148 need about 2 GB.</span>
+        <span class="oe-bar two" aria-hidden="true"><i style="width:72%"></i><i style="width:28%"></i></span>
+        <span class="oe-key"><span>Used now · 3.6 GB</span><span class="new">The newest 100 · 1.4 GB</span></span>
+      </div>
+      <div class="f-list">
+        <div class="ws-dest"><span class="ws-num">1</span><span><span class="t">Bring the newest 100 now</span><span class="d">The 48 older ones stay at your old host only, not half-working here. Bring them later when there is room; nothing is ever brought twice.</span></span></div>
+        <div class="ws-dest"><span class="ws-num">2</span><span><span class="t">Or ask for more space first</span><span class="d">Your church’s space is set by Voice Verses. Ask for more, then come back: this page remembers where you were.</span></span></div>
+      </div>
+      <div class="sp-row"><button class="f-main" style="max-width:320px">Bring the newest 100</button><button class="f-btn ghost">Back</button></div>
+      <p class="f-hint" style="margin:0">Keep the old host open until the older ones are brought, or they are gone for good when it closes.</p>
     </div>
   </div></div>
 
@@ -708,7 +737,7 @@ body { background: var(--f-page); }
         <div class="f-row"><span class="text"><span class="t">From Our podcast (screen 4 of where-sermons-go)</span><span class="d">“Moving from another host?” → Bring my old episodes opens these screens. Admins only; the booth signs in as one.</span></span></div>
         <div class="f-row"><span class="text"><span class="t">By the old podcast’s link (1)</span><span class="d">Any host’s RSS feed, or an Apple Podcasts page (Voice Verses looks up its feed). Read by Voice Verses Online, never changing anything at the old host.</span></span></div>
         <div class="f-row"><span class="text"><span class="t">Nothing lost, nothing twice (2, 3)</span><span class="d">Each episode keeps its id, date, title, words and length, so apps that follow the redirect see the same episodes. Bringing again skips what is already here. The cover and words come too if you choose.</span></span></div>
-        <div class="f-row"><span class="text"><span class="t">Its sound: copied or left (2)</span><span class="d">Copying keeps every sermon safe when the old host closes, and counts against the church’s space (shown before it starts). Leaving it plays from the old host until that account closes.</span></span></div>
+        <div class="f-row"><span class="text"><span class="t">Its sound is always copied (2, 2b)</span><span class="d">Each episode is remade at 64 kbps mono like every new sermon (about half the size most hosts keep), so it plays here for good and the old host can close. It counts against the church’s space, which Voice Verses (the owner) sets for each church, like its branches; the space used and what these will take are shown before it starts. Not enough room: the newest that fit, and the rest later.</span></span></div>
         <div class="f-row"><span class="text"><span class="t">One at a time (3)</span><span class="d">Each episode is its own small step, so a long history survives a closed lid or a dropped connection, and carries on where it stopped. One that can’t be fetched is said in words, with Try again.</span></span></div>
         <div class="f-row"><span class="text"><span class="t">Moving the listeners (4)</span><span class="d">The old host’s redirect (every major host has one) tells Apple, Spotify and the rest to follow the new link. Voice Verses shows the steps, and never asks to add the podcast to the apps again.</span></span></div>
       </div>
@@ -718,7 +747,7 @@ body { background: var(--f-page); }
 </div>
 
 <div class="bp-demo" role="toolbar" aria-label="Mock-up controls">
-  <span class="grp"><button data-state="a" aria-pressed="true">1 The link</button><button data-state="b">2 Which ones</button><button data-state="c">3 Bringing</button><button data-state="d">4 Move listeners</button></span>
+  <span class="grp"><button data-state="a" aria-pressed="true">1 The link</button><button data-state="b">2 Which ones</button><button data-state="e">2b Not enough room</button><button data-state="c">3 Bringing</button><button data-state="d">4 Move listeners</button></span>
   <span class="grp"><button data-theme-set="dark" aria-pressed="true">Dark</button><button data-theme-set="light">Light</button></span>
 </div>
 </div>
